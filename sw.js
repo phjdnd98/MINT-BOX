@@ -1,23 +1,11 @@
-const CACHE_NAME = "mintbox-cache-v1";
+const CACHE_NAME = "mintbox-cache-v2";
 
 const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./games/reaction.html",
-  "./games/mole.html",
-  "./games/simon.html",
-  "./games/card-match.html",
-  "./games/one-to-fifteen.html",
-  "./games/stroop.html",
-  "./games/lights-out.html",
-  "./games/bulls-and-cows.html",
-  "./games/yahtzee.html",
-  "./games/roulette.html",
-  "./games/ladder.html",
-  "./games/russian-roulette.html"
+  "./icons/icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -47,16 +35,14 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((response) => {
-        if (!response || response.status !== 200 || response.type !== "basic") {
-          return response;
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200 && response.type === "basic") {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         return response;
-      });
-    })
+      })
+      .catch(() => caches.match(event.request))
   );
 });
