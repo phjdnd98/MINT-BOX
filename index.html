@@ -6,8 +6,11 @@
   <meta name="theme-color" content="#f2faf6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Mint Box" />
   <title>Mint Box</title>
   <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
@@ -794,7 +797,7 @@
     </section>
   </main>
 
-  <!-- 공용 모달 팝업 (도움말 / 백업복원 안내용) -->
+  <!-- 공용 모달 팝업 -->
   <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-head">
@@ -880,6 +883,31 @@
       { id: "russianRoulette", category: "운 · 파티 게임", name: "러시안 룰렛", desc: "실탄을 피한 생존 추첨", help: "실탄을 피하며 끝까지 생존하는 파티 추첨 게임입니다.", src: "./games/russian-roulette.html", color: "#ef4444", icon: ICONS.cylinder }
     ];
 
+    const GAME_ID_ALIASES = {
+      "reaction": "reaction",
+      "mole": "mole",
+      "simon": "simon",
+      "cardMatch": "cardMatch",
+      "card-match": "cardMatch",
+      "oneTo15": "oneTo15",
+      "one-to-fifteen": "oneTo15",
+      "stroop": "stroop",
+      "lightsOut": "lightsOut",
+      "lights-out": "lightsOut",
+      "baseball": "baseball",
+      "bulls-and-cows": "baseball",
+      "yahtzee": "yahtzee",
+      "roulette": "roulette",
+      "ladder": "ladder",
+      "russianRoulette": "russianRoulette",
+      "russian-roulette": "russianRoulette"
+    };
+
+    const normalizeGameId = (rawId) => {
+      if (rawId && GAME_ID_ALIASES[rawId]) return GAME_ID_ALIASES[rawId];
+      return currentGame ? currentGame.id : rawId;
+    };
+
     const createDefaultState = () => ({
       themeMode: "system",
       totalPlayTimeSec: 0,
@@ -891,6 +919,7 @@
     let currentGame = null;
     let isGameStarted = false;
     let playStartedAt = null;
+    let sessionCounted = false;
 
     const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -927,10 +956,21 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createDefaultState();
         const parsed = JSON.parse(raw);
+        const normalizedRecords = {};
+        if (parsed.records && typeof parsed.records === "object") {
+          Object.entries(parsed.records).forEach(([k, v]) => {
+            const nk = GAME_ID_ALIASES[k] || k;
+            const prev = normalizedRecords[nk] || { plays: 0, playTimeSec: 0 };
+            normalizedRecords[nk] = {
+              plays: (Number(prev.plays) || 0) + (Number(v && v.plays) || 0),
+              playTimeSec: (Number(prev.playTimeSec) || 0) + (Number(v && v.playTimeSec) || 0)
+            };
+          });
+        }
         return {
           themeMode: ["light", "dark", "system"].includes(parsed.themeMode) ? parsed.themeMode : "system",
           totalPlayTimeSec: Number(parsed.totalPlayTimeSec) > 0 ? Math.floor(Number(parsed.totalPlayTimeSec)) : 0,
-          records: parsed.records && typeof parsed.records === "object" ? parsed.records : {}
+          records: normalizedRecords
         };
       } catch {
         return createDefaultState();
@@ -949,31 +989,46 @@
       return systemDarkQuery.matches;
     }
 
+    function pushThemeToIframe() {
+      const dark = isEffectiveDark();
+      if (gameFrame.contentWindow && gameFrame.src && gameFrame.src !== "about:blank") {
+        try {
+          gameFrame.contentWindow.postMessage({
+            type: "HUB_THEME",
+            darkMode: dark,
+            theme: dark ? "dark" : "light"
+          }, "*");
+        } catch {}
+      }
+    }
+
     function applyTheme() {
       const dark = isEffectiveDark();
       document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      document.documentElement.classList.toggle("dark", dark);
+
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) {
         metaTheme.setAttribute("content", dark ? "#0f1412" : "#f2faf6");
+      }
+
+      const metaStatusBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+      if (metaStatusBar) {
+        metaStatusBar.setAttribute("content", dark ? "black-translucent" : "default");
       }
 
       document.querySelectorAll("[data-theme-mode]").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.themeMode === state.themeMode);
       });
 
-      if (gameFrame.contentWindow && gameFrame.src && gameFrame.src !== "about:blank") {
-        try {
-          gameFrame.contentWindow.postMessage({ type: "HUB_THEME", darkMode: dark }, "*");
-        } catch {}
-      }
+      pushThemeToIframe();
     }
 
-    /**
-     * 초단위 무시:
-     * - 1시간(60분) 미만: "n분"
-     * - 1시간(60분) 이상 ~ 24시간(1,440분) 미만: "n시간" (분단위 생략)
-     * - 24시간(1,440분) 이상: "n일 n시간"
-     */
+    gameFrame.addEventListener("load", () => {
+      pushThemeToIframe();
+      window.setTimeout(pushThemeToIframe, 120);
+    });
+
     function formatPlayTimeMinutesOnly(totalSec) {
       const totalMin = Math.max(0, Math.floor(Number(totalSec) / 60));
       const totalHours = Math.floor(totalMin / 60);
@@ -988,16 +1043,22 @@
       return `${totalMin}분`;
     }
 
+    function ensureRecordEntry(gameId) {
+      const id = normalizeGameId(gameId);
+      if (!id) return null;
+      if (!state.records[id]) {
+        state.records[id] = { plays: 0, playTimeSec: 0 };
+      }
+      return id;
+    }
+
     function addGamePlayTime(gameId, deltaSec) {
       const sec = Math.max(0, Math.floor(Number(deltaSec) || 0));
       if (sec <= 0) return;
       state.totalPlayTimeSec += sec;
-      if (gameId) {
-        const prev = state.records[gameId] || { plays: 0, playTimeSec: 0 };
-        state.records[gameId] = {
-          plays: Number(prev.plays) || 0,
-          playTimeSec: (Number(prev.playTimeSec) || 0) + sec
-        };
+      const id = ensureRecordEntry(gameId);
+      if (id) {
+        state.records[id].playTimeSec = (Number(state.records[id].playTimeSec) || 0) + sec;
       }
       saveState();
       if (activeTab === "records") renderRecordsTab();
@@ -1027,6 +1088,7 @@
       flushPlayTime();
       currentGame = game;
       isGameStarted = false;
+      sessionCounted = false;
       playStartedAt = Date.now();
 
       hubListView.classList.add("hidden");
@@ -1048,6 +1110,8 @@
       if (!currentGame) return;
       flushPlayTime();
       isGameStarted = false;
+      sessionCounted = false;
+      playStartedAt = Date.now();
       syncStageLeftButton();
 
       if (gameFrame.contentWindow) {
@@ -1064,6 +1128,7 @@
     function restartInGameBoard() {
       if (!currentGame) return;
       flushPlayTime();
+      sessionCounted = false;
       playStartedAt = Date.now();
 
       if (gameFrame.contentWindow && gameFrame.src && gameFrame.src !== "about:blank") {
@@ -1077,6 +1142,7 @@
       flushPlayTime();
       currentGame = null;
       isGameStarted = false;
+      sessionCounted = false;
       gameFrame.src = "about:blank";
       hubStageView.classList.add("hidden");
       hubListView.classList.remove("hidden");
@@ -1100,8 +1166,15 @@
     }
 
     function switchTab(tabName) {
+      if (currentGame && isGameStarted) {
+        const msg = tabName === "main"
+          ? "게임을 그만두고 메인 화면으로 나가시겠습니까?"
+          : "게임을 그만두고 다른 탭으로 이동하시겠습니까?";
+        if (!window.confirm(msg)) return;
+      }
+
       activeTab = tabName;
-      if (tabName !== "main") {
+      if (currentGame) {
         exitToMainHome(true);
       }
 
@@ -1117,18 +1190,35 @@
       if (tabName === "records") renderRecordsTab();
     }
 
-    function recordGameResult(gameId, payload) {
-      if (!gameId) return;
-      const prev = state.records[gameId] || { plays: 0, playTimeSec: 0 };
-      const extraSec = payload && Number(payload.durationSec) > 0 ? Math.floor(Number(payload.durationSec)) : 0;
-
-      state.records[gameId] = {
-        plays: (Number(prev.plays) || 0) + 1,
-        playTimeSec: (Number(prev.playTimeSec) || 0) + extraSec
-      };
-      if (extraSec > 0) {
-        state.totalPlayTimeSec += extraSec;
+    function recordGamePlayStart(gameId) {
+      const id = ensureRecordEntry(gameId);
+      if (!id) return;
+      if (!sessionCounted) {
+        state.records[id].plays = (Number(state.records[id].plays) || 0) + 1;
+        sessionCounted = true;
+        saveState();
+        if (activeTab === "records") renderRecordsTab();
       }
+    }
+
+    function recordGameResult(gameId, payload) {
+      const id = ensureRecordEntry(gameId);
+      if (!id) return;
+      const prev = state.records[id] || { plays: 0, playTimeSec: 0 };
+
+      if (!sessionCounted) {
+        prev.plays = (Number(prev.plays) || 0) + 1;
+        sessionCounted = true;
+      }
+
+      const extraSec = payload && Number(payload.durationSec) > 0 ? Math.floor(Number(payload.durationSec)) : 0;
+      if (extraSec > 0) {
+        prev.playTimeSec = (Number(prev.playTimeSec) || 0) + extraSec;
+        state.totalPlayTimeSec += extraSec;
+        playStartedAt = Date.now();
+      }
+
+      state.records[id] = prev;
       saveState();
       if (activeTab === "records") renderRecordsTab();
     }
@@ -1337,12 +1427,14 @@
       if (msg.type === "HUB_GAME_STARTED") {
         isGameStarted = true;
         if (playStartedAt === null) playStartedAt = Date.now();
+        recordGamePlayStart(msg.gameId || (currentGame && currentGame.id));
         syncStageLeftButton();
+        pushThemeToIframe();
       } else if (msg.type === "HUB_GAME_ENDED") {
         isGameStarted = false;
         syncStageLeftButton();
       } else if (msg.type === "GAME_RESULT") {
-        recordGameResult(msg.gameId || (currentGame && currentGame.id), msg.payload);
+        recordGameResult(msg.gameId || (currentGame && currentGame.id), msg.payload || msg);
       }
     });
 
