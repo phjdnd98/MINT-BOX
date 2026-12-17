@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>방향 신호 15</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --surface-2: #eef0f4;
+      --text: #111318;
+      --text-secondary: #3b404c;
+      --text-muted: #6b7280;
+      --border: #e5e8ef;
+      --border-strong: #cfd6e2;
+      --accent: #111318;
+      --accent-text: #ffffff;
+      --ok: #067647;
+      --ok-soft: rgba(6, 118, 71, 0.14);
+      --danger: #d92d20;
+      --danger-soft: rgba(217, 45, 32, 0.14);
+      --down: #2563eb;
+      --down-soft: rgba(37, 99, 235, 0.14);
+      --key-shadow: 0 2px 5px rgba(17, 19, 24, 0.08);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #121715;
+      --surface: #19211e;
+      --surface-2: #222c28;
+      --text: #f3f7f5;
+      --text-secondary: #c5d1cc;
+      --text-muted: #8a9992;
+      --border: #26332e;
+      --border-strong: #354740;
+      --accent: #34d399;
+      --accent-text: #0b1713;
+      --ok: #12b76a;
+      --ok-soft: rgba(18, 183, 106, 0.18);
+      --danger: #f04438;
+      --danger-soft: rgba(240, 68, 56, 0.18);
+      --down: #60a5fa;
+      --down-soft: rgba(96, 165, 250, 0.18);
+      --key-shadow: 0 2px 6px rgba(0, 0, 0, 0.34);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    .sig15-page {
+      max-width: 460px;
+      width: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(14px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Setup Screen */
+    .sig15-setup {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 0;
+    }
+
+    .sig15-setup-body {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .sig15-hero {
+      padding-top: 6px;
+    }
+
+    .sig15-title {
+      margin: 0 0 6px;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .sig15-subtitle {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .sig15-rule-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sig15-rule-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .sig15-rule-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .sig15-rule-pill.is-ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .sig15-rule-pill.is-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .sig15-cta-btn {
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--key-shadow);
+      transition: transform 0.08s ease, opacity 0.12s ease;
+    }
+
+    .sig15-cta-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .sig15-cta-btn:disabled {
+      opacity: 0.45;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Play Screen */
+    .sig15-play {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .sig15-topbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      min-height: 28px;
+      gap: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      margin-bottom: auto;
+    }
+
+    .sig15-top-stat strong {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      margin-left: 4px;
+    }
+
+    .sig15-center-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      margin-bottom: auto;
+    }
+
+    .sig15-rule-text {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .sig15-lamps-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .sig15-lamp-slot {
+      height: 112px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .sig15-lamp-slot.is-green {
+      background: var(--ok-soft);
+      border: 1.5px solid var(--ok);
+    }
+
+    .sig15-lamp-slot.is-red {
+      background: var(--danger-soft);
+      border: 1.5px solid var(--danger);
+    }
+
+    .sig15-lamp-bulb {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.08);
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+    }
+
+    .sig15-lamp-slot.is-green .sig15-lamp-bulb {
+      background: var(--ok);
+      border-color: var(--ok);
+      transform: scale(1.05);
+    }
+
+    .sig15-lamp-slot.is-red .sig15-lamp-bulb {
+      background: var(--danger);
+      border-color: var(--danger);
+      transform: scale(1.05);
+    }
+
+    .sig15-plain-status {
+      min-height: 38px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text-secondary);
+    }
+
+    .sig15-plain-status.is-ok {
+      color: var(--ok);
+    }
+
+    .sig15-plain-status.is-danger {
+      color: var(--danger);
+    }
+
+    .sig15-plain-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .sig15-choice-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .sig15-dir-btn {
+      min-height: 58px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--key-shadow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background-color 0.12s ease, opacity 0.14s ease, border-color 0.14s ease;
+    }
+
+    .sig15-dir-btn:active:not(:disabled) {
+      transform: scale(0.97);
+      background: var(--surface-2);
+    }
+
+    .sig15-dir-btn:disabled {
+      opacity: 0.45;
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text-muted);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .sig15-flash-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 50;
+    }
+
+    .sig15-flash-overlay.is-ok {
+      background: var(--ok-soft);
+    }
+
+    .sig15-flash-overlay.is-danger {
+      background: var(--danger-soft);
+    }
+
+    .sig15-flash-overlay.is-active {
+      animation: sig15OverlayOnce 0.42s ease-out forwards;
+    }
+
+    @keyframes sig15OverlayOnce {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main id="gameRoot" class="sig15-page"></main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "signal-15";
+    const TOTAL_ROUNDS = 15;
+    const WRONG_LOCK_MS = 1000;
+    const DEFAULT_PROMPT = "신호에 맞춰 버튼을 누르세요";
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type,
+            gameId: HUB_GAME_ID,
+            ...extra
+          }, "*");
+        }
+      } catch {}
+    }
+
+    function formatElapsedSec(sec) {
+      const safe = Math.max(0, Number(sec) || 0);
+      return `${safe.toFixed(1)}초`;
+    }
+
+    function mountSignal15Game(rootEl, hooks = {}) {
+      let sessionStartTime = 0;
+      let pushedPlayState = false;
+      let ignoringPopState = false;
+
+      let screen = "setup"; // "setup" | "play"
+      let phase = "idle"; // "idle" | "active" | "finished"
+      let isLocked = false;
+      let currentRound = 1; // 1..15
+      let signalSide = "left"; // "left" | "right"
+      let signalColor = "green"; // "green" | "red"
+      let wrongAttempts = 0;
+      let statusTone = ""; // "" | "ok" | "danger"
+      let statusMain = DEFAULT_PROMPT;
+      let statusSub = "";
+      let finalDurationSec = 0;
+      let liveElapsedSec = 0;
+
+      let timers = new Set();
+      let timerIntervalId = null;
+
+      const scheduleTimer = (fn, delay) => {
+        const id = window.setTimeout(() => {
+          timers.delete(id);
+          fn();
+        }, delay);
+        timers.add(id);
+        return id;
+      };
+
+      const clearTimers = () => {
+        timers.forEach((id) => window.clearTimeout(id));
+        timers.clear();
+        if (timerIntervalId !== null) {
+          window.clearInterval(timerIntervalId);
+          timerIntervalId = null;
+        }
+      };
+
+      const pushPlayHistory = () => {
+        if (!pushedPlayState) {
+          try {
+            window.history.pushState({ gamePlay: true }, "", window.location.href);
+            pushedPlayState = true;
+          } catch {}
+        }
+      };
+
+      const triggerFlash = (tone) => {
+        const overlay = rootEl.querySelector("#sig15FlashOverlay");
+        if (!overlay) return;
+        overlay.classList.remove("is-ok", "is-danger", "is-active");
+        overlay.classList.add(tone === "danger" ? "is-danger" : "is-ok");
+        void overlay.offsetWidth;
+        overlay.classList.add("is-active");
+      };
+
+      const pickNextSignal = (prevSide) => {
+        const sides = ["left", "right"];
+        const candidateSides = sides.filter((s) => s !== prevSide);
+        const nextSide = Math.random() < 0.7 && candidateSides.length > 0
+          ? candidateSides[Math.floor(Math.random() * candidateSides.length)]
+          : sides[Math.floor(Math.random() * sides.length)];
+        const nextColor = Math.random() < 0.5 ? "green" : "red";
+        return { side: nextSide, color: nextColor };
+      };
+
+      const getExpectedChoice = (side, color) => {
+        if (color === "green") return side;
+        return side === "left" ? "right" : "left";
+      };
+
+      const syncLiveClock = () => {
+        if (phase !== "active" || !sessionStartTime) return;
+        liveElapsedSec = (performance.now() - sessionStartTime) / 1000;
+        const el = rootEl.querySelector("#sig15LiveTime");
+        if (el) {
+          el.textContent = formatElapsedSec(liveElapsedSec);
+        }
+      };
+
+      const onGameStart = () => {
+        clearTimers();
+        screen = "play";
+        phase = "active";
+        isLocked = false;
+        currentRound = 1;
+        wrongAttempts = 0;
+        finalDurationSec = 0;
+        liveElapsedSec = 0;
+
+        const first = pickNextSignal(null);
+        signalSide = first.side;
+        signalColor = first.color;
+
+        statusTone = "";
+        statusMain = DEFAULT_PROMPT;
+        statusSub = "";
+
+        sessionStartTime = performance.now();
+        timerIntervalId = window.setInterval(syncLiveClock, 100);
+
+        pushPlayHistory();
+        sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
+        render();
+      };
+
+      const onGameFinish = ({ summary, detail, elapsedSec }) => {
+        const durationSec = Math.max(0, Math.round(elapsedSec));
+        pushPlayHistory();
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("GAME_RESULT", {
+          payload: { summary, detail, durationSec }
+        });
+        if (typeof hooks.onFinish === "function") {
+          hooks.onFinish({ summary, detail, durationSec });
+        }
+      };
+
+      const onBackToSetup = ({ fromPopState = false } = {}) => {
+        clearTimers();
+        screen = "setup";
+        phase = "idle";
+        isLocked = false;
+        currentRound = 1;
+        wrongAttempts = 0;
+        statusTone = "";
+        statusMain = DEFAULT_PROMPT;
+        statusSub = "";
+        finalDurationSec = 0;
+        liveElapsedSec = 0;
+
+        if (!fromPopState && pushedPlayState) {
+          pushedPlayState = false;
+          ignoringPopState = true;
+          try {
+            window.history.back();
+          } catch {
+            ignoringPopState = false;
+          }
+          scheduleTimer(() => {
+            ignoringPopState = false;
+          }, 120);
+        } else {
+          pushedPlayState = false;
+        }
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+        render();
+      };
+
+      const handleChoice = (chosenSide) => {
+        if (screen !== "play" || phase !== "active" || isLocked) return;
+        const expected = getExpectedChoice(signalSide, signalColor);
+
+        if (chosenSide === expected) {
+          if (currentRound >= TOTAL_ROUNDS) {
+            const elapsedExact = (performance.now() - sessionStartTime) / 1000;
+            finalDurationSec = Number(elapsedExact.toFixed(1));
+            liveElapsedSec = elapsedExact;
+            phase = "finished";
+            isLocked = false;
+            statusTone = "ok";
+            statusMain = "15회 완료";
+            statusSub = `기록 ${formatElapsedSec(finalDurationSec)} · 오답 ${wrongAttempts}회`;
+            clearTimers();
+            render();
+            triggerFlash("ok");
+
+            onGameFinish({
+              summary: `방향 신호 15회 완료 · ${formatElapsedSec(finalDurationSec)} (오답 ${wrongAttempts}회)`,
+              detail: {
+                totalRounds: TOTAL_ROUNDS,
+                elapsedSec: finalDurationSec,
+                wrongAttempts
+              },
+              elapsedSec: finalDurationSec
+            });
+          } else {
+            currentRound += 1;
+            const next = pickNextSignal(signalSide);
+            signalSide = next.side;
+            signalColor = next.color;
+            statusTone = "";
+            statusMain = DEFAULT_PROMPT;
+            statusSub = "";
+            render();
+          }
+        } else {
+          wrongAttempts += 1;
+          isLocked = true;
+          statusTone = "danger";
+          statusMain = "오답";
+          statusSub = "1초 뒤 다시 선택할 수 있습니다";
+          render();
+          triggerFlash("danger");
+
+          scheduleTimer(() => {
+            if (phase !== "active") return;
+            isLocked = false;
+            statusTone = "";
+            statusMain = DEFAULT_PROMPT;
+            statusSub = "";
+            render();
+          }, WRONG_LOCK_MS);
+        }
+      };
+
+      const onPopState = () => {
+        if (ignoringPopState) {
+          ignoringPopState = false;
+          return;
+        }
+        if (pushedPlayState) {
+          pushedPlayState = false;
+          onBackToSetup({ fromPopState: true });
+        }
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "HUB_RESTART") {
+          onGameStart();
+        } else if (
+          msg.type === "HUB_BACK_TO_INTRO" ||
+          msg.type === "HUB_BACK" ||
+          msg.type === "HUB_PREV" ||
+          msg.type === "HUB_BACK_TO_SETUP"
+        ) {
+          onBackToSetup({ fromPopState: false });
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      const onKeyDown = (event) => {
+        if (screen !== "play" || phase !== "active" || isLocked) return;
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          handleChoice("left");
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          handleChoice("right");
+        }
+      };
+
+      const bindEvents = () => {
+        const startBtn = rootEl.querySelector("#sig15StartBtn");
+        if (startBtn) {
+          startBtn.addEventListener("click", () => {
+            onGameStart();
+          });
+        }
+
+        const leftBtn = rootEl.querySelector("#sig15LeftBtn");
+        if (leftBtn) {
+          leftBtn.addEventListener("click", () => {
+            handleChoice("left");
+          });
+        }
+
+        const rightBtn = rootEl.querySelector("#sig15RightBtn");
+        if (rightBtn) {
+          rightBtn.addEventListener("click", () => {
+            handleChoice("right");
+          });
+        }
+      };
+
+      const renderSetup = () => {
+        rootEl.innerHTML = `
+          <section class="sig15-setup" aria-label="방향 신호 15 설정">
+            <div class="sig15-setup-body">
+              <div class="sig15-hero">
+                <h1 class="sig15-title">방향 신호 15</h1>
+                <p class="sig15-subtitle">위쪽 신호를 보고 15번 빠르게 반응해 기록을 재보세요.</p>
+              </div>
+
+              <div class="sig15-rule-card">
+                <div class="sig15-rule-item">
+                  <span>초록불이 들어온 쪽</span>
+                  <span class="sig15-rule-pill is-ok">같은 쪽 누르기</span>
+                </div>
+                <div class="sig15-rule-item">
+                  <span>빨간불이 들어온 쪽</span>
+                  <span class="sig15-rule-pill is-danger">반대 쪽 누르기</span>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="sig15StartBtn" class="sig15-cta-btn">게임 시작</button>
+          </section>
+          <div id="sig15FlashOverlay" class="sig15-flash-overlay" aria-hidden="true"></div>
+        `;
+      };
+
+      const renderPlay = () => {
+        const displayRound = phase === "finished" ? TOTAL_ROUNDS : currentRound;
+
+        const leftActiveClass = phase === "active" && signalSide === "left"
+          ? (signalColor === "green" ? "is-green" : "is-red")
+          : "";
+        const rightActiveClass = phase === "active" && signalSide === "right"
+          ? (signalColor === "green" ? "is-green" : "is-red")
+          : "";
+
+        const statusToneClass = statusTone === "ok"
+          ? "is-ok"
+          : (statusTone === "danger" ? "is-danger" : "");
+
+        const shownTime = phase === "finished"
+          ? formatElapsedSec(finalDurationSec)
+          : formatElapsedSec(liveElapsedSec);
+
+        const dirDisabled = phase !== "active" || isLocked;
+
+        rootEl.innerHTML = `
+          <section class="sig15-play" aria-label="방향 신호 15 플레이">
+            <header class="sig15-topbar">
+              <span class="sig15-top-stat">회차<strong>${displayRound}/${TOTAL_ROUNDS}</strong></span>
+              <span class="sig15-top-stat">오답<strong>${wrongAttempts}회</strong></span>
+              <span class="sig15-top-stat">시간<strong id="sig15LiveTime">${shownTime}</strong></span>
+            </header>
+
+            <div class="sig15-center-stack">
+              <div class="sig15-rule-text">초록불은 같은쪽, 빨간불은 반대쪽</div>
+
+              <div class="sig15-lamps-grid">
+                <div class="sig15-lamp-slot ${leftActiveClass}" aria-label="왼쪽 신호등">
+                  <div class="sig15-lamp-bulb" aria-hidden="true"></div>
+                </div>
+                <div class="sig15-lamp-slot ${rightActiveClass}" aria-label="오른쪽 신호등">
+                  <div class="sig15-lamp-bulb" aria-hidden="true"></div>
+                </div>
+              </div>
+
+              <div class="sig15-plain-status ${statusToneClass}">
+                ${statusMain ? `<div>${statusMain}</div>` : ""}
+                ${statusSub ? `<div class="sig15-plain-sub">${statusSub}</div>` : ""}
+              </div>
+            </div>
+
+            <div class="sig15-choice-row" role="group" aria-label="방향 선택">
+              <button
+                type="button"
+                id="sig15LeftBtn"
+                class="sig15-dir-btn"
+                ${dirDisabled ? "disabled" : ""}
+              >← 왼쪽</button>
+              <button
+                type="button"
+                id="sig15RightBtn"
+                class="sig15-dir-btn"
+                ${dirDisabled ? "disabled" : ""}
+              >오른쪽 →</button>
+            </div>
+          </section>
+          <div id="sig15FlashOverlay" class="sig15-flash-overlay" aria-hidden="true"></div>
+        `;
+      };
+
+      const render = () => {
+        if (screen === "setup") {
+          renderSetup();
+        } else {
+          renderPlay();
+        }
+        bindEvents();
+      };
+
+      window.addEventListener("popstate", onPopState);
+      window.addEventListener("message", onHubMessage);
+      window.addEventListener("keydown", onKeyDown);
+
+      render();
+
+      return {
+        cleanup: () => {
+          clearTimers();
+          window.removeEventListener("popstate", onPopState);
+          window.removeEventListener("message", onHubMessage);
+          window.removeEventListener("keydown", onKeyDown);
+        }
+      };
+    }
+
+    const rootEl = document.getElementById("gameRoot");
+    const instance = mountSignal15Game(rootEl);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

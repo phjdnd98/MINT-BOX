@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>미싱넘버</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --surface-2: #eef0f4;
+      --text: #111318;
+      --text-secondary: #3b404c;
+      --text-muted: #6b7280;
+      --border: #e5e8ef;
+      --border-strong: #cfd6e2;
+      --accent: #111318;
+      --accent-text: #ffffff;
+      --ok: #067647;
+      --ok-soft: rgba(6, 118, 71, 0.14);
+      --danger: #d92d20;
+      --danger-soft: rgba(217, 45, 32, 0.14);
+      --down: #2563eb;
+      --down-soft: rgba(37, 99, 235, 0.14);
+      --key-shadow: 0 2px 5px rgba(17, 19, 24, 0.08);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #121715;
+      --surface: #19211e;
+      --surface-2: #222c28;
+      --text: #f3f7f5;
+      --text-secondary: #c5d1cc;
+      --text-muted: #8a9992;
+      --border: #26332e;
+      --border-strong: #354740;
+      --accent: #34d399;
+      --accent-text: #0b1713;
+      --ok: #12b76a;
+      --ok-soft: rgba(18, 183, 106, 0.18);
+      --danger: #f04438;
+      --danger-soft: rgba(240, 68, 56, 0.18);
+      --down: #60a5fa;
+      --down-soft: rgba(96, 165, 250, 0.18);
+      --key-shadow: 0 2px 6px rgba(0, 0, 0, 0.34);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    .mnum-page {
+      max-width: 460px;
+      width: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(12px + var(--safe-top)) 16px calc(12px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Setup Screen */
+    .mnum-setup {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 0;
+    }
+
+    .mnum-setup-body {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .mnum-hero {
+      padding-top: 6px;
+    }
+
+    .mnum-title {
+      margin: 0 0 6px;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .mnum-subtitle {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .mnum-rule-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .mnum-rule-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mnum-rule-val {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .mnum-cta-btn {
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--key-shadow);
+      transition: transform 0.08s ease, opacity 0.12s ease;
+    }
+
+    .mnum-cta-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    /* Play Screen */
+    .mnum-play {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .mnum-topbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      min-height: 24px;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .mnum-top-stat strong {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      margin-left: 4px;
+    }
+
+    /* Stage Display */
+    .mnum-stage {
+      flex: 1;
+      min-height: 136px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .mnum-stage.is-ok {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+    }
+
+    .mnum-stage.is-danger {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    .mnum-stage-num {
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--text);
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+
+    .mnum-stage-num.is-blink-off {
+      opacity: 0.18;
+      transform: scale(0.92);
+    }
+
+    .mnum-stage-msg {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .mnum-stage.is-ok .mnum-stage-msg {
+      color: var(--ok);
+    }
+
+    .mnum-stage.is-danger .mnum-stage-msg {
+      color: var(--danger);
+    }
+
+    .mnum-stage-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Selected Summary Bar */
+    .mnum-picked-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 28px;
+      padding: 0 2px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .mnum-picked-list {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    /* 1~15 Check Grid */
+    .mnum-check-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .mnum-num-btn {
+      height: 46px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--key-shadow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.07s ease, background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, opacity 0.12s ease;
+    }
+
+    .mnum-num-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .mnum-num-btn.is-checked {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .mnum-num-btn:disabled {
+      opacity: 0.45;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Confirm Button */
+    .mnum-confirm-btn {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--key-shadow);
+      flex-shrink: 0;
+      transition: transform 0.08s ease, opacity 0.12s ease;
+    }
+
+    .mnum-confirm-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .mnum-confirm-btn:disabled {
+      opacity: 0.45;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .mnum-flash-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 50;
+    }
+
+    .mnum-flash-overlay.is-ok {
+      background: var(--ok-soft);
+    }
+
+    .mnum-flash-overlay.is-danger {
+      background: var(--danger-soft);
+    }
+
+    .mnum-flash-overlay.is-active {
+      animation: mnumOverlayOnce 0.42s ease-out forwards;
+    }
+
+    @keyframes mnumOverlayOnce {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main id="gameRoot" class="mnum-page"></main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "missing-number-15";
+    const MAX_NUMBER = 15;
+    const MIN_MISSING = 2;
+    const MAX_MISSING = 5;
+    const STEP_MS = 680;
+    const BLINK_OFF_MS = 220;
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type,
+            gameId: HUB_GAME_ID,
+            ...extra
+          }, "*");
+        }
+      } catch {}
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function createRoundData() {
+      const allNums = Array.from({ length: MAX_NUMBER }, (_, i) => i + 1);
+      const missingCount = MIN_MISSING + Math.floor(Math.random() * (MAX_MISSING - MIN_MISSING + 1));
+      const shuffledAll = shuffleArray(allNums);
+      const missingNums = shuffledAll.slice(0, missingCount).sort((a, b) => a - b);
+      const missingSet = new Set(missingNums);
+      const shownSequence = shuffleArray(allNums.filter((n) => !missingSet.has(n)));
+      return { missingNums, shownSequence };
+    }
+
+    function mountMissingNumberGame(rootEl, hooks = {}) {
+      let sessionStartTime = 0;
+      let pushedPlayState = false;
+      let ignoringPopState = false;
+
+      let screen = "setup"; // "setup" | "play"
+      let phase = "idle"; // "idle" | "streaming" | "selecting" | "solved"
+      let missingNums = [];
+      let shownSequence = [];
+      let currentStepIndex = 0; // 0 .. shownSequence.length - 1
+      let blinkOff = false;
+      let checkedSet = new Set();
+      let attemptCount = 0;
+      let stageTone = ""; // "" | "ok" | "danger"
+      let stageMsg = "";
+      let stageSub = "";
+
+      let timers = new Set();
+
+      const scheduleTimer = (fn, delay) => {
+        const id = window.setTimeout(() => {
+          timers.delete(id);
+          fn();
+        }, delay);
+        timers.add(id);
+        return id;
+      };
+
+      const clearTimers = () => {
+        timers.forEach((id) => window.clearTimeout(id));
+        timers.clear();
+      };
+
+      const pushPlayHistory = () => {
+        if (!pushedPlayState) {
+          try {
+            window.history.pushState({ gamePlay: true }, "", window.location.href);
+            pushedPlayState = true;
+          } catch {}
+        }
+      };
+
+      const triggerFlash = (tone) => {
+        const overlay = rootEl.querySelector("#mnumFlashOverlay");
+        if (!overlay) return;
+        overlay.classList.remove("is-ok", "is-danger", "is-active");
+        overlay.classList.add(tone === "danger" ? "is-danger" : "is-ok");
+        void overlay.offsetWidth;
+        overlay.classList.add("is-active");
+      };
+
+      const runSequenceStep = (index) => {
+        if (screen !== "play" || phase !== "streaming") return;
+        if (index >= shownSequence.length) {
+          phase = "selecting";
+          blinkOff = false;
+          stageTone = "";
+          stageMsg = "빠졌던 숫자를 체크하세요";
+          stageSub = "1~15 버튼에서 선택한 뒤 확인을 누르세요";
+          render();
+          return;
+        }
+
+        currentStepIndex = index;
+        blinkOff = false;
+        stageTone = "";
+        stageMsg = "";
+        stageSub = `${index + 1} / ${shownSequence.length}`;
+        render();
+
+        scheduleTimer(() => {
+          if (screen !== "play" || phase !== "streaming") return;
+          blinkOff = true;
+          const numEl = rootEl.querySelector("#mnumStageNum");
+          if (numEl) numEl.classList.add("is-blink-off");
+
+          scheduleTimer(() => {
+            if (screen !== "play" || phase !== "streaming") return;
+            runSequenceStep(index + 1);
+          }, BLINK_OFF_MS);
+        }, Math.max(120, STEP_MS - BLINK_OFF_MS));
+      };
+
+      const onGameStart = () => {
+        clearTimers();
+        screen = "play";
+        phase = "streaming";
+        const round = createRoundData();
+        missingNums = round.missingNums;
+        shownSequence = round.shownSequence;
+        currentStepIndex = 0;
+        blinkOff = false;
+        checkedSet = new Set();
+        attemptCount = 0;
+        stageTone = "";
+        stageMsg = "";
+        stageSub = `1 / ${shownSequence.length}`;
+
+        sessionStartTime = performance.now();
+        pushPlayHistory();
+        sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
+        runSequenceStep(0);
+      };
+
+      const onGameFinish = ({ summary, detail }) => {
+        const durationSec = Math.max(0, Math.round((performance.now() - sessionStartTime) / 1000));
+        pushPlayHistory();
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("GAME_RESULT", {
+          payload: { summary, detail, durationSec }
+        });
+        if (typeof hooks.onFinish === "function") {
+          hooks.onFinish({ summary, detail, durationSec });
+        }
+      };
+
+      const onBackToSetup = ({ fromPopState = false } = {}) => {
+        clearTimers();
+        screen = "setup";
+        phase = "idle";
+        missingNums = [];
+        shownSequence = [];
+        currentStepIndex = 0;
+        blinkOff = false;
+        checkedSet = new Set();
+        stageTone = "";
+        stageMsg = "";
+        stageSub = "";
+
+        if (!fromPopState && pushedPlayState) {
+          pushedPlayState = false;
+          ignoringPopState = true;
+          try {
+            window.history.back();
+          } catch {
+            ignoringPopState = false;
+          }
+          scheduleTimer(() => {
+            ignoringPopState = false;
+          }, 120);
+        } else {
+          pushedPlayState = false;
+        }
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+        render();
+      };
+
+      const toggleNumber = (num) => {
+        if (screen !== "play" || phase !== "selecting") return;
+        if (checkedSet.has(num)) {
+          checkedSet.delete(num);
+        } else {
+          checkedSet.add(num);
+        }
+        stageTone = "";
+        stageMsg = "빠졌던 숫자를 체크하세요";
+        stageSub = "1~15 버튼에서 선택한 뒤 확인을 누르세요";
+        render();
+      };
+
+      const confirmSelection = () => {
+        if (screen !== "play" || phase !== "selecting") return;
+        if (checkedSet.size === 0) return;
+
+        attemptCount += 1;
+        const pickedSorted = Array.from(checkedSet).sort((a, b) => a - b);
+        const isExactMatch =
+          pickedSorted.length === missingNums.length &&
+          pickedSorted.every((val, i) => val === missingNums[i]);
+
+        if (isExactMatch) {
+          clearTimers();
+          phase = "solved";
+          stageTone = "ok";
+          stageMsg = `정답 · 빠진 숫자 ${missingNums.join(", ")}`;
+          stageSub = `총 ${attemptCount}회 시도 만에 맞혔습니다`;
+          render();
+          triggerFlash("ok");
+
+          onGameFinish({
+            summary: `미싱넘버 정답 · [${missingNums.join(", ")}] (시도 ${attemptCount}회)`,
+            detail: {
+              missingNums,
+              pickedNums: pickedSorted,
+              attemptCount
+            }
+          });
+        } else {
+          stageTone = "danger";
+          stageMsg = "오답입니다";
+          stageSub = "체크를 조정한 뒤 다시 확인을 누르세요";
+          render();
+          triggerFlash("danger");
+        }
+      };
+
+      const onPopState = () => {
+        if (ignoringPopState) {
+          ignoringPopState = false;
+          return;
+        }
+        if (pushedPlayState) {
+          pushedPlayState = false;
+          onBackToSetup({ fromPopState: true });
+        }
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "HUB_RESTART") {
+          onGameStart();
+        } else if (
+          msg.type === "HUB_BACK_TO_INTRO" ||
+          msg.type === "HUB_BACK" ||
+          msg.type === "HUB_PREV" ||
+          msg.type === "HUB_BACK_TO_SETUP"
+        ) {
+          onBackToSetup({ fromPopState: false });
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      const onKeyDown = (event) => {
+        if (screen !== "play" || phase !== "selecting") return;
+        if (event.key === "Enter") {
+          event.preventDefault();
+          confirmSelection();
+        }
+      };
+
+      const bindEvents = () => {
+        const startBtn = rootEl.querySelector("#mnumStartBtn");
+        if (startBtn) {
+          startBtn.addEventListener("click", () => onGameStart());
+        }
+
+        rootEl.querySelectorAll("[data-num]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const n = Number(btn.getAttribute("data-num"));
+            if (!Number.isNaN(n)) {
+              toggleNumber(n);
+            }
+          });
+        });
+
+        const confirmBtn = rootEl.querySelector("#mnumConfirmBtn");
+        if (confirmBtn) {
+          confirmBtn.addEventListener("click", () => confirmSelection());
+        }
+      };
+
+      const renderSetup = () => {
+        rootEl.innerHTML = `
+          <section class="mnum-setup" aria-label="미싱넘버 설정">
+            <div class="mnum-setup-body">
+              <div class="mnum-hero">
+                <h1 class="mnum-title">미싱넘버</h1>
+                <p class="mnum-subtitle">1~15 중 빠진 숫자를 찾아 1~15 버튼에서 체크하세요.</p>
+              </div>
+
+              <div class="mnum-rule-card">
+                <div class="mnum-rule-row">
+                  <span>숫자 범위</span>
+                  <span class="mnum-rule-val">1 ~ 15</span>
+                </div>
+                <div class="mnum-rule-row">
+                  <span>빠진 개수</span>
+                  <span class="mnum-rule-val">${MIN_MISSING} ~ ${MAX_MISSING}개 랜덤</span>
+                </div>
+                <div class="mnum-rule-row">
+                  <span>진행 방식</span>
+                  <span class="mnum-rule-val">순차 깜빡임 후 체크·확인</span>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="mnumStartBtn" class="mnum-cta-btn">게임 시작</button>
+          </section>
+          <div id="mnumFlashOverlay" class="mnum-flash-overlay" aria-hidden="true"></div>
+        `;
+      };
+
+      const renderPlay = () => {
+        const isStreaming = phase === "streaming";
+        const isSelecting = phase === "selecting";
+        const isSolved = phase === "solved";
+
+        const currentNum = shownSequence[currentStepIndex];
+        const pickedSorted = Array.from(checkedSet).sort((a, b) => a - b);
+        const pickedText = pickedSorted.length > 0 ? pickedSorted.join(", ") : "없음";
+
+        const stageToneClass = stageTone === "ok"
+          ? "is-ok"
+          : (stageTone === "danger" ? "is-danger" : "");
+
+        const numBtnDisabled = !isSelecting;
+        const confirmDisabled = !isSelecting || checkedSet.size === 0;
+
+        rootEl.innerHTML = `
+          <section class="mnum-play" aria-label="미싱넘버 플레이">
+            <header class="mnum-topbar">
+              <span class="mnum-top-stat">시도<strong>${attemptCount}회</strong></span>
+              <span class="mnum-top-stat">선택<strong>${checkedSet.size}개</strong></span>
+            </header>
+
+            <div class="mnum-stage ${stageToneClass}">
+              ${isStreaming
+                ? `
+                  <div id="mnumStageNum" class="mnum-stage-num ${blinkOff ? "is-blink-off" : ""}">${currentNum}</div>
+                  <div class="mnum-stage-sub">${stageSub}</div>
+                `
+                : `
+                  <div class="mnum-stage-msg">${stageMsg}</div>
+                  <div class="mnum-stage-sub">${stageSub}</div>
+                `
+              }
+            </div>
+
+            <div class="mnum-picked-bar">
+              <span>체크한 숫자</span>
+              <span class="mnum-picked-list">${pickedText}</span>
+            </div>
+
+            <div class="mnum-check-grid" role="group" aria-label="1부터 15 숫자 선택">
+              ${Array.from({ length: MAX_NUMBER }, (_, idx) => {
+                const n = idx + 1;
+                const isChecked = checkedSet.has(n);
+                return `
+                  <button
+                    type="button"
+                    class="mnum-num-btn ${isChecked ? "is-checked" : ""}"
+                    data-num="${n}"
+                    aria-pressed="${isChecked ? "true" : "false"}"
+                    ${numBtnDisabled ? "disabled" : ""}
+                  >${n}</button>
+                `;
+              }).join("")}
+            </div>
+
+            <button
+              type="button"
+              id="mnumConfirmBtn"
+              class="mnum-confirm-btn"
+              ${confirmDisabled ? "disabled" : ""}
+            >${isSolved ? "완료" : "확인"}</button>
+          </section>
+          <div id="mnumFlashOverlay" class="mnum-flash-overlay" aria-hidden="true"></div>
+        `;
+      };
+
+      const render = () => {
+        if (screen === "setup") {
+          renderSetup();
+        } else {
+          renderPlay();
+        }
+        bindEvents();
+      };
+
+      window.addEventListener("popstate", onPopState);
+      window.addEventListener("message", onHubMessage);
+      window.addEventListener("keydown", onKeyDown);
+
+      render();
+
+      return {
+        cleanup: () => {
+          clearTimers();
+          window.removeEventListener("popstate", onPopState);
+          window.removeEventListener("message", onHubMessage);
+          window.removeEventListener("keydown", onKeyDown);
+        }
+      };
+    }
+
+    const rootEl = document.getElementById("gameRoot");
+    const instance = mountMissingNumberGame(rootEl);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>알파벳 위치 기억</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --surface-2: #eef0f4;
+      --text: #111318;
+      --text-secondary: #3b404c;
+      --text-muted: #6b7280;
+      --border: #e5e8ef;
+      --border-strong: #cfd6e2;
+      --accent: #111318;
+      --accent-text: #ffffff;
+      --ok: #067647;
+      --ok-soft: rgba(6, 118, 71, 0.14);
+      --danger: #d92d20;
+      --danger-soft: rgba(217, 45, 32, 0.14);
+      --down: #2563eb;
+      --down-soft: rgba(37, 99, 235, 0.14);
+      --key-shadow: 0 2px 5px rgba(17, 19, 24, 0.08);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #121715;
+      --surface: #19211e;
+      --surface-2: #222c28;
+      --text: #f3f7f5;
+      --text-secondary: #c5d1cc;
+      --text-muted: #8a9992;
+      --border: #26332e;
+      --border-strong: #354740;
+      --accent: #34d399;
+      --accent-text: #0b1713;
+      --ok: #12b76a;
+      --ok-soft: rgba(18, 183, 106, 0.18);
+      --danger: #f04438;
+      --danger-soft: rgba(240, 68, 56, 0.18);
+      --down: #60a5fa;
+      --down-soft: rgba(96, 165, 250, 0.18);
+      --key-shadow: 0 2px 6px rgba(0, 0, 0, 0.34);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    .amem-page {
+      max-width: 460px;
+      width: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(12px + var(--safe-top)) 16px calc(12px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Setup Screen */
+    .amem-setup {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 0;
+    }
+
+    .amem-setup-body {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .amem-hero {
+      padding-top: 6px;
+    }
+
+    .amem-title {
+      margin: 0 0 6px;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .amem-subtitle {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .amem-rule-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .amem-rule-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .amem-rule-val {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .amem-cta-btn {
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--key-shadow);
+      transition: transform 0.08s ease, opacity 0.12s ease;
+    }
+
+    .amem-cta-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    /* Play Screen */
+    .amem-play {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .amem-topbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      min-height: 24px;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .amem-top-stat strong {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      margin-left: 4px;
+    }
+
+    /* Top Target Strip */
+    .amem-target-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .amem-target-box.is-ok {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+    }
+
+    .amem-target-box.is-danger {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    .amem-target-head {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 18px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .amem-target-box.is-ok .amem-target-head {
+      color: var(--ok);
+    }
+
+    .amem-target-box.is-danger .amem-target-head {
+      color: var(--danger);
+    }
+
+    .amem-target-nums {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .amem-target-chip {
+      height: 34px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .amem-target-chip.is-hidden {
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* 4x4 Grid */
+    .amem-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .amem-grid.is-error-blink {
+      animation: amemGridBlink 0.45s ease-out;
+    }
+
+    @keyframes amemGridBlink {
+      0% {
+        background: var(--danger-soft);
+        border-color: var(--danger);
+      }
+      50% {
+        background: var(--danger-soft);
+        border-color: var(--danger);
+      }
+      100% {
+        background: var(--surface);
+        border-color: var(--border);
+      }
+    }
+
+    .amem-cell {
+      position: relative;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1.5px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      padding: 0;
+      cursor: default;
+      box-shadow: var(--key-shadow);
+      transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .amem-cell.is-flipped {
+      background: var(--bg);
+      cursor: pointer;
+    }
+
+    .amem-cell.is-flipped:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .amem-cell.is-picked {
+      background: var(--ok-soft);
+      border: 2px solid var(--ok);
+    }
+
+    .amem-cell-order {
+      position: absolute;
+      top: 5px;
+      left: 6px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--ok);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 17px;
+      text-align: center;
+    }
+
+    .amem-cell-num {
+      font-size: 30px;
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--text);
+    }
+
+    .amem-cell-alpha {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--text);
+    }
+
+    .amem-cell.is-picked .amem-cell-alpha {
+      color: var(--ok);
+    }
+
+    /* Answer Slots & Skip/Replay Row */
+    .amem-answer-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .amem-slots {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .amem-slot {
+      height: 36px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .amem-slot.is-filled {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .amem-mini-btn {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--key-shadow);
+      white-space: nowrap;
+      transition: transform 0.08s ease, opacity 0.12s ease;
+    }
+
+    .amem-mini-btn:active:not(:disabled) {
+      transform: scale(0.97);
+      background: var(--surface-2);
+    }
+
+    .amem-mini-btn:disabled {
+      opacity: 0.45;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Bottom Erase & Confirm Row */
+    .amem-ctrl-row {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .amem-ctrl-btn {
+      height: 46px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--key-shadow);
+      transition: transform 0.08s ease, opacity 0.12s ease;
+    }
+
+    .amem-ctrl-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .amem-ctrl-btn:disabled {
+      opacity: 0.45;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .amem-erase-btn {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .amem-confirm-btn {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 800;
+    }
+
+    .amem-flash-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 50;
+    }
+
+    .amem-flash-overlay.is-ok {
+      background: rgba(217, 45, 32, 0.28);
+    }
+
+    .amem-flash-overlay.is-ok {
+      background: var(--ok-soft);
+    }
+
+    .amem-flash-overlay.is-danger {
+      background: rgba(217, 45, 32, 0.34);
+    }
+
+    html[data-theme="dark"] .amem-flash-overlay.is-danger {
+      background: rgba(240, 68, 56, 0.36);
+    }
+
+    .amem-flash-overlay.is-active {
+      animation: amemOverlayBlink 0.52s ease-out forwards;
+    }
+
+    @keyframes amemOverlayBlink {
+      0% { opacity: 1; }
+      35% { opacity: 0.25; }
+      68% { opacity: 0.9; }
+      100% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main id="gameRoot" class="amem-page"></main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "alpha-grid-5";
+    const GRID_SIZE = 16;
+    const TARGET_COUNT = 5;
+    const MEMORIZE_SEC = 10;
+    const ALPHABETS = "ABCDEFGHIJKLMNOP".split("");
+    const DEFAULT_ANSWER_PROMPT = "위 5개 숫자가 있던 카드를 순서대로 누르세요";
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type,
+            gameId: HUB_GAME_ID,
+            ...extra
+          }, "*");
+        }
+      } catch {}
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateBoardNumbers() {
+      const pool = [];
+      for (let n = 1; n <= GRID_SIZE; n += 1) {
+        pool.push(n);
+      }
+      return shuffleArray(pool);
+    }
+
+    function mountAlphaGrid5Game(rootEl, hooks = {}) {
+      let sessionStartTime = 0;
+      let pushedPlayState = false;
+      let ignoringPopState = false;
+
+      let screen = "setup"; // "setup" | "play"
+      let phase = "idle"; // "idle" | "memorize" | "answering" | "solved"
+      let memorizeLeftSec = MEMORIZE_SEC;
+      let boardNumbers = [];
+      let targetIndices = [];
+      let pickedIndices = [];
+      let attemptCount = 0;
+      let replayCount = 0;
+      let statusTone = ""; // "" | "ok" | "danger"
+      let statusText = "";
+      let errorBlinkActive = false;
+
+      let countdownIntervalId = null;
+      let timers = new Set();
+
+      const scheduleTimer = (fn, delay) => {
+        const id = window.setTimeout(() => {
+          timers.delete(id);
+          fn();
+        }, delay);
+        timers.add(id);
+        return id;
+      };
+
+      const clearTimers = () => {
+        timers.forEach((id) => window.clearTimeout(id));
+        timers.clear();
+        if (countdownIntervalId !== null) {
+          window.clearInterval(countdownIntervalId);
+          countdownIntervalId = null;
+        }
+      };
+
+      const pushPlayHistory = () => {
+        if (!pushedPlayState) {
+          try {
+            window.history.pushState({ gamePlay: true }, "", window.location.href);
+            pushedPlayState = true;
+          } catch {}
+        }
+      };
+
+      const triggerFlash = (tone) => {
+        const overlay = rootEl.querySelector("#amemFlashOverlay");
+        if (!overlay) return;
+        overlay.classList.remove("is-ok", "is-danger", "is-active");
+        overlay.classList.add(tone === "danger" ? "is-danger" : "is-ok");
+        void overlay.offsetWidth;
+        overlay.classList.add("is-active");
+      };
+
+      const flipToAnswering = () => {
+        if (countdownIntervalId !== null) {
+          window.clearInterval(countdownIntervalId);
+          countdownIntervalId = null;
+        }
+        phase = "answering";
+        memorizeLeftSec = 0;
+        pickedIndices = [];
+        errorBlinkActive = false;
+        statusTone = "";
+        statusText = DEFAULT_ANSWER_PROMPT;
+        render();
+      };
+
+      const startMemorizeCountdown = () => {
+        if (countdownIntervalId !== null) {
+          window.clearInterval(countdownIntervalId);
+          countdownIntervalId = null;
+        }
+        memorizeLeftSec = MEMORIZE_SEC;
+        countdownIntervalId = window.setInterval(() => {
+          memorizeLeftSec -= 1;
+          if (memorizeLeftSec <= 0) {
+            memorizeLeftSec = 0;
+            flipToAnswering();
+          } else {
+            const secEl = rootEl.querySelector("#amemRemainSec");
+            if (secEl) secEl.textContent = `${memorizeLeftSec}초`;
+          }
+        }, 1000);
+      };
+
+      const replayMemorize = () => {
+        clearTimers();
+        replayCount += 1;
+        phase = "memorize";
+        pickedIndices = [];
+        errorBlinkActive = false;
+        statusTone = "";
+        statusText = "10초 동안 카드의 숫자를 기억하세요";
+        render();
+        startMemorizeCountdown();
+      };
+
+      const onGameStart = () => {
+        clearTimers();
+        screen = "play";
+        phase = "memorize";
+        memorizeLeftSec = MEMORIZE_SEC;
+        boardNumbers = generateBoardNumbers();
+        const allIndices = Array.from({ length: GRID_SIZE }, (_, i) => i);
+        targetIndices = shuffleArray(allIndices).slice(0, TARGET_COUNT);
+        pickedIndices = [];
+        attemptCount = 0;
+        replayCount = 0;
+        errorBlinkActive = false;
+        statusTone = "";
+        statusText = "10초 동안 카드의 숫자를 기억하세요";
+
+        sessionStartTime = performance.now();
+        pushPlayHistory();
+        sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
+        render();
+        startMemorizeCountdown();
+      };
+
+      const onGameFinish = ({ summary, detail }) => {
+        const durationSec = Math.max(0, Math.round((performance.now() - sessionStartTime) / 1000));
+        pushPlayHistory();
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("GAME_RESULT", {
+          payload: { summary, detail, durationSec }
+        });
+        if (typeof hooks.onFinish === "function") {
+          hooks.onFinish({ summary, detail, durationSec });
+        }
+      };
+
+      const onBackToSetup = ({ fromPopState = false } = {}) => {
+        clearTimers();
+        screen = "setup";
+        phase = "idle";
+        memorizeLeftSec = MEMORIZE_SEC;
+        boardNumbers = [];
+        targetIndices = [];
+        pickedIndices = [];
+        errorBlinkActive = false;
+        statusTone = "";
+        statusText = "";
+
+        if (!fromPopState && pushedPlayState) {
+          pushedPlayState = false;
+          ignoringPopState = true;
+          try {
+            window.history.back();
+          } catch {
+            ignoringPopState = false;
+          }
+          scheduleTimer(() => {
+            ignoringPopState = false;
+          }, 120);
+        } else {
+          pushedPlayState = false;
+        }
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+        render();
+      };
+
+      const toggleCardChoice = (cardIdx) => {
+        if (screen !== "play" || phase !== "answering") return;
+        const existingPos = pickedIndices.indexOf(cardIdx);
+        if (existingPos !== -1) {
+          pickedIndices.splice(existingPos, 1);
+        } else {
+          if (pickedIndices.length >= TARGET_COUNT) return;
+          pickedIndices.push(cardIdx);
+        }
+        errorBlinkActive = false;
+        statusTone = "";
+        statusText = DEFAULT_ANSWER_PROMPT;
+        render();
+      };
+
+      const eraseLastChoice = () => {
+        if (screen !== "play" || phase !== "answering") return;
+        if (pickedIndices.length === 0) return;
+        pickedIndices.pop();
+        errorBlinkActive = false;
+        statusTone = "";
+        statusText = DEFAULT_ANSWER_PROMPT;
+        render();
+      };
+
+      const confirmAnswer = () => {
+        if (screen !== "play" || phase !== "answering") return;
+        if (pickedIndices.length < TARGET_COUNT) return;
+
+        attemptCount += 1;
+        const isMatch = targetIndices.every((targetIdx, i) => pickedIndices[i] === targetIdx);
+        const pickedAlphas = pickedIndices.map((idx) => ALPHABETS[idx]);
+        const expectedAlphas = targetIndices.map((idx) => ALPHABETS[idx]);
+
+        if (isMatch) {
+          clearTimers();
+          phase = "solved";
+          errorBlinkActive = false;
+          statusTone = "ok";
+          statusText = `정답입니다 · 순서 ${expectedAlphas.join(" → ")}`;
+          render();
+          triggerFlash("ok");
+
+          onGameFinish({
+            summary: `알파벳 위치 기억 정답 · ${expectedAlphas.join("")} (시도 ${attemptCount}회)`,
+            detail: {
+              expectedAlphas,
+              pickedAlphas,
+              targetNumbers: targetIndices.map((idx) => boardNumbers[idx]),
+              attemptCount,
+              replayCount
+            }
+          });
+        } else {
+          pickedIndices = [];
+          errorBlinkActive = true;
+          statusTone = "danger";
+          statusText = "오답입니다. 다시 시도해주세요.";
+          render();
+          triggerFlash("danger");
+
+          scheduleTimer(() => {
+            if (errorBlinkActive) {
+              errorBlinkActive = false;
+              const gridEl = rootEl.querySelector("#amemGrid");
+              if (gridEl) gridEl.classList.remove("is-error-blink");
+            }
+          }, 520);
+        }
+      };
+
+      const onPopState = () => {
+        if (ignoringPopState) {
+          ignoringPopState = false;
+          return;
+        }
+        if (pushedPlayState) {
+          pushedPlayState = false;
+          onBackToSetup({ fromPopState: true });
+        }
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "HUB_RESTART") {
+          onGameStart();
+        } else if (
+          msg.type === "HUB_BACK_TO_INTRO" ||
+          msg.type === "HUB_BACK" ||
+          msg.type === "HUB_PREV" ||
+          msg.type === "HUB_BACK_TO_SETUP"
+        ) {
+          onBackToSetup({ fromPopState: false });
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      const onKeyDown = (event) => {
+        if (screen !== "play" || phase !== "answering") return;
+        if (event.key === "Backspace") {
+          event.preventDefault();
+          eraseLastChoice();
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          confirmAnswer();
+        }
+      };
+
+      const bindEvents = () => {
+        const startBtn = rootEl.querySelector("#amemStartBtn");
+        if (startBtn) {
+          startBtn.addEventListener("click", () => onGameStart());
+        }
+
+        const skipBtn = rootEl.querySelector("#amemSkipBtn");
+        if (skipBtn) {
+          skipBtn.addEventListener("click", () => {
+            if (phase === "memorize") {
+              flipToAnswering();
+            }
+          });
+        }
+
+        const replayBtn = rootEl.querySelector("#amemReplayBtn");
+        if (replayBtn) {
+          replayBtn.addEventListener("click", () => {
+            if (phase === "answering") {
+              replayMemorize();
+            }
+          });
+        }
+
+        rootEl.querySelectorAll("[data-card-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-card-idx"));
+            if (!Number.isNaN(idx)) {
+              toggleCardChoice(idx);
+            }
+          });
+        });
+
+        const eraseBtn = rootEl.querySelector("#amemEraseBtn");
+        if (eraseBtn) {
+          eraseBtn.addEventListener("click", () => eraseLastChoice());
+        }
+
+        const confirmBtn = rootEl.querySelector("#amemConfirmBtn");
+        if (confirmBtn) {
+          confirmBtn.addEventListener("click", () => confirmAnswer());
+        }
+      };
+
+      const renderSetup = () => {
+        rootEl.innerHTML = `
+          <section class="amem-setup" aria-label="알파벳 위치 기억 설정">
+            <div class="amem-setup-body">
+              <div class="amem-hero">
+                <h1 class="amem-title">알파벳 위치 기억</h1>
+                <p class="amem-subtitle">4×4 카드의 숫자를 기억한 뒤 뒤집힌 카드를 순서대로 눌러보세요.</p>
+              </div>
+
+              <div class="amem-rule-card">
+                <div class="amem-rule-row">
+                  <span>숫자 범위 및 확인 시간</span>
+                  <span class="amem-rule-val">1~16 · 10초</span>
+                </div>
+                <div class="amem-rule-row">
+                  <span>뒤집힌 카드 라벨</span>
+                  <span class="amem-rule-val">A ~ P (16칸)</span>
+                </div>
+                <div class="amem-rule-row">
+                  <span>목표 숫자</span>
+                  <span class="amem-rule-val">5개 순서대로 카드 선택</span>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="amemStartBtn" class="amem-cta-btn">게임 시작</button>
+          </section>
+          <div id="amemFlashOverlay" class="amem-flash-overlay" aria-hidden="true"></div>
+        `;
+      };
+
+      const renderPlay = () => {
+        const isMemorize = phase === "memorize";
+        const isAnswering = phase === "answering";
+        const isSolved = phase === "solved";
+        const isFlipped = !isMemorize;
+
+        const targetNumbers = targetIndices.map((idx) => boardNumbers[idx]);
+        const toneClass = statusTone === "ok"
+          ? "is-ok"
+          : (statusTone === "danger" ? "is-danger" : "");
+
+        const eraseDisabled = !isAnswering || pickedIndices.length === 0;
+        const confirmDisabled = !isAnswering || pickedIndices.length < TARGET_COUNT;
+
+        rootEl.innerHTML = `
+          <section class="amem-play" aria-label="알파벳 위치 기억 플레이">
+            <header class="amem-topbar">
+              <span class="amem-top-stat">시도<strong>${attemptCount}회</strong></span>
+              <span class="amem-top-stat">
+                ${isMemorize ? `남은 시간<strong id="amemRemainSec">${memorizeLeftSec}초</strong>` : `선택<strong>${pickedIndices.length}/${TARGET_COUNT}</strong>`}
+              </span>
+            </header>
+
+            <div class="amem-target-box ${toneClass}">
+              <div class="amem-target-head">
+                <span>${statusText}</span>
+              </div>
+              <div class="amem-target-nums">
+                ${Array.from({ length: TARGET_COUNT }, (_, idx) => {
+                  if (isMemorize) {
+                    return `<div class="amem-target-chip is-hidden">?</div>`;
+                  }
+                  const num = targetNumbers[idx];
+                  return `<div class="amem-target-chip">${num !== undefined ? num : ""}</div>`;
+                }).join("")}
+              </div>
+            </div>
+
+            <div id="amemGrid" class="amem-grid ${errorBlinkActive ? "is-error-blink" : ""}" aria-label="4x4 카드 배열">
+              ${Array.from({ length: GRID_SIZE }, (_, idx) => {
+                const alpha = ALPHABETS[idx];
+                const num = boardNumbers[idx];
+                const pickedPos = pickedIndices.indexOf(idx);
+                const isPicked = isFlipped && pickedPos !== -1;
+                const cellClasses = ["amem-cell"];
+                if (isFlipped) cellClasses.push("is-flipped");
+                if (isPicked) cellClasses.push("is-picked");
+
+                return `
+                  <button
+                    type="button"
+                    class="${cellClasses.join(" ")}"
+                    data-card-idx="${idx}"
+                    ${isAnswering ? "" : "disabled"}
+                  >
+                    ${isPicked ? `<span class="amem-cell-order">${pickedPos + 1}</span>` : ""}
+                    ${isMemorize
+                      ? `<span class="amem-cell-num">${num}</span>`
+                      : `<span class="amem-cell-alpha">${alpha}</span>`
+                    }
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="amem-answer-row">
+              <div class="amem-slots" aria-label="선택한 카드 순서">
+                ${Array.from({ length: TARGET_COUNT }, (_, idx) => {
+                  const chosenIdx = pickedIndices[idx];
+                  const val = chosenIdx !== undefined ? ALPHABETS[chosenIdx] : "";
+                  return `<div class="amem-slot ${val ? "is-filled" : ""}">${val}</div>`;
+                }).join("")}
+              </div>
+              <button
+                type="button"
+                id="amemReplayBtn"
+                class="amem-mini-btn"
+                ${isAnswering ? "" : "disabled"}
+              >다시보기</button>
+              <button
+                type="button"
+                id="amemSkipBtn"
+                class="amem-mini-btn"
+                ${isMemorize ? "" : "disabled"}
+              >스킵</button>
+            </div>
+
+            <div class="amem-ctrl-row">
+              <button
+                type="button"
+                id="amemEraseBtn"
+                class="amem-ctrl-btn amem-erase-btn"
+                ${eraseDisabled ? "disabled" : ""}
+              >지우기</button>
+              <button
+                type="button"
+                id="amemConfirmBtn"
+                class="amem-ctrl-btn amem-confirm-btn"
+                ${confirmDisabled ? "disabled" : ""}
+              >${isSolved ? "완료" : "확인"}</button>
+            </div>
+          </section>
+          <div id="amemFlashOverlay" class="amem-flash-overlay" aria-hidden="true"></div>
+        `;
+      };
+
+      const render = () => {
+        if (screen === "setup") {
+          renderSetup();
+        } else {
+          renderPlay();
+        }
+        bindEvents();
+      };
+
+      window.addEventListener("popstate", onPopState);
+      window.addEventListener("message", onHubMessage);
+      window.addEventListener("keydown", onKeyDown);
+
+      render();
+
+      return {
+        cleanup: () => {
+          clearTimers();
+          window.removeEventListener("popstate", onPopState);
+          window.removeEventListener("message", onHubMessage);
+          window.removeEventListener("keydown", onKeyDown);
+        }
+      };
+    }
+
+    const rootEl = document.getElementById("gameRoot");
+    const instance = mountAlphaGrid5Game(rootEl);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>
