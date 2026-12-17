@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>1 to 15</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --surface-2: #eef0f4;
+      --text: #111318;
+      --text-secondary: #3b404c;
+      --text-muted: #6b7280;
+      --border: #e5e8ef;
+      --border-strong: #cfd6e2;
+      --accent: #111318;
+      --accent-text: #ffffff;
+      --ok: #067647;
+      --ok-soft: rgba(6, 118, 71, 0.1);
+      --danger: #d92d20;
+      --danger-soft: rgba(217, 45, 32, 0.12);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #121715;
+      --surface: #19211e;
+      --surface-2: #222c28;
+      --text: #f3f7f5;
+      --text-secondary: #c5d1cc;
+      --text-muted: #8a9992;
+      --border: #26332e;
+      --border-strong: #354740;
+      --accent: #34d399;
+      --accent-text: #0b1713;
+      --ok: #12b76a;
+      --ok-soft: rgba(18, 183, 106, 0.16);
+      --danger: #f04438;
+      --danger-soft: rgba(240, 68, 56, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      touch-action: manipulation;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    .page {
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(10px + var(--safe-top)) 14px calc(12px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .help-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .help-title {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .help-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .panel-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .seg-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .start-btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* 상단 경과시간 글자 표시 (테두리 없음, 축소) */
+    .play-top {
+      flex-shrink: 0;
+      padding: 2px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .elapsed-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* 보드 중앙 배치 (한 화면 맞춤) */
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .num-grid {
+      width: 100%;
+      max-height: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      max-width: 310px;
+      align-content: center;
+    }
+
+    .num-tile {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 76px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .num-tile:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    .num-tile.done {
+      opacity: 0.25;
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+
+    .num-tile.wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .result-banner {
+      flex-shrink: 0;
+      width: 100%;
+      max-width: 310px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--ok-soft);
+      border: 1px solid var(--ok);
+      color: var(--ok);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main id="oneTo15App" class="page"></main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "oneTo15";
+    const MAX_NUM = 15;
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type,
+            gameId: HUB_GAME_ID,
+            ...extra
+          }, "*");
+        }
+      } catch {}
+    }
+
+    function mountOneTo15Game(rootEl, hooks = {}) {
+      let clockId = null;
+      let flashId = null;
+      let screen = "setup";   // "setup" | "play"
+      let descending = false; // false: 오름차순, true: 내림차순
+
+      let boardNums = [];
+      let targetSeq = [];
+      let stepIdx = 0;
+      let clearedSet = new Set();
+      let wrongNum = null;
+      let startTime = null;
+      let elapsedSec = 0;
+      let completed = false;
+      let roundStartedSent = false;
+
+      const clearTimers = () => {
+        if (clockId !== null) {
+          window.clearInterval(clockId);
+          clockId = null;
+        }
+        if (flashId !== null) {
+          window.clearTimeout(flashId);
+          flashId = null;
+        }
+      };
+
+      const shuffleArray = (arr) => {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+
+      const initRound = () => {
+        clearTimers();
+        const base = Array.from({ length: MAX_NUM }, (_, i) => i + 1);
+        boardNums = shuffleArray(base);
+        targetSeq = descending ? base.slice().reverse() : base;
+        stepIdx = 0;
+        clearedSet = new Set();
+        wrongNum = null;
+        startTime = null;
+        elapsedSec = 0;
+        completed = false;
+        roundStartedSent = false;
+        screen = "play";
+        render();
+      };
+
+      const startGame = () => {
+        initRound();
+      };
+
+      const restartRound = () => {
+        if (screen !== "play") return;
+        initRound();
+      };
+
+      const backToSetup = () => {
+        clearTimers();
+        screen = "setup";
+        completed = false;
+        roundStartedSent = false;
+        render();
+        sendToHub("HUB_GAME_ENDED");
+      };
+
+      const updateTimeHud = () => {
+        const timeEl = rootEl.querySelector("#elapsedHudVal");
+        if (timeEl) {
+          timeEl.textContent = `${elapsedSec.toFixed(1)}s`;
+        }
+      };
+
+      const handleTileRelease = (picked) => {
+        if (completed || screen !== "play") return;
+        if (!Number.isFinite(picked) || clearedSet.has(picked)) return;
+
+        if (startTime === null) {
+          startTime = performance.now();
+          if (!roundStartedSent) {
+            roundStartedSent = true;
+            sendToHub("HUB_GAME_STARTED");
+          }
+          clockId = window.setInterval(() => {
+            if (!completed && startTime !== null) {
+              elapsedSec = (performance.now() - startTime) / 1000;
+              updateTimeHud();
+            }
+          }, 100);
+        }
+
+        if (picked === targetSeq[stepIdx]) {
+          clearedSet.add(picked);
+          stepIdx += 1;
+          wrongNum = null;
+
+          if (stepIdx >= targetSeq.length) {
+            completed = true;
+            const rawSec = Math.max(0, (performance.now() - startTime) / 1000);
+            elapsedSec = Number(rawSec.toFixed(1));
+            const durationSec = Math.max(0, Math.round(rawSec));
+            clearTimers();
+            render();
+
+            const orderLabel = descending ? "내림차순" : "오름차순";
+            sendToHub("HUB_GAME_ENDED");
+            sendToHub("GAME_RESULT", {
+              payload: {
+                summary: `${orderLabel} · ${elapsedSec.toFixed(1)}s`,
+                detail: `1~15 ${orderLabel} 완료 (${elapsedSec.toFixed(1)}s)`,
+                durationSec
+              }
+            });
+
+            if (typeof hooks.onFinish === "function") {
+              hooks.onFinish({
+                maxNum: MAX_NUM,
+                descending,
+                elapsedSec,
+                durationSec
+              });
+            }
+          } else {
+            render();
+          }
+        } else {
+          wrongNum = picked;
+          render();
+          if (flashId !== null) window.clearTimeout(flashId);
+          flashId = window.setTimeout(() => {
+            flashId = null;
+            if (!completed && wrongNum === picked) {
+              wrongNum = null;
+              render();
+            }
+          }, 220);
+        }
+      };
+
+      const renderSetup = () => {
+        rootEl.innerHTML = `
+          <section class="help-panel" aria-label="게임 방법">
+            <h2 class="help-title">게임 방법</h2>
+            <ul class="help-list">
+              <li>1부터 15까지의 숫자를 선택한 순서(오름차순 또는 내림차순)대로 터치합니다.</li>
+              <li>첫 숫자를 누르는 순간 경과시간 측정이 시작됩니다.</li>
+              <li>15개 숫자를 모두 순서대로 맞추면 게임이 종료됩니다.</li>
+            </ul>
+          </section>
+
+          <section class="panel">
+            <h1 class="panel-title">순서 옵션</h1>
+            <div class="seg-grid-2">
+              <button type="button" class="seg-btn ${!descending ? "active" : ""}" data-dir="asc">오름차순</button>
+              <button type="button" class="seg-btn ${descending ? "active" : ""}" data-dir="desc">내림차순</button>
+            </div>
+          </section>
+
+          <button type="button" id="btnStart15" class="start-btn">시작 (${descending ? "내림차순" : "오름차순"})</button>
+        `;
+
+        rootEl.querySelectorAll("[data-dir]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            descending = btn.dataset.dir === "desc";
+            render();
+          });
+        });
+
+        rootEl.querySelector("#btnStart15").addEventListener("click", startGame);
+      };
+
+      const renderPlay = () => {
+        const orderLabel = descending ? "내림차순" : "오름차순";
+
+        rootEl.innerHTML = `
+          <section class="play-top">
+            <span class="elapsed-text">경과시간 <span id="elapsedHudVal">${elapsedSec.toFixed(1)}s</span></span>
+          </section>
+
+          <section class="board-stage">
+            <div class="num-grid">
+              ${boardNums.map((n) => {
+                const isDone = clearedSet.has(n);
+                const isWrong = wrongNum === n;
+                return `
+                  <button
+                    type="button"
+                    class="num-tile ${isDone ? "done" : ""} ${isWrong ? "wrong" : ""}"
+                    data-tile="${n}"
+                    ${completed || isDone ? "disabled" : ""}
+                  >${n}</button>
+                `;
+              }).join("")}
+            </div>
+
+            ${completed ? `
+              <div class="result-banner">완료! ${orderLabel} · ${elapsedSec.toFixed(1)}s</div>
+            ` : ""}
+          </section>
+        `;
+
+        rootEl.querySelectorAll("[data-tile]").forEach((btn) => {
+          btn.addEventListener("pointerup", (e) => {
+            if (e.pointerType === "mouse" && e.button !== 0) return;
+            handleTileRelease(Number(btn.dataset.tile));
+          });
+        });
+      };
+
+      const render = () => {
+        if (screen === "setup") renderSetup();
+        else renderPlay();
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+
+        if (msg.type === "HUB_RESTART") {
+          restartRound();
+        } else if (msg.type === "HUB_BACK_TO_INTRO") {
+          backToSetup();
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      window.addEventListener("message", onHubMessage);
+      render();
+
+      return {
+        cleanup: () => {
+          clearTimers();
+          window.removeEventListener("message", onHubMessage);
+        }
+      };
+    }
+
+    const appRoot = document.getElementById("oneTo15App");
+    const instance = mountOneTo15Game(appRoot);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

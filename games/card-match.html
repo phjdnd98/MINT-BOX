@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>카드 짝맞추기</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --surface-2: #eef0f4;
+      --text: #111318;
+      --text-secondary: #3b404c;
+      --text-muted: #6b7280;
+      --border: #e5e8ef;
+      --border-strong: #cfd6e2;
+      --accent: #111318;
+      --accent-text: #ffffff;
+      --ok: #067647;
+      --ok-soft: rgba(6, 118, 71, 0.1);
+      --danger: #d92d20;
+      --danger-soft: rgba(217, 45, 32, 0.12);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #121715;
+      --surface: #19211e;
+      --surface-2: #222c28;
+      --text: #f3f7f5;
+      --text-secondary: #c5d1cc;
+      --text-muted: #8a9992;
+      --border: #26332e;
+      --border-strong: #354740;
+      --accent: #34d399;
+      --accent-text: #0b1713;
+      --ok: #12b76a;
+      --ok-soft: rgba(18, 183, 106, 0.16);
+      --danger: #f04438;
+      --danger-soft: rgba(240, 68, 56, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      touch-action: manipulation;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    .page {
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(10px + var(--safe-top)) 14px calc(12px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .help-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .help-title {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .help-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .panel-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .seg-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .start-btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* 상단 카운트 영역 (테두리 제거, 참고용으로 크기 축소) */
+    .play-top {
+      flex-shrink: 0;
+      padding: 2px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .play-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 2px;
+    }
+
+    .stat-box {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .stat-k {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-v {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.18s ease;
+    }
+
+    /* 중앙 카드 보드 (한 화면 맞춤) */
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .card-grid {
+      width: 100%;
+      max-height: 100%;
+      display: grid;
+      gap: 6px;
+      align-content: center;
+    }
+
+    .card-grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+      max-width: 280px;
+    }
+
+    .card-grid.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+      max-width: 320px;
+    }
+
+    .match-card {
+      width: 100%;
+      aspect-ratio: 1 / 1.05;
+      max-height: 78px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .match-card.face-down {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .match-card.open {
+      background: var(--bg);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .match-card.matched {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .match-card.mismatch {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .result-banner {
+      flex-shrink: 0;
+      width: 100%;
+      max-width: 320px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--ok-soft);
+      border: 1px solid var(--ok);
+      color: var(--ok);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main id="memoryApp" class="page"></main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "cardMatch";
+    const SYMBOLS = ["★", "◆", "▲", "●", "♠", "♣", "♥", "☀", "✦", "✿"];
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type,
+            gameId: HUB_GAME_ID,
+            ...extra
+          }, "*");
+        }
+      } catch {}
+    }
+
+    function mountCardMatchGame(rootEl, hooks = {}) {
+      let clockId = null;
+      let flipTimerId = null;
+
+      let screen = "setup";   // "setup" | "play"
+      let pairCount = 6;      // 6 | 8 | 10
+
+      let cards = [];
+      let openIndices = [];
+      let mismatchIndices = [];
+      let locked = false;
+      let tries = 0;
+      let matchedPairs = 0;
+      let startTime = 0;
+      let elapsedSec = 0;
+      let completed = false;
+      let pressedCardIdx = null;
+
+      const clearTimers = () => {
+        if (clockId !== null) {
+          window.clearInterval(clockId);
+          clockId = null;
+        }
+        if (flipTimerId !== null) {
+          window.clearTimeout(flipTimerId);
+          flipTimerId = null;
+        }
+      };
+
+      const buildDeck = (pairs) => {
+        const list = [];
+        for (let i = 0; i < pairs; i++) {
+          const sym = SYMBOLS[i];
+          list.push({ id: i * 2, sym, matched: false });
+          list.push({ id: i * 2 + 1, sym, matched: false });
+        }
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+        return list;
+      };
+
+      const updateTimeHud = () => {
+        const el = rootEl.querySelector("#timeHudVal");
+        if (el) el.textContent = `${elapsedSec}s`;
+      };
+
+      const initBoardState = () => {
+        clearTimers();
+        cards = buildDeck(pairCount);
+        openIndices = [];
+        mismatchIndices = [];
+        locked = false;
+        tries = 0;
+        matchedPairs = 0;
+        elapsedSec = 0;
+        completed = false;
+        pressedCardIdx = null;
+        startTime = performance.now();
+        screen = "play";
+
+        render();
+        sendToHub("HUB_GAME_STARTED");
+
+        clockId = window.setInterval(() => {
+          if (!completed) {
+            elapsedSec = Math.floor((performance.now() - startTime) / 1000);
+            updateTimeHud();
+          }
+        }, 250);
+      };
+
+      const startGame = () => {
+        initBoardState();
+      };
+
+      const restartCurrentGame = () => {
+        if (screen !== "play") return;
+        initBoardState();
+      };
+
+      const backToSetup = () => {
+        clearTimers();
+        screen = "setup";
+        completed = false;
+        locked = false;
+        pressedCardIdx = null;
+        render();
+        sendToHub("HUB_GAME_ENDED");
+      };
+
+      const handleCardRelease = (idx) => {
+        if (completed || locked) return;
+        const target = cards[idx];
+        if (!target || target.matched || openIndices.includes(idx)) return;
+
+        openIndices.push(idx);
+        render();
+
+        if (openIndices.length === 2) {
+          tries += 1;
+          const [firstIdx, secondIdx] = openIndices;
+          const firstCard = cards[firstIdx];
+          const secondCard = cards[secondIdx];
+
+          if (firstCard.sym === secondCard.sym) {
+            firstCard.matched = true;
+            secondCard.matched = true;
+            matchedPairs += 1;
+            openIndices = [];
+
+            if (matchedPairs >= pairCount) {
+              completed = true;
+              elapsedSec = Math.max(0, Math.floor((performance.now() - startTime) / 1000));
+              clearTimers();
+              render();
+
+              sendToHub("HUB_GAME_ENDED");
+              sendToHub("GAME_RESULT", {
+                payload: {
+                  summary: `${pairCount}쌍 · ${tries}회 시도 · ${elapsedSec}초`,
+                  detail: `${pairCount}쌍 완료 (${tries}회 시도, ${elapsedSec}초)`,
+                  durationSec: elapsedSec
+                }
+              });
+
+              if (typeof hooks.onFinish === "function") {
+                hooks.onFinish({
+                  pairs: pairCount,
+                  tries,
+                  elapsedSec
+                });
+              }
+            } else {
+              render();
+            }
+          } else {
+            locked = true;
+            mismatchIndices = [firstIdx, secondIdx];
+            render();
+
+            flipTimerId = window.setTimeout(() => {
+              flipTimerId = null;
+              openIndices = [];
+              mismatchIndices = [];
+              locked = false;
+              if (!completed) render();
+            }, 620);
+          }
+        }
+      };
+
+      const renderSetup = () => {
+        rootEl.innerHTML = `
+          <section class="help-panel" aria-label="게임 방법">
+            <h2 class="help-title">게임 방법</h2>
+            <ul class="help-list">
+              <li>뒤집힌 카드를 한 번에 두 장씩 열어 같은 모양 쌍을 모두 찾으면 완료됩니다.</li>
+              <li>카드는 터치하거나 클릭한 뒤 손가락/마우스를 뗄 때 뒤집힙니다.</li>
+              <li>선택한 두 카드가 다르면 잠시 후 다시 뒤집히며, 시도 횟수가 1회 늘어납니다.</li>
+              <li>6쌍·8쌍·10쌍 중 원하는 구성을 고른 뒤 시작 버튼을 눌러 주세요.</li>
+            </ul>
+          </section>
+
+          <section class="panel">
+            <h1 class="panel-title">카드 쌍 선택</h1>
+            <div class="seg-grid-3">
+              ${[6, 8, 10].map((cnt) => `
+                <button
+                  type="button"
+                  class="seg-btn ${pairCount === cnt ? "active" : ""}"
+                  data-pairs="${cnt}"
+                >${cnt}쌍 (${cnt * 2}장)</button>
+              `).join("")}
+            </div>
+          </section>
+
+          <button type="button" id="btnStartMemory" class="start-btn">시작 (${pairCount}쌍)</button>
+        `;
+
+        rootEl.querySelectorAll("[data-pairs]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            pairCount = Number(btn.dataset.pairs);
+            render();
+          });
+        });
+
+        rootEl.querySelector("#btnStartMemory").addEventListener("click", startGame);
+      };
+
+      const renderPlay = () => {
+        const progressPct = Math.round((matchedPairs / pairCount) * 100);
+        const colsClass = pairCount === 6 ? "cols-3" : "cols-4";
+
+        rootEl.innerHTML = `
+          <section class="play-top">
+            <div class="play-meta">
+              <div class="stat-box">
+                <span class="stat-k">시도 횟수</span>
+                <span class="stat-v">${tries}회</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-k">경과 시간</span>
+                <span id="timeHudVal" class="stat-v">${elapsedSec}s</span>
+              </div>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" style="width:${progressPct}%;"></div>
+            </div>
+          </section>
+
+          <section class="board-stage">
+            <div class="card-grid ${colsClass}">
+              ${cards.map((card, idx) => {
+                const isOpen = card.matched || openIndices.includes(idx);
+                const isMismatch = mismatchIndices.includes(idx);
+                let stateClass = "face-down";
+                if (card.matched) stateClass = "matched";
+                else if (isMismatch) stateClass = "mismatch";
+                else if (isOpen) stateClass = "open";
+
+                return `
+                  <button
+                    type="button"
+                    class="match-card ${stateClass}"
+                    data-card-idx="${idx}"
+                    ${completed || locked || card.matched ? "disabled" : ""}
+                  >${isOpen ? card.sym : "?"}</button>
+                `;
+              }).join("")}
+            </div>
+
+            ${completed ? `
+              <div class="result-banner">모든 짝 완료! ${tries}회 시도 · ${elapsedSec}초</div>
+            ` : ""}
+          </section>
+        `;
+
+        if (!completed) {
+          rootEl.querySelectorAll("[data-card-idx]").forEach((btn) => {
+            const idx = Number(btn.dataset.cardIdx);
+            btn.addEventListener("pointerdown", () => {
+              pressedCardIdx = idx;
+            });
+            btn.addEventListener("pointerup", () => {
+              if (pressedCardIdx === idx) {
+                pressedCardIdx = null;
+                handleCardRelease(idx);
+              }
+            });
+            btn.addEventListener("pointercancel", () => {
+              if (pressedCardIdx === idx) pressedCardIdx = null;
+            });
+          });
+        }
+      };
+
+      const render = () => {
+        if (screen === "setup") renderSetup();
+        else renderPlay();
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+
+        if (msg.type === "HUB_RESTART") {
+          restartCurrentGame();
+        } else if (msg.type === "HUB_BACK_TO_INTRO") {
+          backToSetup();
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      window.addEventListener("message", onHubMessage);
+      render();
+
+      return {
+        cleanup: () => {
+          clearTimers();
+          window.removeEventListener("message", onHubMessage);
+        }
+      };
+    }
+
+    const appRoot = document.getElementById("memoryApp");
+    const instance = mountCardMatchGame(appRoot);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f2faf6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Mint Box</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f2faf6;
+      --surface: #ffffff;
+      --surface-2: #e8f5ee;
+      --text: #112224;
+      --text-secondary: #374151;
+      --text-muted: #6b7280;
+      --border: #e3ece7;
+      --border-strong: #c9ddd3;
+      --mint: #65f5c3;
+      --mint-accent: #4ad9a1;
+      --mint-dark: #0f7657;
+      --mint-soft: #d9f3e7;
+      --accent: #112224;
+      --accent-text: #ffffff;
+      --danger: #d92d20;
+      --danger-soft: rgba(217, 45, 32, 0.1);
+      --ok: #067647;
+      --ok-soft: rgba(6, 118, 71, 0.12);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --shadow-card: 0 2px 10px rgba(17, 34, 36, 0.04);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      --font-logo: "Plus Jakarta Sans", "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0f1412;
+      --surface: #171e1b;
+      --surface-2: #1f2925;
+      --text: #f3f7f5;
+      --text-secondary: #c5d1cc;
+      --text-muted: #8a9992;
+      --border: #24302b;
+      --border-strong: #32423b;
+      --mint: #52e8b4;
+      --mint-accent: #34d399;
+      --mint-dark: #6ee7b7;
+      --mint-soft: rgba(52, 211, 153, 0.16);
+      --accent: #34d399;
+      --accent-text: #0b1713;
+      --danger: #f04438;
+      --danger-soft: rgba(240, 68, 56, 0.16);
+      --ok: #12b76a;
+      --ok-soft: rgba(18, 183, 106, 0.16);
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    button, textarea, input {
+      font-family: inherit;
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(16px + var(--safe-top)) 16px calc(88px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    #tabMain,
+    #hubListView,
+    #hubStageView,
+    #tabRecords,
+    #tabSettings {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px 0 6px;
+    }
+
+    .brand-logo-svg {
+      width: 44px;
+      height: 32px;
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-logo);
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1;
+      color: var(--text);
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .brand-wordmark .mint-text {
+      color: var(--mint);
+    }
+
+    .category-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .category-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .category-title {
+      margin: 0;
+      padding: 0 4px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .group-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .game-row {
+      width: 100%;
+      padding: 13px 14px;
+      background: transparent;
+      border: 0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.14s ease;
+    }
+
+    .game-row + .game-row {
+      border-top: 1px solid var(--border);
+    }
+
+    .game-row:active {
+      background: var(--surface-2);
+    }
+
+    .game-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+
+    .game-icon-box svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .game-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .game-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .game-desc {
+      margin-top: 2px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-chevron {
+      width: 18px;
+      height: 18px;
+      color: #9ca3af;
+      flex-shrink: 0;
+    }
+
+    .top-header {
+      padding: 6px 4px 2px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .page-sub {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .stage-bar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 72px 1fr 72px;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 2px;
+    }
+
+    .stage-left {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .stage-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .borderless-btn {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      border-radius: 8px;
+      transition: background-color 0.14s ease, transform 0.08s ease;
+    }
+
+    .borderless-btn:active {
+      transform: scale(0.94);
+      background: var(--surface-2);
+    }
+
+    .borderless-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .stage-name {
+      font-size: 15.5px;
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .frame-box {
+      flex: 1;
+      min-height: 76dvh;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .game-frame {
+      width: 100%;
+      height: 100%;
+      min-height: 76dvh;
+      border: 0;
+      display: block;
+      flex: 1;
+    }
+
+    .total-stats-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .total-stat-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .total-stat-k {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .total-stat-v {
+      margin-top: 3px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .record-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .record-grid-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      cursor: default;
+    }
+
+    .record-icon-sm {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+
+    .record-icon-sm svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .record-game-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .record-play-summary {
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .settings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .setting-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .setting-title {
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+
+    .setting-desc {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .theme-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .theme-seg-btn {
+      min-height: 36px;
+      border-radius: 9px;
+      border: 0;
+      background: transparent;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .theme-seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 800;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .help-q-btn {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 15px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      border-radius: 8px;
+    }
+
+    .help-q-btn:active {
+      background: var(--surface-2);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .action-btn {
+      min-height: 42px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .action-btn.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .action-btn.danger {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .status-msg {
+      min-height: 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ok);
+    }
+
+    .status-msg.err {
+      color: var(--danger);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 20, 18, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      max-height: 82dvh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+    }
+
+    .modal-close-btn {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .modal-body {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .backup-textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 11.5px;
+      line-height: 1.4;
+      resize: vertical;
+      outline: none;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 16px calc(8px + var(--safe-bottom));
+    }
+
+    .bottom-nav-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .nav-tab {
+      min-height: 44px;
+      border-radius: 999px;
+      border: 0;
+      background: transparent;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-tab svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-tab.active {
+      background: var(--mint-soft);
+      color: var(--mint-dark);
+      font-weight: 800;
+    }
+
+    .nav-tab.active svg.fill-active {
+      fill: currentColor;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- 1. 메인 탭 -->
+    <section id="tabMain">
+      <div id="hubListView">
+        <header class="brand-header" aria-label="Mint Box">
+          <svg class="brand-logo-svg" viewBox="0 0 120 84" fill="none" aria-hidden="true">
+            <path d="M35 12h50c16.5 0 28 12.2 31.2 28.5l2.7 14.5c2.2 11.8-6.4 21-17 16.5l-13.6-5.8c-5.4-2.3-11.2-3.5-17.1-3.5H48.8c-5.9 0-11.7 1.2-17.1 3.5l-13.6 5.8C7.5 76-1.1 66.8 1.1 55L3.8 40.5C7 24.2 18.5 12 35 12z" fill="#65f5c3"/>
+            <rect x="29.5" y="25" width="9" height="23" rx="2.4" fill="#ffffff"/>
+            <rect x="22.5" y="32" width="23" height="9" rx="2.4" fill="#ffffff"/>
+            <circle cx="81" cy="27.5" r="4.6" fill="#ffffff"/>
+            <circle cx="90.5" cy="36.5" r="4.6" fill="#ffffff"/>
+            <circle cx="81" cy="45.5" r="4.6" fill="#ffffff"/>
+            <circle cx="71.5" cy="36.5" r="4.6" fill="#ffffff"/>
+          </svg>
+          <span class="brand-wordmark"><span>Mint</span><span class="mint-text">Box</span></span>
+        </header>
+
+        <div id="categoryList" class="category-list"></div>
+      </div>
+
+      <!-- 게임 스테이지 -->
+      <div id="hubStageView" class="hidden">
+        <div class="stage-bar">
+          <div class="stage-left">
+            <button type="button" id="btnStageLeft" class="borderless-btn" aria-label="홈으로"></button>
+          </div>
+          <span id="stageGameTitle" class="stage-name"></span>
+          <div class="stage-right">
+            <button type="button" id="btnStageHelp" class="borderless-btn" aria-label="도움말">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.5v.5"/><circle cx="12" cy="17" r="0.8" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <button type="button" id="btnStageRestart" class="borderless-btn" aria-label="재시작">
+              <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="frame-box">
+          <iframe id="gameFrame" class="game-frame" title="선택된 게임 화면"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 기록 탭 -->
+    <section id="tabRecords" class="hidden">
+      <header class="top-header">
+        <h1 class="page-title">기록</h1>
+        <p class="page-sub">게임별 총 플레이 횟수와 총 플레이 타임을 확인하세요.</p>
+      </header>
+
+      <section class="total-stats-card" aria-label="전체 기록 요약">
+        <div class="total-stat-item">
+          <div class="total-stat-k">총 플레이 횟수</div>
+          <div id="totalPlayCount" class="total-stat-v">0회</div>
+        </div>
+        <div class="total-stat-item">
+          <div class="total-stat-k">총 플레이 타임</div>
+          <div id="totalPlayTime" class="total-stat-v">0분</div>
+        </div>
+      </section>
+
+      <div id="recordGrid" class="record-grid"></div>
+    </section>
+
+    <!-- 3. 설정 탭 -->
+    <section id="tabSettings" class="hidden">
+      <header class="top-header">
+        <h1 class="page-title">설정</h1>
+        <p class="page-sub">화면 테마와 데이터 백업·초기화를 관리합니다.</p>
+      </header>
+
+      <div class="settings-stack">
+        <section class="setting-card">
+          <div>
+            <div class="setting-title">화면 테마</div>
+            <div class="setting-desc">라이트, 다크 또는 기기 시스템 설정을 따릅니다.</div>
+          </div>
+          <div class="theme-seg" role="group" aria-label="테마 선택">
+            <button type="button" class="theme-seg-btn" data-theme-mode="light">라이트</button>
+            <button type="button" class="theme-seg-btn" data-theme-mode="dark">다크</button>
+            <button type="button" class="theme-seg-btn" data-theme-mode="system">시스템</button>
+          </div>
+        </section>
+
+        <section class="setting-card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">백업 및 복원</div>
+              <div class="setting-desc">기록과 설정을 클립보드로 복사하거나 복원합니다.</div>
+            </div>
+            <button type="button" id="btnBackupGuide" class="help-q-btn" aria-label="백업 가이드 보기">?</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btnCopyBackup" class="action-btn primary">백업 복사</button>
+            <button type="button" id="btnOpenRestore" class="action-btn">복원</button>
+          </div>
+          <div id="backupStatus" class="status-msg"></div>
+        </section>
+
+        <section class="setting-card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">초기화</div>
+              <div class="setting-desc">저장된 모든 게임 기록과 설정을 삭제합니다.</div>
+            </div>
+            <button type="button" id="btnResetAll" class="action-btn danger">초기화</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- 공용 모달 팝업 (도움말 / 백업복원 안내용) -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalTitle" class="modal-title"></h3>
+        <button type="button" id="btnModalClose" class="modal-close-btn" aria-label="닫기">×</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="하단 메뉴">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-tab active" data-tab="main">
+        <svg class="fill-active" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
+        </svg>
+        <span>메인</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="records">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 4h12v4a6 6 0 0 1-12 0V4z" />
+          <path d="M6 6H4a2 2 0 0 0 2 2" />
+          <path d="M18 6h2a2 2 0 0 1-2 2" />
+          <path d="M12 14v5" />
+          <path d="M8 19h8" />
+        </svg>
+        <span>기록</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+        <span>설정</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const STORAGE_KEY = "mintbox_hub_state_v5";
+
+    const SVG_HOME = `<svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>`;
+    const SVG_BACK = `<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>`;
+    const CHEVRON_SVG = `<svg class="row-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
+
+    const ICONS = {
+      bolt: `<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>`,
+      target: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>`,
+      grid4: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>`,
+      cards: `<svg viewBox="0 0 24 24"><rect x="4" y="6" width="9" height="13" rx="2" transform="rotate(-8 8.5 12.5)"/><rect x="11" y="5" width="9" height="13" rx="2" transform="rotate(8 15.5 11.5)"/></svg>`,
+      numbers: `<svg viewBox="0 0 24 24"><text x="12" y="16" text-anchor="middle" fill="currentColor" stroke="none" font-size="11.5" font-weight="800" font-family="sans-serif">1·2·3</text></svg>`,
+      palette: `<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18 2 2 0 0 0 2-2v-1a1.5 1.5 0 0 1 1.5-1.5H17a4 4 0 0 0 4-4c0-4.97-4.03-9.5-9-9.5z"/><circle cx="8" cy="11" r="1.2" fill="currentColor" stroke="none"/><circle cx="11" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="9" r="1.2" fill="currentColor" stroke="none"/></svg>`,
+      bulb: `<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.2 1.5 1.3 2.4h5c.1-.9.6-1.8 1.3-2.4A6 6 0 0 0 12 3z"/></svg>`,
+      hash: `<svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg>`,
+      dice: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none"/></svg>`,
+      wheel: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>`,
+      ladder: `<svg viewBox="0 0 24 24"><path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10"/></svg>`,
+      cylinder: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="7.2" r="1.7" fill="currentColor" stroke="none"/><circle cx="16.2" cy="14.4" r="1.7"/><circle cx="7.8" cy="14.4" r="1.7"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>`
+    };
+
+    const CATEGORY_ORDER = [
+      "순발력 · 반응",
+      "기억력 · 집중력",
+      "두뇌 · 퍼즐",
+      "운 · 파티 게임"
+    ];
+
+    const GAMES = [
+      { id: "reaction", category: "순발력 · 반응", name: "반응속도 테스트", desc: "신호에 맞춰 빠르게 터치", help: "화면 색이 바뀌는 순간 최대한 빠르게 터치해 반응속도(ms)를 측정하세요.", src: "./games/reaction.html", color: "#ff5c5c", icon: ICONS.bolt },
+      { id: "mole", category: "순발력 · 반응", name: "두더지 잡기", desc: "제한 시간 내 빠른 터치", help: "구멍에서 올라오는 두더지를 제한 시간 안에 빠르게 터치해 높은 점수를 기록하세요.", src: "./games/mole.html", color: "#f5b800", icon: ICONS.target },
+      { id: "simon", category: "기억력 · 집중력", name: "사이먼게임", desc: "빛나는 순서 기억하기", help: "색깔 버튼이 빛나는 순서를 기억한 뒤 똑같은 순서로 눌러 단계를 이어가세요.", src: "./games/simon.html", color: "#7c4dff", icon: ICONS.grid4 },
+      { id: "cardMatch", category: "기억력 · 집중력", name: "카드 짝맞추기", desc: "같은 카드 짝 찾기", help: "뒤집힌 카드 두 장씩 열어 같은 짝을 모두 찾으세요.", src: "./games/card-match.html", color: "#536dfe", icon: ICONS.cards },
+      { id: "oneTo15", category: "두뇌 · 퍼즐", name: "1부터 15까지", desc: "숫자 1~15 순서대로 터치", help: "무작위로 배치된 1부터 15까지의 숫자를 순서대로 빠르게 눌러 클리어하세요.", src: "./games/one-to-fifteen.html", color: "#2da6f8", icon: ICONS.numbers },
+      { id: "stroop", category: "두뇌 · 퍼즐", name: "스트룹 컬러 테스트", desc: "글자의 색깔 빠르게 구분", help: "글자 뜻이 아니라 글자에 입혀진 실제 색깔을 보고 빠르게 정답을 고르세요.", src: "./games/stroop.html", color: "#00b87c", icon: ICONS.palette },
+      { id: "lightsOut", category: "두뇌 · 퍼즐", name: "라이트아웃", desc: "상하좌우 반전 소등", help: "칸을 누르면 자신과 상하좌우 칸의 불빛이 반전됩니다. 모든 불을 꺼주세요.", src: "./games/lights-out.html", color: "#f97316", icon: ICONS.bulb },
+      { id: "baseball", category: "두뇌 · 퍼즐", name: "숫자야구", desc: "스트라이크·볼 추리", help: "중복 없는 숫자를 입력해 스트라이크(S)와 볼(B) 힌트로 정답을 맞히세요.", src: "./games/bulls-and-cows.html", color: "#0ea5e9", icon: ICONS.hash },
+      { id: "yahtzee", category: "운 · 파티 게임", name: "요트다이스", desc: "주사위 5개로 조합 완성", help: "주사위 5개를 굴리고 원하는 주사위를 고정해 족보 조합을 완성하세요.", src: "./games/yahtzee.html", color: "#ec4899", icon: ICONS.dice },
+      { id: "roulette", category: "운 · 파티 게임", name: "룰렛", desc: "항목 설정 후 회전 추첨", help: "원하는 항목을 설정하고 룰렛을 돌려 무작위 결과를 뽑으세요.", src: "./games/roulette.html", color: "#14b8a6", icon: ICONS.wheel },
+      { id: "ladder", category: "운 · 파티 게임", name: "사다리타기", desc: "출발·도착 설정 후 경로 확인", help: "참가 인원과 출발·도착 항목을 설정하고 사다리를 타서 결과를 확인하세요.", src: "./games/ladder.html", color: "#6366f1", icon: ICONS.ladder },
+      { id: "russianRoulette", category: "운 · 파티 게임", name: "러시안 룰렛", desc: "실탄을 피한 생존 추첨", help: "실탄을 피하며 끝까지 생존하는 파티 추첨 게임입니다.", src: "./games/russian-roulette.html", color: "#ef4444", icon: ICONS.cylinder }
+    ];
+
+    const createDefaultState = () => ({
+      themeMode: "system",
+      totalPlayTimeSec: 0,
+      records: {}
+    });
+
+    let state = loadState();
+    let activeTab = "main";
+    let currentGame = null;
+    let isGameStarted = false;
+    let playStartedAt = null;
+
+    const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    const tabMain = document.getElementById("tabMain");
+    const tabRecords = document.getElementById("tabRecords");
+    const tabSettings = document.getElementById("tabSettings");
+    const hubListView = document.getElementById("hubListView");
+    const hubStageView = document.getElementById("hubStageView");
+    const categoryList = document.getElementById("categoryList");
+
+    const btnStageLeft = document.getElementById("btnStageLeft");
+    const stageGameTitle = document.getElementById("stageGameTitle");
+    const btnStageHelp = document.getElementById("btnStageHelp");
+    const btnStageRestart = document.getElementById("btnStageRestart");
+    const gameFrame = document.getElementById("gameFrame");
+
+    const totalPlayCountEl = document.getElementById("totalPlayCount");
+    const totalPlayTimeEl = document.getElementById("totalPlayTime");
+    const recordGrid = document.getElementById("recordGrid");
+
+    const btnBackupGuide = document.getElementById("btnBackupGuide");
+    const btnCopyBackup = document.getElementById("btnCopyBackup");
+    const btnOpenRestore = document.getElementById("btnOpenRestore");
+    const backupStatus = document.getElementById("backupStatus");
+    const btnResetAll = document.getElementById("btnResetAll");
+
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const btnModalClose = document.getElementById("btnModalClose");
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          themeMode: ["light", "dark", "system"].includes(parsed.themeMode) ? parsed.themeMode : "system",
+          totalPlayTimeSec: Number(parsed.totalPlayTimeSec) > 0 ? Math.floor(Number(parsed.totalPlayTimeSec)) : 0,
+          records: parsed.records && typeof parsed.records === "object" ? parsed.records : {}
+        };
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function isEffectiveDark() {
+      if (state.themeMode === "dark") return true;
+      if (state.themeMode === "light") return false;
+      return systemDarkQuery.matches;
+    }
+
+    function applyTheme() {
+      const dark = isEffectiveDark();
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute("content", dark ? "#0f1412" : "#f2faf6");
+      }
+
+      document.querySelectorAll("[data-theme-mode]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.themeMode === state.themeMode);
+      });
+
+      if (gameFrame.contentWindow && gameFrame.src && gameFrame.src !== "about:blank") {
+        try {
+          gameFrame.contentWindow.postMessage({ type: "HUB_THEME", darkMode: dark }, "*");
+        } catch {}
+      }
+    }
+
+    /**
+     * 초단위 무시:
+     * - 1시간(60분) 미만: "n분"
+     * - 1시간(60분) 이상 ~ 24시간(1,440분) 미만: "n시간" (분단위 생략)
+     * - 24시간(1,440분) 이상: "n일 n시간"
+     */
+    function formatPlayTimeMinutesOnly(totalSec) {
+      const totalMin = Math.max(0, Math.floor(Number(totalSec) / 60));
+      const totalHours = Math.floor(totalMin / 60);
+      if (totalHours >= 24) {
+        const days = Math.floor(totalHours / 24);
+        const remHours = totalHours % 24;
+        return `${days}일 ${remHours}시간`;
+      }
+      if (totalHours >= 1) {
+        return `${totalHours}시간`;
+      }
+      return `${totalMin}분`;
+    }
+
+    function addGamePlayTime(gameId, deltaSec) {
+      const sec = Math.max(0, Math.floor(Number(deltaSec) || 0));
+      if (sec <= 0) return;
+      state.totalPlayTimeSec += sec;
+      if (gameId) {
+        const prev = state.records[gameId] || { plays: 0, playTimeSec: 0 };
+        state.records[gameId] = {
+          plays: Number(prev.plays) || 0,
+          playTimeSec: (Number(prev.playTimeSec) || 0) + sec
+        };
+      }
+      saveState();
+      if (activeTab === "records") renderRecordsTab();
+    }
+
+    function flushPlayTime() {
+      if (playStartedAt !== null) {
+        const deltaSec = Math.floor((Date.now() - playStartedAt) / 1000);
+        playStartedAt = null;
+        if (deltaSec > 0) {
+          addGamePlayTime(currentGame && currentGame.id, deltaSec);
+        }
+      }
+    }
+
+    function syncStageLeftButton() {
+      if (isGameStarted) {
+        btnStageLeft.innerHTML = SVG_BACK;
+        btnStageLeft.setAttribute("aria-label", "뒤로가기");
+      } else {
+        btnStageLeft.innerHTML = SVG_HOME;
+        btnStageLeft.setAttribute("aria-label", "홈으로");
+      }
+    }
+
+    function openGameImmediately(game) {
+      flushPlayTime();
+      currentGame = game;
+      isGameStarted = false;
+      playStartedAt = Date.now();
+
+      hubListView.classList.add("hidden");
+      hubStageView.classList.remove("hidden");
+      stageGameTitle.textContent = game.name;
+      syncStageLeftButton();
+
+      gameFrame.src = "about:blank";
+      window.requestAnimationFrame(() => {
+        gameFrame.src = game.src;
+      });
+
+      try {
+        history.pushState({ hubGameId: game.id }, "");
+      } catch {}
+    }
+
+    function resetGameToIntro() {
+      if (!currentGame) return;
+      flushPlayTime();
+      isGameStarted = false;
+      syncStageLeftButton();
+
+      if (gameFrame.contentWindow) {
+        try {
+          gameFrame.contentWindow.postMessage({ type: "HUB_BACK_TO_INTRO" }, "*");
+        } catch {}
+      }
+      gameFrame.src = "about:blank";
+      window.requestAnimationFrame(() => {
+        gameFrame.src = currentGame.src;
+      });
+    }
+
+    function restartInGameBoard() {
+      if (!currentGame) return;
+      flushPlayTime();
+      playStartedAt = Date.now();
+
+      if (gameFrame.contentWindow && gameFrame.src && gameFrame.src !== "about:blank") {
+        try {
+          gameFrame.contentWindow.postMessage({ type: "HUB_RESTART" }, "*");
+        } catch {}
+      }
+    }
+
+    function exitToMainHome(fromPopState = false) {
+      flushPlayTime();
+      currentGame = null;
+      isGameStarted = false;
+      gameFrame.src = "about:blank";
+      hubStageView.classList.add("hidden");
+      hubListView.classList.remove("hidden");
+
+      if (!fromPopState && history.state && history.state.hubGameId) {
+        try {
+          history.back();
+        } catch {}
+      }
+    }
+
+    function openModal(title, htmlContent) {
+      modalTitle.textContent = title;
+      modalBody.innerHTML = htmlContent;
+      modalBackdrop.classList.remove("hidden");
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.add("hidden");
+      modalBody.innerHTML = "";
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      if (tabName !== "main") {
+        exitToMainHome(true);
+      }
+
+      tabMain.classList.toggle("hidden", tabName !== "main");
+      tabRecords.classList.toggle("hidden", tabName !== "records");
+      tabSettings.classList.toggle("hidden", tabName !== "settings");
+
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+
+      if (tabName === "main") renderMainCategories();
+      if (tabName === "records") renderRecordsTab();
+    }
+
+    function recordGameResult(gameId, payload) {
+      if (!gameId) return;
+      const prev = state.records[gameId] || { plays: 0, playTimeSec: 0 };
+      const extraSec = payload && Number(payload.durationSec) > 0 ? Math.floor(Number(payload.durationSec)) : 0;
+
+      state.records[gameId] = {
+        plays: (Number(prev.plays) || 0) + 1,
+        playTimeSec: (Number(prev.playTimeSec) || 0) + extraSec
+      };
+      if (extraSec > 0) {
+        state.totalPlayTimeSec += extraSec;
+      }
+      saveState();
+      if (activeTab === "records") renderRecordsTab();
+    }
+
+    function renderMainCategories() {
+      categoryList.innerHTML = CATEGORY_ORDER.map((catName) => {
+        const items = GAMES.filter((g) => g.category === catName);
+        if (!items.length) return "";
+        return `
+          <section class="category-group">
+            <h2 class="category-title">${catName}</h2>
+            <div class="group-card">
+              ${items.map((g) => `
+                <button type="button" class="game-row" data-game-id="${g.id}">
+                  <div class="game-icon-box" style="background:${g.color};">
+                    ${g.icon}
+                  </div>
+                  <div class="game-info">
+                    <div class="game-title">${g.name}</div>
+                    <div class="game-desc">${g.desc}</div>
+                  </div>
+                  ${CHEVRON_SVG}
+                </button>
+              `).join("")}
+            </div>
+          </section>
+        `;
+      }).join("");
+
+      categoryList.querySelectorAll("[data-game-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = GAMES.find((item) => item.id === btn.dataset.gameId);
+          if (target) openGameImmediately(target);
+        });
+      });
+    }
+
+    function renderRecordsTab() {
+      let sumPlays = 0;
+      GAMES.forEach((g) => {
+        const rec = state.records[g.id];
+        if (rec && Number(rec.plays) > 0) sumPlays += Number(rec.plays);
+      });
+
+      totalPlayCountEl.textContent = `${sumPlays}회`;
+      totalPlayTimeEl.textContent = formatPlayTimeMinutesOnly(state.totalPlayTimeSec);
+
+      recordGrid.innerHTML = GAMES.map((g) => {
+        const rec = state.records[g.id] || {};
+        const plays = Number(rec.plays) || 0;
+        const gameTimeText = formatPlayTimeMinutesOnly(rec.playTimeSec || 0);
+        return `
+          <div class="record-grid-card">
+            <div class="record-icon-sm" style="background:${g.color};">
+              ${g.icon}
+            </div>
+            <div>
+              <div class="record-game-title">${g.name}</div>
+              <div class="record-play-summary">총 ${plays}회 플레이 · 총 ${gameTimeText} 플레이</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setBackupStatus(msg, isErr = false) {
+      backupStatus.textContent = msg;
+      backupStatus.classList.toggle("err", isErr);
+    }
+
+    function restoreFromJsonString(rawText) {
+      try {
+        const parsed = JSON.parse(rawText);
+        const source = parsed && parsed.data && typeof parsed.data === "object" ? parsed.data : parsed;
+        if (!source || typeof source !== "object") throw new Error("invalid");
+        state = {
+          themeMode: ["light", "dark", "system"].includes(source.themeMode) ? source.themeMode : "system",
+          totalPlayTimeSec: Number(source.totalPlayTimeSec) > 0 ? Math.floor(Number(source.totalPlayTimeSec)) : 0,
+          records: source.records && typeof source.records === "object" ? source.records : {}
+        };
+        saveState();
+        applyTheme();
+        renderMainCategories();
+        renderRecordsTab();
+        setBackupStatus("백업 데이터를 복원했습니다.");
+        return true;
+      } catch {
+        setBackupStatus("올바른 백업 JSON 형식이 아닙니다.", true);
+        return false;
+      }
+    }
+
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    btnStageLeft.addEventListener("click", () => {
+      if (isGameStarted) {
+        if (window.confirm("게임을 그만두고 나가시겠습니까? 초기 설명 화면으로 이동합니다.")) {
+          resetGameToIntro();
+        }
+      } else {
+        exitToMainHome(false);
+      }
+    });
+
+    btnStageHelp.addEventListener("click", () => {
+      if (!currentGame) return;
+      openModal(`${currentGame.name} 도움말`, `
+        <div>${currentGame.help || "설명이 준비되어 있지 않습니다."}</div>
+      `);
+    });
+
+    btnStageRestart.addEventListener("click", () => {
+      if (!currentGame) return;
+      if (window.confirm("진행 중인 게임을 그만두고 다시 시작하시겠습니까?")) {
+        restartInGameBoard();
+      }
+    });
+
+    window.addEventListener("popstate", () => {
+      if (!currentGame) return;
+      if (isGameStarted) {
+        if (window.confirm("게임을 그만두고 나가시겠습니까? 초기 설명 화면으로 이동합니다.")) {
+          resetGameToIntro();
+        } else {
+          try {
+            history.pushState({ hubGameId: currentGame.id }, "");
+          } catch {}
+        }
+      } else {
+        exitToMainHome(true);
+      }
+    });
+
+    document.querySelectorAll("[data-theme-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.themeMode = btn.dataset.themeMode;
+        saveState();
+        applyTheme();
+      });
+    });
+
+    systemDarkQuery.addEventListener("change", () => {
+      if (state.themeMode === "system") applyTheme();
+    });
+
+    btnBackupGuide.addEventListener("click", () => {
+      openModal("백업 및 복원 가이드", `
+        <div><strong>1. 백업 복사</strong><br/>버튼을 누르면 현재까지의 게임 기록, 총 플레이 타임, 테마 설정이 JSON 텍스트로 클립보드에 복사됩니다. 안전한 곳에 붙여넣어 보관하세요.</div>
+        <div><strong>2. 복원</strong><br/>보관해 둔 백업 JSON 텍스트를 붙여넣고 복원하기를 누르면 기록과 설정이 복원됩니다.</div>
+      `);
+    });
+
+    btnCopyBackup.addEventListener("click", async () => {
+      const bundle = {
+        version: 5,
+        exportedAt: new Date().toISOString(),
+        data: state
+      };
+      const text = JSON.stringify(bundle);
+      try {
+        await navigator.clipboard.writeText(text);
+        setBackupStatus("백업 데이터를 클립보드에 복사했습니다.");
+      } catch {
+        openModal("백업 복사", `
+          <div>자동 복사가 제한되어 아래 텍스트를 직접 복사해 보관해 주세요.</div>
+          <textarea class="backup-textarea" readonly>${text}</textarea>
+        `);
+      }
+    });
+
+    btnOpenRestore.addEventListener("click", () => {
+      openModal("데이터 복원", `
+        <div>보관해 둔 백업 JSON 텍스트를 붙여넣고 복원하기를 누르세요.</div>
+        <textarea id="modalRestoreInput" class="backup-textarea" placeholder='{"version":5,"data":{...}}'></textarea>
+        <button type="button" id="btnConfirmRestore" class="action-btn primary" style="width:100%;">복원하기</button>
+      `);
+      const confirmBtn = document.getElementById("btnConfirmRestore");
+      const inputEl = document.getElementById("modalRestoreInput");
+      confirmBtn.addEventListener("click", () => {
+        const ok = restoreFromJsonString(inputEl.value.trim());
+        if (ok) closeModal();
+      });
+    });
+
+    btnResetAll.addEventListener("click", () => {
+      if (!window.confirm("모든 게임 기록, 플레이 타임, 설정을 초기화할까요?")) return;
+      state = createDefaultState();
+      saveState();
+      applyTheme();
+      renderMainCategories();
+      renderRecordsTab();
+      setBackupStatus("모든 기록과 설정을 초기화했습니다.");
+    });
+
+    btnModalClose.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    window.addEventListener("message", (event) => {
+      const msg = event.data;
+      if (!msg || typeof msg !== "object") return;
+
+      if (msg.type === "HUB_GAME_STARTED") {
+        isGameStarted = true;
+        if (playStartedAt === null) playStartedAt = Date.now();
+        syncStageLeftButton();
+      } else if (msg.type === "HUB_GAME_ENDED") {
+        isGameStarted = false;
+        syncStageLeftButton();
+      } else if (msg.type === "GAME_RESULT") {
+        recordGameResult(msg.gameId || (currentGame && currentGame.id), msg.payload);
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      flushPlayTime();
+    });
+
+    applyTheme();
+    renderMainCategories();
+    renderRecordsTab();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

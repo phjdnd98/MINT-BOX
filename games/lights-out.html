@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>라이트아웃</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --surface-2: #eef0f4;
+      --text: #111318;
+      --text-secondary: #3b404c;
+      --text-muted: #6b7280;
+      --border: #e5e8ef;
+      --border-strong: #cfd6e2;
+      --accent: #111318;
+      --accent-text: #ffffff;
+      --ok: #067647;
+      --ok-soft: rgba(6, 118, 71, 0.1);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #121715;
+      --surface: #19211e;
+      --surface-2: #222c28;
+      --text: #f3f7f5;
+      --text-secondary: #c5d1cc;
+      --text-muted: #8a9992;
+      --border: #26332e;
+      --border-strong: #354740;
+      --accent: #34d399;
+      --accent-text: #0b1713;
+      --ok: #12b76a;
+      --ok-soft: rgba(18, 183, 106, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      touch-action: manipulation;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    .page {
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(10px + var(--safe-top)) 14px calc(12px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .help-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .help-title {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .help-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .panel-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .seg-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .start-btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* 상단 카운트 영역 (테두리 없음, 참고용으로 축소) */
+    .play-top {
+      flex-shrink: 0;
+      padding: 2px 4px;
+    }
+
+    .play-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 2px;
+    }
+
+    .stat-box {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .stat-k {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-v {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    /* 보드 중앙 배치 (한 화면 맞춤) */
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .lights-grid {
+      width: 100%;
+      max-height: 100%;
+      display: grid;
+      gap: 7px;
+      padding: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      align-content: center;
+    }
+
+    .lights-grid.size-3 {
+      max-width: 280px;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .lights-grid.size-4 {
+      max-width: 310px;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .lights-grid.size-5 {
+      max-width: 340px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      padding: 8px;
+    }
+
+    .light-cell {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 76px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .lights-grid.size-4 .light-cell {
+      max-height: 68px;
+    }
+
+    .lights-grid.size-5 .light-cell {
+      max-height: 58px;
+      font-size: 10.5px;
+      border-radius: 8px;
+    }
+
+    .light-cell.on {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 4px 12px rgba(17, 19, 24, 0.14);
+    }
+
+    .result-banner {
+      flex-shrink: 0;
+      width: 100%;
+      max-width: 340px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--ok-soft);
+      border: 1px solid var(--ok);
+      color: var(--ok);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main id="lightsApp" class="page"></main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "lightsOut";
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type,
+            gameId: HUB_GAME_ID,
+            ...extra
+          }, "*");
+        }
+      } catch {}
+    }
+
+    function mountLightsOutGame(rootEl, hooks = {}) {
+      let clockId = null;
+      let screen = "setup";   // "setup" | "play"
+      let gridSize = 3;       // 3 | 4 | 5
+
+      let board = [];
+      let moves = 0;
+      let startTime = 0;
+      let elapsedSec = 0;
+      let solved = false;
+
+      const clearTimers = () => {
+        if (clockId !== null) {
+          window.clearInterval(clockId);
+          clockId = null;
+        }
+      };
+
+      const applyToggle = (grid, r, c, size) => {
+        const dirs = [
+          [0, 0],
+          [-1, 0],
+          [1, 0],
+          [0, -1],
+          [0, 1]
+        ];
+        dirs.forEach(([dr, dc]) => {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < size && nc >= 0 && nc < size) {
+            grid[nr][nc] = !grid[nr][nc];
+          }
+        });
+      };
+
+      const countLit = (grid) => {
+        let cnt = 0;
+        for (let r = 0; r < grid.length; r++) {
+          for (let c = 0; c < grid[r].length; c++) {
+            if (grid[r][c]) cnt += 1;
+          }
+        }
+        return cnt;
+      };
+
+      const createSolvableBoard = (size) => {
+        const grid = Array.from({ length: size }, () => Array(size).fill(false));
+        const steps = size * 2 + 2;
+        for (let i = 0; i < steps; i++) {
+          const r = Math.floor(Math.random() * size);
+          const c = Math.floor(Math.random() * size);
+          applyToggle(grid, r, c, size);
+        }
+        if (countLit(grid) === 0) {
+          applyToggle(grid, Math.floor(size / 2), Math.floor(size / 2), size);
+        }
+        return grid;
+      };
+
+      const updateTimeHud = () => {
+        const el = rootEl.querySelector("#lightsTimeVal");
+        if (el) el.textContent = `${elapsedSec}초`;
+      };
+
+      const initRound = () => {
+        clearTimers();
+        board = createSolvableBoard(gridSize);
+        moves = 0;
+        elapsedSec = 0;
+        solved = false;
+        startTime = performance.now();
+        screen = "play";
+
+        render();
+        sendToHub("HUB_GAME_STARTED");
+
+        clockId = window.setInterval(() => {
+          if (!solved) {
+            elapsedSec = Math.floor((performance.now() - startTime) / 1000);
+            updateTimeHud();
+          }
+        }, 250);
+      };
+
+      const startGame = () => {
+        initRound();
+      };
+
+      const restartRound = () => {
+        if (screen !== "play") return;
+        initRound();
+      };
+
+      const backToSetup = () => {
+        clearTimers();
+        screen = "setup";
+        solved = false;
+        render();
+        sendToHub("HUB_GAME_ENDED");
+      };
+
+      const handleCellTap = (r, c) => {
+        if (solved || screen !== "play") return;
+        applyToggle(board, r, c, gridSize);
+        moves += 1;
+
+        if (countLit(board) === 0) {
+          solved = true;
+          elapsedSec = Math.max(0, Math.floor((performance.now() - startTime) / 1000));
+          clearTimers();
+          render();
+
+          sendToHub("HUB_GAME_ENDED");
+          sendToHub("GAME_RESULT", {
+            payload: {
+              summary: `${gridSize}×${gridSize} · ${moves}회 시도 · ${elapsedSec}초`,
+              detail: `${gridSize}×${gridSize} 소등 완료 (${moves}회 시도, ${elapsedSec}초)`,
+              durationSec: elapsedSec
+            }
+          });
+
+          if (typeof hooks.onFinish === "function") {
+            hooks.onFinish({
+              size: gridSize,
+              moves,
+              elapsedSec
+            });
+          }
+        } else {
+          render();
+        }
+      };
+
+      const renderSetup = () => {
+        rootEl.innerHTML = `
+          <section class="help-panel" aria-label="게임 방법">
+            <h2 class="help-title">게임 방법</h2>
+            <ul class="help-list">
+              <li>칸을 누르면 선택한 칸과 상·하·좌·우 인접 칸의 불빛(ON/OFF)이 함께 반전됩니다.</li>
+              <li>모든 칸의 불을 끄면 클리어되며, 시도횟수와 경과 시간이 기록됩니다.</li>
+              <li>3×3, 4×4, 5×5 보드 크기 중 하나를 선택한 뒤 시작을 눌러 주세요.</li>
+            </ul>
+          </section>
+
+          <section class="panel">
+            <h1 class="panel-title">보드 크기 선택</h1>
+            <div class="seg-grid-3">
+              ${[3, 4, 5].map((sz) => `
+                <button
+                  type="button"
+                  class="seg-btn ${gridSize === sz ? "active" : ""}"
+                  data-size="${sz}"
+                >${sz}×${sz}</button>
+              `).join("")}
+            </div>
+          </section>
+
+          <button type="button" id="btnStartLights" class="start-btn">시작 (${gridSize}×${gridSize})</button>
+        `;
+
+        rootEl.querySelectorAll("[data-size]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            gridSize = Number(btn.dataset.size);
+            render();
+          });
+        });
+
+        rootEl.querySelector("#btnStartLights").addEventListener("click", startGame);
+      };
+
+      const renderPlay = () => {
+        rootEl.innerHTML = `
+          <section class="play-top">
+            <div class="play-meta">
+              <div class="stat-box">
+                <span class="stat-k">시도횟수</span>
+                <span class="stat-v">${moves}회</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-k">경과시간</span>
+                <span id="lightsTimeVal" class="stat-v">${elapsedSec}초</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="board-stage">
+            <div class="lights-grid size-${gridSize}">
+              ${board.map((row, r) => row.map((isOn, c) => `
+                <button
+                  type="button"
+                  class="light-cell ${isOn ? "on" : ""}"
+                  data-r="${r}"
+                  data-c="${c}"
+                  aria-label="${r + 1}행 ${c + 1}열 ${isOn ? "켜짐" : "꺼짐"}"
+                  ${solved ? "disabled" : ""}
+                >${isOn ? "ON" : "OFF"}</button>
+              `).join("")).join("")}
+            </div>
+
+            ${solved ? `
+              <div class="result-banner">소등 완료! ${moves}회 시도 · ${elapsedSec}초</div>
+            ` : ""}
+          </section>
+        `;
+
+        rootEl.querySelectorAll("[data-r]").forEach((btn) => {
+          btn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            handleCellTap(Number(btn.dataset.r), Number(btn.dataset.c));
+          });
+        });
+      };
+
+      const render = () => {
+        if (screen === "setup") renderSetup();
+        else renderPlay();
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+
+        if (msg.type === "HUB_RESTART") {
+          restartRound();
+        } else if (msg.type === "HUB_BACK_TO_INTRO") {
+          backToSetup();
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      window.addEventListener("message", onHubMessage);
+      render();
+
+      return {
+        cleanup: () => {
+          clearTimers();
+          window.removeEventListener("message", onHubMessage);
+        }
+      };
+    }
+
+    const appRoot = document.getElementById("lightsApp");
+    const instance = mountLightsOutGame(appRoot);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>
+```[cite: 7]
+
+다음 게임 파일과 함께 그 게임에 맞는 추가 수정사항을 알려주시면 이어서 반영해 드릴게요.

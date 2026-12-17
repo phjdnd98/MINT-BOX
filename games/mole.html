@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>두더지잡기</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --surface-2: #eef0f4;
+      --text: #111318;
+      --text-secondary: #3b404c;
+      --text-muted: #6b7280;
+      --border: #e5e8ef;
+      --border-strong: #cfd6e2;
+      --accent: #111318;
+      --accent-text: #ffffff;
+      --ok: #067647;
+      --ok-soft: rgba(6, 118, 71, 0.14);
+      --hole: #eef0f4;
+      --hole-rim: #cfd6e2;
+      --target-flat: #3b404c;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #121715;
+      --surface: #19211e;
+      --surface-2: #222c28;
+      --text: #f3f7f5;
+      --text-secondary: #c5d1cc;
+      --text-muted: #8a9992;
+      --border: #26332e;
+      --border-strong: #354740;
+      --accent: #34d399;
+      --accent-text: #0b1713;
+      --ok: #12b76a;
+      --ok-soft: rgba(18, 183, 106, 0.18);
+      --hole: #1f2925;
+      --hole-rim: #32423b;
+      --target-flat: #34d399;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      touch-action: manipulation;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    .page {
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(10px + var(--safe-top)) 14px calc(12px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .help-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .help-title {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .help-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .panel-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .mode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mode-btn {
+      width: 100%;
+      min-height: 50px;
+      padding: 9px 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .mode-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .mode-sub {
+      font-size: 12px;
+      opacity: 0.78;
+    }
+
+    .start-btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* 상단 카운트 영역 (테두리 없음, 참고용으로 축소) */
+    .play-top {
+      flex-shrink: 0;
+      padding: 2px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .play-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 2px;
+    }
+
+    .stat-box {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .stat-k {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-v {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.12s linear;
+    }
+
+    /* 보드 중앙 배치 (한 화면 맞춤) */
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .hole-grid {
+      width: 100%;
+      max-width: 320px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .hole-circle {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 88px;
+      border-radius: 50%;
+      background: var(--hole);
+      border: 1.5px solid var(--hole-rim);
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 단색 Flat 원형 표시 */
+    .flat-disc {
+      width: 72%;
+      height: 72%;
+      border-radius: 50%;
+      background: var(--target-flat);
+      transform: scale(0.4);
+      opacity: 0;
+      transition: transform 0.1s ease-out, opacity 0.08s ease, background-color 0.1s ease;
+      pointer-events: none;
+    }
+
+    .hole-circle.active .flat-disc {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .hole-circle.hit {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .hole-circle.hit .flat-disc {
+      transform: scale(0.88);
+      opacity: 1;
+      background: var(--ok);
+    }
+
+    .result-banner {
+      flex-shrink: 0;
+      width: 100%;
+      max-width: 320px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--ok-soft);
+      border: 1px solid var(--ok);
+      color: var(--ok);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main id="moleApp" class="page"></main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "mole";
+    const HOLE_COUNT = 9;
+    const TIME_LIMIT_MS = 15000;
+    const TARGET_CATCH = 15;
+
+    const MODES = [
+      {
+        id: "time15",
+        title: "15초 안에 많이 잡기",
+        desc: "제한 시간 15초 동안 원형이 나타나는 구멍을 최대한 많이 터치합니다."
+      },
+      {
+        id: "catch15",
+        title: "15마리 빨리 잡기",
+        desc: "15마리를 가장 빠르게 잡는 시간을 측정합니다."
+      }
+    ];
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type,
+            gameId: HUB_GAME_ID,
+            ...extra
+          }, "*");
+        }
+      } catch {}
+    }
+
+    function mountWhackAMoleGame(rootEl, hooks = {}) {
+      let clockId = null;
+      let spawnId = null;
+      const holeHideTimers = new Map();
+      const hitFlashTimers = new Map();
+
+      let screen = "setup";      // "setup" | "play"
+      let mode = "time15";       // "time15" | "catch15"
+
+      let activeHole = null;
+      let hitHole = null;
+      let caught = 0;
+      let startTime = 0;
+      let elapsedMs = 0;
+      let finished = false;
+
+      const clearAllTimers = () => {
+        if (clockId !== null) {
+          window.clearInterval(clockId);
+          clockId = null;
+        }
+        if (spawnId !== null) {
+          window.clearTimeout(spawnId);
+          spawnId = null;
+        }
+        holeHideTimers.forEach((tid) => window.clearTimeout(tid));
+        holeHideTimers.clear();
+        hitFlashTimers.forEach((tid) => window.clearTimeout(tid));
+        hitFlashTimers.clear();
+      };
+
+      const getModeTitle = (id) => {
+        const m = MODES.find((item) => item.id === id);
+        return m ? m.title : "";
+      };
+
+      const finishGame = () => {
+        if (finished) return;
+        finished = true;
+        activeHole = null;
+        elapsedMs = Math.max(0, Math.round(performance.now() - startTime));
+        clearAllTimers();
+        render();
+
+        const durationSec = Math.max(0, Math.floor(elapsedMs / 1000));
+        const finalSec = (elapsedMs / 1000).toFixed(2);
+        const modeTitle = getModeTitle(mode);
+
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("GAME_RESULT", {
+          payload: {
+            summary: mode === "time15"
+              ? `${modeTitle} · ${caught}마리`
+              : `${modeTitle} · ${finalSec}초`,
+            detail: mode === "time15"
+              ? `15초 동안 ${caught}마리 잡음`
+              : `15마리 완료 (${finalSec}초)`,
+            durationSec
+          }
+        });
+
+        if (typeof hooks.onFinish === "function") {
+          hooks.onFinish({
+            mode,
+            caught,
+            elapsedSec: Number(finalSec),
+            durationSec
+          });
+        }
+      };
+
+      const hideHoleIfCurrent = (holeIdx) => {
+        if (activeHole === holeIdx && !finished) {
+          activeHole = null;
+          renderBoardOnly();
+        }
+      };
+
+      const scheduleNextMole = () => {
+        if (finished || screen !== "play") return;
+        const minGap = mode === "catch15" ? 240 : 280;
+        const maxGap = mode === "catch15" ? 460 : 540;
+        const gapMs = minGap + Math.floor(Math.random() * (maxGap - minGap));
+
+        spawnId = window.setTimeout(() => {
+          spawnId = null;
+          if (finished || screen !== "play") return;
+
+          const candidates = [];
+          for (let i = 0; i < HOLE_COUNT; i++) {
+            if (i !== activeHole) candidates.push(i);
+          }
+          const picked = candidates[Math.floor(Math.random() * candidates.length)];
+          activeHole = picked;
+          renderBoardOnly();
+
+          if (holeHideTimers.has(picked)) {
+            window.clearTimeout(holeHideTimers.get(picked));
+          }
+          const stayMs = mode === "catch15" ? 780 : 860;
+          const tid = window.setTimeout(() => {
+            holeHideTimers.delete(picked);
+            hideHoleIfCurrent(picked);
+          }, stayMs);
+          holeHideTimers.set(picked, tid);
+
+          scheduleNextMole();
+        }, gapMs);
+      };
+
+      const initRound = () => {
+        clearAllTimers();
+        activeHole = null;
+        hitHole = null;
+        caught = 0;
+        elapsedMs = 0;
+        finished = false;
+        startTime = performance.now();
+        screen = "play";
+
+        render();
+        sendToHub("HUB_GAME_STARTED");
+
+        clockId = window.setInterval(() => {
+          if (finished) return;
+          elapsedMs = performance.now() - startTime;
+          if (mode === "time15" && elapsedMs >= TIME_LIMIT_MS) {
+            elapsedMs = TIME_LIMIT_MS;
+            finishGame();
+          } else {
+            updateHudOnly();
+          }
+        }, 80);
+
+        scheduleNextMole();
+      };
+
+      const startGame = () => {
+        initRound();
+      };
+
+      const restartRound = () => {
+        if (screen !== "play") return;
+        initRound();
+      };
+
+      const backToSetup = () => {
+        clearAllTimers();
+        screen = "setup";
+        finished = false;
+        activeHole = null;
+        hitHole = null;
+        render();
+        sendToHub("HUB_GAME_ENDED");
+      };
+
+      const getHudState = () => {
+        if (mode === "time15") {
+          const remainSec = Math.max(0, (TIME_LIMIT_MS - elapsedMs) / 1000);
+          const pct = Math.max(0, Math.min(100, (remainSec / (TIME_LIMIT_MS / 1000)) * 100));
+          return {
+            leftLabel: "남은 시간",
+            leftVal: `${remainSec.toFixed(1)}s`,
+            rightLabel: "마리수",
+            rightVal: `${caught}마리`,
+            pct
+          };
+        }
+
+        const secVal = elapsedMs / 1000;
+        const pct = Math.max(0, Math.min(100, (caught / TARGET_CATCH) * 100));
+        return {
+          leftLabel: "시간",
+          leftVal: `${secVal.toFixed(1)}s`,
+          rightLabel: "마리수",
+          rightVal: `${caught}마리`,
+          pct
+        };
+      };
+
+      const updateHudOnly = () => {
+        const hud = getHudState();
+        const lVal = rootEl.querySelector("#hudLeftVal");
+        const rVal = rootEl.querySelector("#hudRightVal");
+        const bar = rootEl.querySelector("#hudProgressFill");
+        if (lVal) lVal.textContent = hud.leftVal;
+        if (rVal) rVal.textContent = hud.rightVal;
+        if (bar) bar.style.width = `${hud.pct}%`;
+      };
+
+      const renderBoardOnly = () => {
+        const gridEl = rootEl.querySelector("#moleHoleGrid");
+        if (!gridEl) return;
+
+        for (let i = 0; i < HOLE_COUNT; i++) {
+          const btn = gridEl.querySelector(`[data-hole="${i}"]`);
+          if (!btn) continue;
+          const isActive = activeHole === i && !finished;
+          const isHit = hitHole === i;
+          btn.classList.toggle("active", isActive);
+          btn.classList.toggle("hit", isHit);
+        }
+      };
+
+      const handleWhack = (idx) => {
+        if (finished || screen !== "play") return;
+        if (activeHole !== idx) return;
+
+        activeHole = null;
+        if (holeHideTimers.has(idx)) {
+          window.clearTimeout(holeHideTimers.get(idx));
+          holeHideTimers.delete(idx);
+        }
+
+        caught += 1;
+        hitHole = idx;
+
+        if (hitFlashTimers.has(idx)) {
+          window.clearTimeout(hitFlashTimers.get(idx));
+        }
+        const fTimer = window.setTimeout(() => {
+          hitFlashTimers.delete(idx);
+          if (hitHole === idx) {
+            hitHole = null;
+            renderBoardOnly();
+          }
+        }, 160);
+        hitFlashTimers.set(idx, fTimer);
+
+        updateHudOnly();
+        renderBoardOnly();
+
+        if (mode === "catch15" && caught >= TARGET_CATCH) {
+          finishGame();
+        }
+      };
+
+      const renderSetup = () => {
+        rootEl.innerHTML = `
+          <section class="help-panel" aria-label="게임 방법">
+            <h2 class="help-title">게임 방법</h2>
+            <ul class="help-list">
+              <li>원형 구멍 안에 단색 원이 나타날 때 빠르게 터치해 잡습니다.</li>
+              <li><strong>15초 안에 많이 잡기</strong>는 제한 시간 15초 동안 잡은 마리수를 기록합니다.</li>
+              <li><strong>15마리 빨리 잡기</strong>는 15마리를 잡는 데 걸린 시간을 기록합니다.</li>
+            </ul>
+          </section>
+
+          <section class="panel">
+            <h1 class="panel-title">모드 선택</h1>
+            <div class="mode-list">
+              ${MODES.map((m) => `
+                <button
+                  type="button"
+                  class="mode-btn ${mode === m.id ? "active" : ""}"
+                  data-mode="${m.id}"
+                >
+                  <span class="mode-name">${m.title}</span>
+                  <span class="mode-sub">${m.desc}</span>
+                </button>
+              `).join("")}
+            </div>
+          </section>
+
+          <button type="button" id="btnStartMole" class="start-btn">시작 (${getModeTitle(mode)})</button>
+        `;
+
+        rootEl.querySelectorAll("[data-mode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            mode = btn.dataset.mode;
+            render();
+          });
+        });
+
+        rootEl.querySelector("#btnStartMole").addEventListener("click", startGame);
+      };
+
+      const renderPlay = () => {
+        const hud = getHudState();
+        const finalSec = (elapsedMs / 1000).toFixed(2);
+        const resultText = mode === "time15"
+          ? `15초 종료! ${caught}마리 잡음`
+          : `15마리 완료! 기록 ${finalSec}초`;
+
+        rootEl.innerHTML = `
+          <section class="play-top">
+            <div class="play-meta">
+              <div class="stat-box">
+                <span class="stat-k">${hud.leftLabel}</span>
+                <span id="hudLeftVal" class="stat-v">${hud.leftVal}</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-k">${hud.rightLabel}</span>
+                <span id="hudRightVal" class="stat-v">${hud.rightVal}</span>
+              </div>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="hudProgressFill" class="progress-fill" style="width:${hud.pct}%;"></div>
+            </div>
+          </section>
+
+          <section class="board-stage">
+            <div id="moleHoleGrid" class="hole-grid">
+              ${Array.from({ length: HOLE_COUNT }, (_, i) => `
+                <button
+                  type="button"
+                  class="hole-circle"
+                  data-hole="${i}"
+                  aria-label="${i + 1}번 동그라미 구멍"
+                  ${finished ? "disabled" : ""}
+                >
+                  <span class="flat-disc" aria-hidden="true"></span>
+                </button>
+              `).join("")}
+            </div>
+
+            ${finished ? `
+              <div class="result-banner">${resultText}</div>
+            ` : ""}
+          </section>
+        `;
+
+        rootEl.querySelectorAll("[data-hole]").forEach((btn) => {
+          btn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            handleWhack(Number(btn.dataset.hole));
+          });
+        });
+      };
+
+      const render = () => {
+        if (screen === "setup") renderSetup();
+        else renderPlay();
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+
+        if (msg.type === "HUB_RESTART") {
+          restartRound();
+        } else if (msg.type === "HUB_BACK_TO_INTRO") {
+          backToSetup();
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      window.addEventListener("message", onHubMessage);
+      render();
+
+      return {
+        cleanup: () => {
+          clearAllTimers();
+          window.removeEventListener("message", onHubMessage);
+        }
+      };
+    }
+
+    const appRoot = document.getElementById("moleApp");
+    const instance = mountWhackAMoleGame(appRoot);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>사다리타기</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --surface-2: #eef0f4;
+      --text: #111318;
+      --text-secondary: #3b404c;
+      --text-muted: #6b7280;
+      --border: #e5e8ef;
+      --border-strong: #cfd6e2;
+      --accent: #111318;
+      --accent-text: #ffffff;
+      --ok: #067647;
+      --ok-soft: rgba(6, 118, 71, 0.1);
+      --path: #2563eb;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #121715;
+      --surface: #19211e;
+      --surface-2: #222c28;
+      --text: #f3f7f5;
+      --text-secondary: #c5d1cc;
+      --text-muted: #8a9992;
+      --border: #26332e;
+      --border-strong: #354740;
+      --accent: #34d399;
+      --accent-text: #0b1713;
+      --ok: #12b76a;
+      --ok-soft: rgba(18, 183, 106, 0.16);
+      --path: #60a5fa;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      touch-action: manipulation;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .page {
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(10px + var(--safe-top)) 14px calc(12px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .help-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .help-title {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .help-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .panel-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .player-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .seg-btn {
+      min-height: 42px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .start-btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* 상단 보조 카운트 (테두리 없음, 축소된 참고용 텍스트) */
+    .play-hud {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      gap: 10px;
+    }
+
+    .hud-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .hud-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    /* 위/아래 편집 및 결과보기 툴바 */
+    .edit-toolbar {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .mini-tool-btn {
+      min-height: 34px;
+      padding: 0 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .mini-tool-btn.primary-outline {
+      background: var(--bg);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* 사다리 보드 영역 */
+    .ladder-card {
+      flex: 1;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ends-row {
+      flex-shrink: 0;
+      display: grid;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .end-cell {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .start-pick-btn {
+      width: 100%;
+      min-height: 32px;
+      padding: 0 2px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--bg);
+      border-color: var(--border-strong);
+      border-radius: 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .start-pick-btn.selected {
+      background: var(--path);
+      border-color: var(--path);
+      color: #ffffff;
+    }
+
+    .start-pick-btn.done {
+      background: var(--surface-2);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .end-name-input {
+      width: 100%;
+      min-height: 28px;
+      padding: 0 2px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .end-name-input:focus {
+      border-color: var(--accent);
+    }
+
+    .end-name-input.matched {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .ladder-canvas-wrap {
+      flex: 1;
+      min-height: 110px;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    .ladder-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 사다리 중간 가림막 */
+    .mid-blind {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 16%;
+      bottom: 16%;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1.5px dashed var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      pointer-events: none;
+      opacity: 1;
+      transform: scaleY(1);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .mid-blind.revealed {
+      opacity: 0;
+      transform: scaleY(0.75);
+    }
+
+    /* 하단 상시 결과창 */
+    .results-sheet {
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .results-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .results-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px 6px;
+      max-height: 108px;
+      overflow-y: auto;
+    }
+
+    .result-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+      min-width: 0;
+    }
+
+    .result-row span:first-child {
+      flex-shrink: 0;
+    }
+
+    .result-row span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .result-row.pending {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .result-row.done {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+  </style>
+</head>
+<body>
+  <main id="ladderApp" class="page"></main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "ladder";
+    const MIN_PLAYERS = 2;
+    const MAX_PLAYERS = 9;
+    const RUNG_ROWS = 7;
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type,
+            gameId: HUB_GAME_ID,
+            ...extra
+          }, "*");
+        }
+      } catch {}
+    }
+
+    function mountLadderGame(rootEl, hooks = {}) {
+      let stepTimerId = null;
+      let clockId = null;
+      let screen = "setup";      // "setup" | "play"
+      let playerCount = 4;       // 2..9
+
+      let topLabels = [];
+      let bottomLabels = [];
+      let rungs = [];
+
+      let blindRevealed = false;
+      let activeCol = null;
+      let revealedMap = {};      // { [startCol]: endCol }
+      let isAnimating = false;
+      let roundStartedAt = 0;
+      let elapsedSec = 0;
+      let completedReported = false;
+
+      const clearTimers = () => {
+        if (stepTimerId !== null) {
+          window.clearTimeout(stepTimerId);
+          stepTimerId = null;
+        }
+        if (clockId !== null) {
+          window.clearInterval(clockId);
+          clockId = null;
+        }
+      };
+
+      const shuffleArray = (arr) => {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+
+      const initLabels = (cnt) => {
+        topLabels = Array.from({ length: cnt }, (_, i) => `${i + 1}번`);
+        bottomLabels = Array.from({ length: cnt }, (_, i) => `결과 ${i + 1}`);
+      };
+
+      const generateRungs = (cnt) => {
+        const rows = [];
+        for (let r = 0; r < RUNG_ROWS; r++) {
+          const row = Array(Math.max(0, cnt - 1)).fill(false);
+          for (let c = 0; c < cnt - 1; c++) {
+            if (c > 0 && row[c - 1]) continue;
+            if (Math.random() < 0.45) {
+              row[c] = true;
+            }
+          }
+          if (cnt > 1 && !row.some(Boolean)) {
+            row[Math.floor(Math.random() * (cnt - 1))] = true;
+          }
+          rows.push(row);
+        }
+        return rows;
+      };
+
+      const computePath = (startCol) => {
+        const colSteps = [startCol];
+        let cur = startCol;
+        for (let r = 0; r < RUNG_ROWS; r++) {
+          if (cur < playerCount - 1 && rungs[r][cur]) {
+            cur += 1;
+            colSteps.push(cur);
+          } else if (cur > 0 && rungs[r][cur - 1]) {
+            cur -= 1;
+            colSteps.push(cur);
+          } else {
+            colSteps.push(cur);
+          }
+        }
+        return {
+          colSteps,
+          endCol: cur
+        };
+      };
+
+      const updateHudText = () => {
+        const timeEl = rootEl.querySelector("#ladderTimeVal");
+        const countEl = rootEl.querySelector("#ladderDoneVal");
+        if (timeEl) timeEl.textContent = `${elapsedSec}초`;
+        if (countEl) countEl.textContent = `${Object.keys(revealedMap).length}/${playerCount}명`;
+      };
+
+      const drawLadder = (visibleStepCount = null) => {
+        const canvas = rootEl.querySelector("#ladderCanvas");
+        if (!canvas) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const cssW = canvas.clientWidth || 340;
+        const cssH = canvas.clientHeight || 160;
+        const targetW = Math.round(cssW * dpr);
+        const targetH = Math.round(cssH * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        ctx.clearRect(0, 0, targetW, targetH);
+
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const railColor = isDark ? "#354740" : "#cfd6e2";
+        const rungColor = isDark ? "#8a9992" : "#9aa5b8";
+        const activeColor = isDark ? "#60a5fa" : "#2563eb";
+
+        const padX = cssW / (playerCount * 2);
+        const usableW = Math.max(20, cssW - padX * 2);
+        const colX = (c) => {
+          if (playerCount === 1) return (cssW / 2) * dpr;
+          return (padX + (usableW * c) / (playerCount - 1)) * dpr;
+        };
+
+        const topY = 8 * dpr;
+        const botY = (cssH - 8) * dpr;
+        const spanY = botY - topY;
+        const rowY = (r) => topY + ((r + 0.5) / RUNG_ROWS) * spanY;
+
+        ctx.lineCap = "round";
+        ctx.lineWidth = 2.2 * dpr;
+        ctx.strokeStyle = railColor;
+        for (let c = 0; c < playerCount; c++) {
+          const x = colX(c);
+          ctx.beginPath();
+          ctx.moveTo(x, topY);
+          ctx.lineTo(x, botY);
+          ctx.stroke();
+        }
+
+        if (blindRevealed) {
+          ctx.lineWidth = 2.2 * dpr;
+          ctx.strokeStyle = rungColor;
+          for (let r = 0; r < RUNG_ROWS; r++) {
+            const y = rowY(r);
+            for (let c = 0; c < playerCount - 1; c++) {
+              if (rungs[r][c]) {
+                ctx.beginPath();
+                ctx.moveTo(colX(c), y);
+                ctx.lineTo(colX(c + 1), y);
+                ctx.stroke();
+              }
+            }
+          }
+        }
+
+        if (activeCol !== null && blindRevealed) {
+          const { colSteps } = computePath(activeCol);
+          const maxSeg = visibleStepCount === null
+            ? colSteps.length - 1
+            : Math.min(colSteps.length - 1, visibleStepCount);
+
+          ctx.lineWidth = 3.5 * dpr;
+          ctx.strokeStyle = activeColor;
+
+          let curCol = colSteps[0];
+          let prevY = topY;
+
+          for (let r = 0; r < maxSeg && r < RUNG_ROWS; r++) {
+            const y = rowY(r);
+            const nextCol = colSteps[r + 1];
+
+            ctx.beginPath();
+            ctx.moveTo(colX(curCol), prevY);
+            ctx.lineTo(colX(curCol), y);
+            ctx.stroke();
+
+            if (nextCol !== curCol) {
+              ctx.beginPath();
+              ctx.moveTo(colX(curCol), y);
+              ctx.lineTo(colX(nextCol), y);
+              ctx.stroke();
+            }
+
+            curCol = nextCol;
+            prevY = y;
+          }
+
+          if (maxSeg >= RUNG_ROWS) {
+            ctx.beginPath();
+            ctx.moveTo(colX(curCol), prevY);
+            ctx.lineTo(colX(curCol), botY);
+            ctx.stroke();
+          }
+        }
+      };
+
+      const startTimer = () => {
+        if (clockId !== null) {
+          window.clearInterval(clockId);
+          clockId = null;
+        }
+        roundStartedAt = performance.now();
+        elapsedSec = 0;
+        clockId = window.setInterval(() => {
+          elapsedSec = Math.floor((performance.now() - roundStartedAt) / 1000);
+          updateHudText();
+        }, 250);
+      };
+
+      const initBoard = () => {
+        clearTimers();
+        initLabels(playerCount);
+        rungs = generateRungs(playerCount);
+        blindRevealed = false;
+        activeCol = null;
+        revealedMap = {};
+        isAnimating = false;
+        completedReported = false;
+        screen = "play";
+        startTimer();
+        render();
+        drawLadder();
+        sendToHub("HUB_GAME_STARTED");
+      };
+
+      const startGame = () => {
+        initBoard();
+      };
+
+      const restartBoard = () => {
+        if (screen !== "play") return;
+        initBoard();
+      };
+
+      const backToSetup = () => {
+        clearTimers();
+        isAnimating = false;
+        completedReported = false;
+        screen = "setup";
+        render();
+        sendToHub("HUB_GAME_ENDED");
+      };
+
+      const checkAllRevealedAndReport = () => {
+        if (completedReported) return;
+        if (Object.keys(revealedMap).length < playerCount) return;
+
+        completedReported = true;
+        const durationSec = roundStartedAt
+          ? Math.max(0, Math.floor((performance.now() - roundStartedAt) / 1000))
+          : elapsedSec;
+        if (clockId !== null) {
+          window.clearInterval(clockId);
+          clockId = null;
+        }
+        elapsedSec = durationSec;
+        updateHudText();
+
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("GAME_RESULT", {
+          payload: {
+            summary: `${playerCount}명 사다리 완료 · ${durationSec}초`,
+            detail: `${playerCount}명 전체 결과 확인 (${durationSec}초)`,
+            durationSec
+          }
+        });
+
+        if (typeof hooks.onFinish === "function") {
+          hooks.onFinish({
+            playerCount,
+            durationSec
+          });
+        }
+      };
+
+      const traceStartCol = (startCol) => {
+        if (isAnimating || screen !== "play") return;
+        if (stepTimerId !== null) {
+          window.clearTimeout(stepTimerId);
+          stepTimerId = null;
+        }
+
+        blindRevealed = true;
+        isAnimating = true;
+        activeCol = startCol;
+
+        const { endCol } = computePath(startCol);
+        render();
+
+        let step = 0;
+        const advance = () => {
+          if (screen !== "play") return;
+          drawLadder(step);
+          if (step < RUNG_ROWS) {
+            step += 1;
+            stepTimerId = window.setTimeout(advance, 100);
+          } else {
+            stepTimerId = null;
+            isAnimating = false;
+            revealedMap[startCol] = endCol;
+            render();
+            drawLadder(RUNG_ROWS);
+            checkAllRevealedAndReport();
+          }
+        };
+
+        advance();
+      };
+
+      const revealAllResults = () => {
+        if (isAnimating || screen !== "play") return;
+        if (stepTimerId !== null) {
+          window.clearTimeout(stepTimerId);
+          stepTimerId = null;
+        }
+        blindRevealed = true;
+        for (let c = 0; c < playerCount; c++) {
+          const { endCol } = computePath(c);
+          revealedMap[c] = endCol;
+        }
+        render();
+        drawLadder(RUNG_ROWS);
+        checkAllRevealedAndReport();
+      };
+
+      const reshuffleTop = () => {
+        if (isAnimating) return;
+        topLabels = shuffleArray(topLabels);
+        activeCol = null;
+        revealedMap = {};
+        completedReported = false;
+        render();
+        drawLadder();
+      };
+
+      const reshuffleBottom = () => {
+        if (isAnimating) return;
+        bottomLabels = shuffleArray(bottomLabels);
+        activeCol = null;
+        revealedMap = {};
+        completedReported = false;
+        render();
+        drawLadder();
+      };
+
+      const regenerateLadder = () => {
+        if (isAnimating) return;
+        if (stepTimerId !== null) {
+          window.clearTimeout(stepTimerId);
+          stepTimerId = null;
+        }
+        rungs = generateRungs(playerCount);
+        blindRevealed = false;
+        activeCol = null;
+        revealedMap = {};
+        completedReported = false;
+        render();
+        drawLadder();
+      };
+
+      const renderSetup = () => {
+        rootEl.innerHTML = `
+          <section class="help-panel" aria-label="게임 방법">
+            <h2 class="help-title">게임 방법</h2>
+            <ul class="help-list">
+              <li>2명부터 9명까지 인원 수를 선택한 뒤 사다리를 생성합니다.</li>
+              <li>위쪽 출발 버튼을 누르면 가림막이 풀리며 경로를 따라 아래 결과로 연결됩니다.</li>
+              <li>위·아래 항목 이름을 직접 수정하거나 섞기, 사다리 재생성, 결과보기를 활용할 수 있습니다.</li>
+            </ul>
+          </section>
+
+          <section class="panel">
+            <h1 class="panel-title">인원 수 선택 (2~9명)</h1>
+            <div class="player-grid">
+              ${Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => {
+                const cnt = MIN_PLAYERS + i;
+                return `
+                  <button
+                    type="button"
+                    class="seg-btn ${playerCount === cnt ? "active" : ""}"
+                    data-players="${cnt}"
+                  >${cnt}명</button>
+                `;
+              }).join("")}
+            </div>
+          </section>
+
+          <button type="button" id="btnStartLadder" class="start-btn">시작 (${playerCount}명 사다리)</button>
+        `;
+
+        rootEl.querySelectorAll("[data-players]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            playerCount = Number(btn.dataset.players);
+            render();
+          });
+        });
+
+        rootEl.querySelector("#btnStartLadder").addEventListener("click", startGame);
+      };
+
+      const renderPlay = () => {
+        const matchedEndCols = new Set(Object.values(revealedMap));
+        const colTemplate = `repeat(${playerCount}, minmax(0, 1fr))`;
+
+        const resultsRowsHtml = Array.from({ length: playerCount }, (_, startIdx) => {
+          const who = topLabels[startIdx] || `${startIdx + 1}번`;
+          const hasOutcome = typeof revealedMap[startIdx] === "number";
+          const outcomeText = hasOutcome
+            ? (bottomLabels[revealedMap[startIdx]] || `결과 ${revealedMap[startIdx] + 1}`)
+            : "-";
+
+          return `
+            <div class="result-row ${hasOutcome ? "done" : "pending"}">
+              <span>${who}</span>
+              <span>${outcomeText}</span>
+            </div>
+          `;
+        }).join("");
+
+        rootEl.innerHTML = `
+          <div class="play-hud">
+            <span class="hud-item">확인 <span id="ladderDoneVal" class="hud-val">${Object.keys(revealedMap).length}/${playerCount}명</span></span>
+            <span class="hud-item">경과 <span id="ladderTimeVal" class="hud-val">${elapsedSec}초</span></span>
+          </div>
+
+          <div class="edit-toolbar">
+            <button type="button" id="btnShuffleTop" class="mini-tool-btn">위 섞기</button>
+            <button type="button" id="btnShuffleBottom" class="mini-tool-btn">아래 섞기</button>
+            <button type="button" id="btnNewLadder" class="mini-tool-btn">사다리 재생성</button>
+            <button type="button" id="btnShowResults" class="mini-tool-btn primary-outline">결과보기</button>
+          </div>
+
+          <section class="ladder-card">
+            <div class="ends-row" style="grid-template-columns:${colTemplate};">
+              ${Array.from({ length: playerCount }, (_, idx) => {
+                const isSelected = activeCol === idx;
+                const isDone = typeof revealedMap[idx] === "number";
+                return `
+                  <div class="end-cell">
+                    <button
+                      type="button"
+                      class="start-pick-btn ${isSelected ? "selected" : isDone ? "done" : ""}"
+                      data-start-col="${idx}"
+                      ${isAnimating ? "disabled" : ""}
+                    >${topLabels[idx]}</button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="ladder-canvas-wrap">
+              <canvas id="ladderCanvas" class="ladder-canvas"></canvas>
+              <div class="mid-blind ${blindRevealed ? "revealed" : ""}" aria-hidden="true">
+                출발 버튼을 누르면 공개됩니다
+              </div>
+            </div>
+
+            <div class="ends-row" style="grid-template-columns:${colTemplate};">
+              ${Array.from({ length: playerCount }, (_, idx) => {
+                const isMatched = matchedEndCols.has(idx);
+                return `
+                  <div class="end-cell">
+                    <input
+                      type="text"
+                      class="end-name-input ${isMatched ? "matched" : ""}"
+                      data-bottom-idx="${idx}"
+                      maxlength="10"
+                      value="${(bottomLabels[idx] || "").replace(/"/g, "&quot;")}"
+                      aria-label="${idx + 1}번 아래 항목"
+                    />
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </section>
+
+          <section class="results-sheet">
+            <h2 class="results-title">참가자별 결과</h2>
+            <div class="results-list">${resultsRowsHtml}</div>
+          </section>
+        `;
+
+        rootEl.querySelectorAll("[data-start-col]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            traceStartCol(Number(btn.dataset.startCol));
+          });
+        });
+
+        rootEl.querySelectorAll("[data-bottom-idx]").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            const idx = Number(inp.dataset.bottomIdx);
+            bottomLabels[idx] = inp.value;
+          });
+        });
+
+        rootEl.querySelector("#btnShuffleTop").addEventListener("click", reshuffleTop);
+        rootEl.querySelector("#btnShuffleBottom").addEventListener("click", reshuffleBottom);
+        rootEl.querySelector("#btnNewLadder").addEventListener("click", regenerateLadder);
+        rootEl.querySelector("#btnShowResults").addEventListener("click", revealAllResults);
+      };
+
+      const render = () => {
+        if (screen === "setup") renderSetup();
+        else renderPlay();
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+
+        if (msg.type === "HUB_RESTART") {
+          restartBoard();
+        } else if (msg.type === "HUB_BACK_TO_INTRO") {
+          backToSetup();
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+          if (screen === "play") {
+            drawLadder(isAnimating ? null : RUNG_ROWS);
+          }
+        }
+      };
+
+      window.addEventListener("message", onHubMessage);
+      render();
+
+      return {
+        cleanup: () => {
+          clearTimers();
+          window.removeEventListener("message", onHubMessage);
+        }
+      };
+    }
+
+    const appRoot = document.getElementById("ladderApp");
+    const instance = mountLadderGame(appRoot);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

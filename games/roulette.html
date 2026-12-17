@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>룰렛</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --surface-2: #eef0f4;
+      --text: #111318;
+      --text-secondary: #3b404c;
+      --text-muted: #6b7280;
+      --border: #e5e8ef;
+      --border-strong: #cfd6e2;
+      --accent: #111318;
+      --accent-text: #ffffff;
+      --ok: #067647;
+      --ok-soft: rgba(6, 118, 71, 0.12);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #121715;
+      --surface: #19211e;
+      --surface-2: #222c28;
+      --text: #f3f7f5;
+      --text-secondary: #c5d1cc;
+      --text-muted: #8a9992;
+      --border: #26332e;
+      --border-strong: #354740;
+      --accent: #34d399;
+      --accent-text: #0b1713;
+      --ok: #12b76a;
+      --ok-soft: rgba(18, 183, 106, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      touch-action: manipulation;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .page {
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(10px + var(--safe-top)) 14px calc(12px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .setup-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 2px;
+    }
+
+    .help-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .help-title {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .help-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .reset-mini-btn {
+      min-height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg);
+      border-color: var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .seg-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .seg-btn {
+      min-height: 40px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .stepper-box {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      width: 42px;
+      height: 40px;
+      font-size: 17px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      border-color: var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .custom-count-input {
+      flex: 1;
+      min-width: 0;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .opt-group + .opt-group {
+      margin-top: 13px;
+    }
+
+    .opt-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+
+    .items-editor {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .item-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0 10px;
+      min-height: 38px;
+    }
+
+    .item-idx {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .item-input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .start-btn {
+      flex-shrink: 0;
+      width: 100%;
+      min-height: 46px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* 중앙 룰렛 스테이지 (한 화면 맞춤) */
+    .wheel-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 4px 0;
+    }
+
+    .wheel-frame {
+      position: relative;
+      width: min(264px, 66vw);
+      max-height: 264px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pointer-pin {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 20px solid var(--accent);
+      z-index: 4;
+      filter: drop-shadow(0 2px 4px rgba(17, 19, 24, 0.22));
+    }
+
+    .wheel-canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 8px 24px rgba(17, 19, 24, 0.1);
+      display: block;
+    }
+
+    .center-cap {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 2px 8px rgba(17, 19, 24, 0.16);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .spin-btn {
+      width: 100%;
+      max-width: 320px;
+      min-height: 46px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .result-banner {
+      width: 100%;
+      max-width: 320px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--ok-soft);
+      border: 1px solid var(--ok);
+      color: var(--ok);
+      font-size: 13.5px;
+      font-weight: 800;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main id="rouletteApp" class="page"></main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "roulette";
+    const MIN_SLOTS = 2;
+    const DEFAULT_CUSTOM_SLOTS = 6;
+    const MAX_SLOTS = 12;
+
+    const PALETTE = [
+      "#fde8ec",
+      "#dbeafe",
+      "#dcfce7",
+      "#fef9c3",
+      "#f3e8ff",
+      "#ffedd5",
+      "#e0f2fe",
+      "#fce7f3",
+      "#fef3c7",
+      "#e0e7ff",
+      "#d1fae5",
+      "#fae8ff"
+    ];
+
+    const clampSlots = (val) => {
+      const n = parseInt(val, 10);
+      if (!Number.isFinite(n)) return MIN_SLOTS;
+      return Math.min(MAX_SLOTS, Math.max(MIN_SLOTS, n));
+    };
+
+    const buildDefaultList = (count) => {
+      return Array.from({ length: count }, (_, idx) => `항목 ${idx + 1}`);
+    };
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type,
+            gameId: HUB_GAME_ID,
+            ...extra
+          }, "*");
+        }
+      } catch {}
+    }
+
+    function mountRouletteGame(rootEl, hooks = {}) {
+      let rafId = null;
+      let screen = "setup";                // "setup" | "play"
+      let slotCount = DEFAULT_CUSTOM_SLOTS; // 기본값 6
+
+      let customLabels = buildDefaultList(MAX_SLOTS);
+      let items = [];
+      let angleRad = 0;
+      let spinning = false;
+      let spinCount = 0;
+      let lastWinner = "";
+      let roundStartedSent = false;
+      let spinStartTime = 0;
+
+      const clearTimers = () => {
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      };
+
+      const ensureLabelsLength = (count) => {
+        if (customLabels.length < count) {
+          for (let i = customLabels.length; i < count; i++) {
+            customLabels.push(`항목 ${i + 1}`);
+          }
+        }
+      };
+
+      const setSlotCount = (count) => {
+        slotCount = clampSlots(count);
+        ensureLabelsLength(slotCount);
+      };
+
+      const normalizeItems = (count) => {
+        ensureLabelsLength(count);
+        return customLabels.slice(0, count).map((txt, idx) => {
+          const trimmed = String(txt || "").trim();
+          return trimmed.length > 0 ? trimmed : `항목 ${idx + 1}`;
+        });
+      };
+
+      const getWinnerAtAngle = (currentAngle, list) => {
+        const n = list.length;
+        const sliceArc = (Math.PI * 2) / n;
+        const pointerLocalAngle = (((-currentAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const idx = Math.floor(pointerLocalAngle / sliceArc) % n;
+        return list[idx];
+      };
+
+      const drawWheel = () => {
+        const canvas = rootEl.querySelector("#rouletteCanvas");
+        if (!canvas) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const cssSize = canvas.clientWidth || 264;
+        const targetPx = Math.round(cssSize * dpr);
+        if (canvas.width !== targetPx || canvas.height !== targetPx) {
+          canvas.width = targetPx;
+          canvas.height = targetPx;
+        }
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const radius = Math.min(cx, cy) - 3 * dpr;
+        const n = items.length;
+        const sliceArc = (Math.PI * 2) / n;
+
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < n; i++) {
+          const startAngle = -Math.PI / 2 + angleRad + i * sliceArc;
+          const endAngle = startAngle + sliceArc;
+
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radius, startAngle, endAngle);
+          ctx.closePath();
+          ctx.fillStyle = PALETTE[i % PALETTE.length];
+          ctx.fill();
+
+          ctx.lineWidth = 1.5 * dpr;
+          ctx.strokeStyle = "#cfd6e2";
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(startAngle + sliceArc / 2);
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#111318";
+          const fontSize = Math.round((n >= 9 ? 11.5 : 13.5) * dpr);
+          ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif`;
+
+          const label = items[i];
+          const displayLabel = label.length > 8 ? `${label.slice(0, 7)}…` : label;
+          ctx.fillText(displayLabel, radius - 14 * dpr, 0);
+          ctx.restore();
+        }
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.lineWidth = 2.5 * dpr;
+        ctx.strokeStyle = "#111318";
+        ctx.stroke();
+      };
+
+      const initRound = () => {
+        clearTimers();
+        items = normalizeItems(slotCount);
+        angleRad = 0;
+        spinning = false;
+        spinCount = 0;
+        lastWinner = "";
+        roundStartedSent = false;
+        screen = "play";
+        render();
+        drawWheel();
+      };
+
+      const startGame = () => {
+        initRound();
+      };
+
+      const restartRound = () => {
+        if (screen !== "play") return;
+        initRound();
+      };
+
+      const backToSetup = () => {
+        clearTimers();
+        spinning = false;
+        screen = "setup";
+        roundStartedSent = false;
+        render();
+        sendToHub("HUB_GAME_ENDED");
+      };
+
+      const spinWheel = () => {
+        if (spinning || screen !== "play" || items.length === 0) return;
+
+        clearTimers();
+        spinning = true;
+        lastWinner = "";
+        if (!roundStartedSent) {
+          roundStartedSent = true;
+          sendToHub("HUB_GAME_STARTED");
+        }
+        render();
+        drawWheel();
+
+        const startAngle = angleRad;
+        const extraSpins = (5 + Math.floor(Math.random() * 4)) * Math.PI * 2;
+        const randomOffset = Math.random() * Math.PI * 2;
+        const totalDelta = extraSpins + randomOffset;
+        const durationMs = 2600 + Math.floor(Math.random() * 600);
+        spinStartTime = performance.now();
+
+        const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+        const step = (now) => {
+          if (!spinning || screen !== "play") return;
+          const elapsed = now - spinStartTime;
+          const progress = Math.min(1, elapsed / durationMs);
+          angleRad = startAngle + totalDelta * easeOutCubic(progress);
+          drawWheel();
+
+          if (progress < 1) {
+            rafId = window.requestAnimationFrame(step);
+          } else {
+            rafId = null;
+            spinning = false;
+            spinCount += 1;
+            lastWinner = getWinnerAtAngle(angleRad, items);
+            const durationSec = Math.max(0, Math.round((now - spinStartTime) / 1000));
+            render();
+            drawWheel();
+
+            sendToHub("HUB_GAME_ENDED");
+            sendToHub("GAME_RESULT", {
+              payload: {
+                summary: `당첨: ${lastWinner}`,
+                detail: `${slotCount}칸 룰렛 · ${lastWinner} 당첨`,
+                durationSec
+              }
+            });
+
+            if (typeof hooks.onFinish === "function") {
+              hooks.onFinish({
+                spinCount,
+                winner: lastWinner,
+                items: items.slice(),
+                durationSec
+              });
+            }
+          }
+        };
+
+        rafId = window.requestAnimationFrame(step);
+      };
+
+      const renderSetup = () => {
+        ensureLabelsLength(slotCount);
+
+        rootEl.innerHTML = `
+          <div class="setup-scroll">
+            <section class="help-panel" aria-label="게임 방법">
+              <h2 class="help-title">게임 방법</h2>
+              <ul class="help-list">
+                <li>2~5칸 기본 옵션이나 직접 입력(2~12칸)으로 룰렛 칸 수를 정하고 항목 이름을 입력합니다.</li>
+                <li>시작 버튼을 누른 뒤 돌리기 버튼을 눌러 당첨 항목을 확인합니다.</li>
+                <li>포인터가 멈춘 칸의 항목 이름이 최종 결과가 됩니다.</li>
+              </ul>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h1 class="panel-title">룰렛 설정</h1>
+                <button type="button" id="btnResetLabels" class="reset-mini-btn">이름 초기화</button>
+              </div>
+
+              <div class="opt-group">
+                <span class="opt-label">항목 수</span>
+                <div class="seg-grid-4">
+                  ${[2, 3, 4, 5].map((cnt) => `
+                    <button
+                      type="button"
+                      class="seg-btn ${slotCount === cnt ? "active" : ""}"
+                      data-slots="${cnt}"
+                    >${cnt}칸</button>
+                  `).join("")}
+                </div>
+
+                <div class="stepper-box">
+                  <button type="button" id="btnDecSlots" class="step-btn" aria-label="칸 수 줄이기" ${slotCount <= MIN_SLOTS ? "disabled" : ""}>-</button>
+                  <input
+                    type="number"
+                    id="customSlotCountInput"
+                    class="custom-count-input"
+                    min="${MIN_SLOTS}"
+                    max="${MAX_SLOTS}"
+                    inputmode="numeric"
+                    value="${slotCount}"
+                    aria-label="직접 입력할 항목 수 (2~12)"
+                  />
+                  <button type="button" id="btnIncSlots" class="step-btn" aria-label="칸 수 늘리기" ${slotCount >= MAX_SLOTS ? "disabled" : ""}>+</button>
+                </div>
+              </div>
+
+              <div class="opt-group">
+                <span class="opt-label">항목 이름 (${slotCount}개)</span>
+                <div class="items-editor">
+                  ${customLabels.slice(0, slotCount).map((val, idx) => `
+                    <div class="item-field">
+                      <span class="item-idx">${idx + 1}</span>
+                      <input
+                        type="text"
+                        class="item-input"
+                        data-item-idx="${idx}"
+                        maxlength="16"
+                        value="${val.replace(/"/g, "&quot;")}"
+                        placeholder="항목 ${idx + 1}"
+                        aria-label="${idx + 1}번 항목 이름"
+                      />
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <button type="button" id="btnStartRoulette" class="start-btn">시작 (${slotCount}칸 룰렛)</button>
+        `;
+
+        rootEl.querySelectorAll("[data-slots]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            setSlotCount(Number(btn.dataset.slots));
+            render();
+          });
+        });
+
+        const decBtn = rootEl.querySelector("#btnDecSlots");
+        const incBtn = rootEl.querySelector("#btnIncSlots");
+        const countInput = rootEl.querySelector("#customSlotCountInput");
+
+        if (decBtn) {
+          decBtn.addEventListener("click", () => {
+            setSlotCount(slotCount - 1);
+            render();
+          });
+        }
+
+        if (incBtn) {
+          incBtn.addEventListener("click", () => {
+            setSlotCount(slotCount + 1);
+            render();
+          });
+        }
+
+        if (countInput) {
+          countInput.addEventListener("change", () => {
+            setSlotCount(countInput.value);
+            render();
+          });
+          countInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              setSlotCount(countInput.value);
+              render();
+            }
+          });
+        }
+
+        rootEl.querySelectorAll("[data-item-idx]").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            const idx = Number(inp.dataset.itemIdx);
+            customLabels[idx] = inp.value;
+          });
+        });
+
+        rootEl.querySelector("#btnResetLabels").addEventListener("click", () => {
+          customLabels = buildDefaultList(MAX_SLOTS);
+          render();
+        });
+
+        rootEl.querySelector("#btnStartRoulette").addEventListener("click", startGame);
+      };
+
+      const renderPlay = () => {
+        rootEl.innerHTML = `
+          <section class="wheel-stage">
+            <div class="wheel-frame">
+              <div class="pointer-pin" aria-hidden="true"></div>
+              <canvas id="rouletteCanvas" class="wheel-canvas"></canvas>
+              <div class="center-cap" aria-hidden="true"></div>
+            </div>
+
+            <button
+              type="button"
+              id="btnSpinWheel"
+              class="spin-btn"
+              ${spinning ? "disabled" : ""}
+            >${spinning ? "회전 중..." : "돌리기"}</button>
+
+            ${lastWinner && !spinning ? `
+              <div class="result-banner">당첨: ${lastWinner}</div>
+            ` : ""}
+          </section>
+        `;
+
+        rootEl.querySelector("#btnSpinWheel").addEventListener("click", spinWheel);
+      };
+
+      const render = () => {
+        if (screen === "setup") renderSetup();
+        else renderPlay();
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+
+        if (msg.type === "HUB_RESTART") {
+          restartRound();
+        } else if (msg.type === "HUB_BACK_TO_INTRO") {
+          backToSetup();
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      window.addEventListener("message", onHubMessage);
+      render();
+
+      return {
+        cleanup: () => {
+          clearTimers();
+          window.removeEventListener("message", onHubMessage);
+        }
+      };
+    }
+
+    const appRoot = document.getElementById("rouletteApp");
+    const instance = mountRouletteGame(appRoot);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>
