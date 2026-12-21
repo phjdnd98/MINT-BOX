@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>15 퍼즐</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
+      --accent-text: #ffffff;
+      --ok: #059669;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
+      --accent: #34d399;
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    .p15-page {
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(12px + var(--safe-top)) 14px calc(12px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .p15-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .p15-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .p15-subtitle {
+      margin: 2px 0 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .p15-pills {
+      display: flex;
+      gap: 5px;
+    }
+
+    .p15-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      text-align: center;
+      min-width: 56px;
+    }
+
+    .p15-pill-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.1;
+    }
+
+    .p15-pill-val {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 900;
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .p15-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .p15-setup {
+      flex: 1;
+      justify-content: center;
+      animation: p15FadeIn 0.22s ease both;
+    }
+
+    @keyframes p15FadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .p15-hero-block {
+      text-align: center;
+    }
+
+    .p15-hero-title {
+      margin: 0;
+      font-size: clamp(30px, 8vw, 38px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: var(--accent-dark);
+    }
+
+    .p15-hero-sub {
+      margin: 4px 0 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    .p15-label {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    .p15-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .p15-opt-btn {
+      appearance: none;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .p15-opt-btn:active { transform: scale(0.97); }
+    .p15-opt-btn[data-active="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-dark);
+      color: var(--accent-dark);
+    }
+
+    .p15-guide-list {
+      margin: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px 10px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .p15-guide-list strong {
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .p15-play {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-height: 0;
+      animation: p15FadeIn 0.22s ease both;
+    }
+
+    .p15-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .p15-banner.is-ok {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .p15-board-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .p15-board {
+      width: 100%;
+      max-width: min(420px, 100%);
+      aspect-ratio: 1 / 1;
+      max-height: 100%;
+      background: var(--surface-2);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      display: grid;
+      gap: 7px;
+    }
+
+    .p15-tile {
+      appearance: none;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .p15-tile:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .p15-tile.is-correct {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .p15-tile.is-empty {
+      background: transparent;
+      border: 1.5px dashed var(--border-strong);
+      cursor: default;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    .p15-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .p15-btn {
+      appearance: none;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      padding: 11px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.14s ease, background 0.14s ease;
+    }
+
+    .p15-btn:active:not(:disabled) { transform: scale(0.97); }
+    .p15-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .p15-btn.is-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent-dark);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .p15-btn.is-primary:hover:not(:disabled) { background: var(--accent-dark); }
+
+    .p15-hidden { display: none !important; }
+
+    .p15-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 50;
+    }
+
+    .p15-flash.is-ok {
+      background: var(--ok-soft);
+      animation: p15Flash 0.36s ease-out forwards;
+    }
+
+    @keyframes p15Flash {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .p15-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.45);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: p15BackdropIn 0.2s ease both;
+    }
+
+    @keyframes p15BackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .p15-modal-card {
+      width: 100%;
+      max-width: 336px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px 18px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.24);
+      animation: p15ModalIn 0.26s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @keyframes p15ModalIn {
+      from { opacity: 0; transform: scale(0.88) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .p15-result-icon-wrap {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.1) 72%, transparent 100%);
+    }
+
+    .p15-modal-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .p15-modal-sub {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .p15-modal-row {
+      padding: 4px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .p15-modal-row strong {
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .p15-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main id="puzzle15Root" class="p15-page"></main>
+  <div id="puzzle15Flash" class="p15-flash"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "puzzle-15";
+    const HOME_URL = "./index.html";
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type, gameId: HUB_GAME_ID, ...extra }, "*");
+        }
+      } catch {}
+    }
+
+    function createSolved(size) {
+      const total = size * size;
+      const arr = [];
+      for (let i = 1; i < total; i += 1) arr.push(i);
+      arr.push(0);
+      return arr;
+    }
+
+    function isSolved(board) {
+      const total = board.length;
+      for (let i = 0; i < total - 1; i += 1) {
+        if (board[i] !== i + 1) return false;
+      }
+      return board[total - 1] === 0;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    // Shuffle by applying valid random slides from the solved state so every board is solvable.
+    function createShuffledBoard(size) {
+      const board = createSolved(size);
+      const total = size * size;
+      let emptyIdx = total - 1;
+      let prevEmpty = -1;
+      const steps = size === 3 ? 60 : (size === 4 ? 140 : 240);
+
+      for (let s = 0; s < steps; s += 1) {
+        const er = Math.floor(emptyIdx / size);
+        const ec = emptyIdx % size;
+        const neighbors = [];
+        if (er > 0) neighbors.push(emptyIdx - size);
+        if (er < size - 1) neighbors.push(emptyIdx + size);
+        if (ec > 0) neighbors.push(emptyIdx - 1);
+        if (ec < size - 1) neighbors.push(emptyIdx + 1);
+
+        const filtered = neighbors.filter((idx) => idx !== prevEmpty);
+        const pick = (filtered.length > 0 ? filtered : neighbors)[Math.floor(Math.random() * (filtered.length || neighbors.length))];
+
+        board[emptyIdx] = board[pick];
+        board[pick] = 0;
+        prevEmpty = emptyIdx;
+        emptyIdx = pick;
+      }
+
+      if (isSolved(board)) {
+        return createShuffledBoard(size);
+      }
+      return board;
+    }
+
+    function mountPuzzle15Game(rootEl, hooks = {}) {
+      const flashEl = document.getElementById("puzzle15Flash");
+
+      let size = 4; // 3 | 4 | 5
+      let board = createShuffledBoard(4);
+      let moves = 0;
+      let elapsedSec = 0;
+      let timerId = null;
+      let bestMovesBySize = {};
+      let ended = false;
+      let sessionStartTime = 0;
+      let pushedPlayState = false;
+      let ignoringPopState = false;
+      let timers = new Set();
+
+      const schedule = (fn, ms) => {
+        const id = window.setTimeout(() => {
+          timers.delete(id);
+          fn();
+        }, ms);
+        timers.add(id);
+        return id;
+      };
+
+      const stopClock = () => {
+        if (timerId !== null) {
+          window.clearInterval(timerId);
+          timerId = null;
+        }
+      };
+
+      const clearTimers = () => {
+        stopClock();
+        timers.forEach((id) => window.clearTimeout(id));
+        timers.clear();
+      };
+
+      const triggerFlash = () => {
+        if (!flashEl) return;
+        flashEl.classList.remove("is-ok");
+        void flashEl.offsetWidth;
+        flashEl.classList.add("is-ok");
+      };
+
+      const pushPlayHistory = () => {
+        if (!pushedPlayState) {
+          try {
+            window.history.pushState({ puzzle15Play: true }, "", window.location.href);
+            pushedPlayState = true;
+          } catch {}
+        }
+      };
+
+      const goToHome = () => {
+        clearTimers();
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+        sendToHub("HUB_GO_HOME", { target: HOME_URL });
+        sendToHub("HUB_HOME", { target: HOME_URL });
+        if (typeof hooks.onHome === "function") {
+          hooks.onHome();
+          return;
+        }
+        schedule(() => {
+          try {
+            if (window.top && window.top !== window) {
+              window.top.location.href = HOME_URL;
+              return;
+            }
+          } catch {}
+          window.location.href = HOME_URL;
+        }, 60);
+      };
+
+      rootEl.innerHTML = `
+        <header class="p15-header">
+          <div>
+            <h1 class="p15-title">15 퍼즐</h1>
+            <p class="p15-subtitle" id="p15Subtitle">숫자를 순서대로 맞추세요</p>
+          </div>
+          <div class="p15-pills">
+            <div class="p15-pill">
+              <span class="p15-pill-label">이동</span>
+              <span class="p15-pill-val" id="p15MovesVal">0</span>
+            </div>
+            <div class="p15-pill">
+              <span class="p15-pill-label">시간</span>
+              <span class="p15-pill-val" id="p15TimeVal">00:00</span>
+            </div>
+            <div class="p15-pill">
+              <span class="p15-pill-label">최소 수</span>
+              <span class="p15-pill-val" id="p15BestVal">-</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="p15-card p15-setup" id="p15SetupView">
+          <div class="p15-hero-block">
+            <h2 class="p15-hero-title">15 퍼즐</h2>
+            <p class="p15-hero-sub">15 PUZZLE</p>
+          </div>
+
+          <p class="p15-label">보드 크기 선택</p>
+          <div class="p15-grid-3" id="p15SizeGrid">
+            <button type="button" class="p15-opt-btn" data-size="3">3×3 (8)</button>
+            <button type="button" class="p15-opt-btn" data-size="4" data-active="true">4×4 (15)</button>
+            <button type="button" class="p15-opt-btn" data-size="5">5×5 (24)</button>
+          </div>
+
+          <ul class="p15-guide-list">
+            <li><strong>1부터 순서대로</strong> 정렬하고 빈칸을 맨 끝에 맞추면 클리어합니다.</li>
+            <li>빈칸과 같은 줄의 타일을 탭해 <strong>연속 밀기</strong>가 가능하며 방향키도 지원합니다.</li>
+            <li>매 판 <strong>풀이가 보장된 랜덤 배치</strong>로 시작합니다.</li>
+          </ul>
+          <button type="button" class="p15-btn is-primary" id="p15StartBtn">퍼즐 시작</button>
+        </section>
+
+        <section class="p15-play p15-hidden" id="p15PlayView">
+          <div class="p15-banner" id="p15Banner">빈칸과 같은 줄의 타일을 눌러 밀어보세요</div>
+
+          <div class="p15-board-wrap">
+            <div class="p15-board" id="p15Board"></div>
+          </div>
+
+          <div class="p15-actions">
+            <button type="button" class="p15-btn" id="p15SetupBtn">설정</button>
+            <button type="button" class="p15-btn is-primary" id="p15ShuffleBtn" style="grid-column: span 2;">새 랜덤 시작</button>
+          </div>
+        </section>
+
+        <div id="p15ModalSlot"></div>
+      `;
+
+      const subtitleEl = rootEl.querySelector("#p15Subtitle");
+      const movesValEl = rootEl.querySelector("#p15MovesVal");
+      const timeValEl = rootEl.querySelector("#p15TimeVal");
+      const bestValEl = rootEl.querySelector("#p15BestVal");
+      const setupView = rootEl.querySelector("#p15SetupView");
+      const playView = rootEl.querySelector("#p15PlayView");
+      const sizeBtns = Array.from(rootEl.querySelectorAll("#p15SizeGrid .p15-opt-btn"));
+      const startBtn = rootEl.querySelector("#p15StartBtn");
+      const bannerEl = rootEl.querySelector("#p15Banner");
+      const boardEl = rootEl.querySelector("#p15Board");
+      const setupBtn = rootEl.querySelector("#p15SetupBtn");
+      const shuffleBtn = rootEl.querySelector("#p15ShuffleBtn");
+      const modalSlot = rootEl.querySelector("#p15ModalSlot");
+
+      const closeModal = () => {
+        modalSlot.innerHTML = "";
+      };
+
+      const openResultModal = () => {
+        closeModal();
+        const best = bestMovesBySize[size];
+        modalSlot.innerHTML = `
+          <div class="p15-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="p15ModalTitle">
+            <div class="p15-modal-card">
+              <div class="p15-result-icon-wrap">
+                <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
+                  <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+                  <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
+                  <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+                </svg>
+              </div>
+              <h2 id="p15ModalTitle" class="p15-modal-title">클리어!</h2>
+              <p class="p15-modal-sub">${size}×${size} 퍼즐 완료</p>
+              <div class="p15-modal-row"><span>이동 횟수</span><strong>${moves}수</strong></div>
+              <div class="p15-modal-row"><span>소요 시간</span><strong>${formatTime(elapsedSec)}</strong></div>
+              <div class="p15-modal-row"><span>최소 이동</span><strong>${best == null ? "-" : `${best}수`}</strong></div>
+              <div class="p15-modal-actions">
+                <button type="button" class="p15-btn" id="p15ModalHome">홈으로</button>
+                <button type="button" class="p15-btn is-primary" id="p15ModalRetry">다시하기</button>
+              </div>
+            </div>
+          </div>
+        `;
+        modalSlot.querySelector("#p15ModalHome").addEventListener("click", () => {
+          closeModal();
+          goToHome();
+        });
+        modalSlot.querySelector("#p15ModalRetry").addEventListener("click", () => {
+          closeModal();
+          startPuzzle({ isRestartFromHub: true });
+        });
+      };
+
+      const syncHeader = () => {
+        movesValEl.textContent = String(moves);
+        timeValEl.textContent = formatTime(elapsedSec);
+        const best = bestMovesBySize[size];
+        bestValEl.textContent = best == null ? "-" : String(best);
+      };
+
+      const syncSetupUI = () => {
+        sizeBtns.forEach((b) => b.setAttribute("data-active", Number(b.dataset.size) === size ? "true" : "false"));
+        syncHeader();
+      };
+
+      const renderBoard = () => {
+        boardEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+        boardEl.style.gridTemplateRows = `repeat(${size}, 1fr)`;
+        const fontSize = size === 3 ? "30px" : (size === 4 ? "22px" : "17px");
+
+        boardEl.innerHTML = "";
+        board.forEach((val, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "p15-tile";
+          btn.style.fontSize = fontSize;
+
+          if (val === 0) {
+            btn.classList.add("is-empty");
+            btn.disabled = true;
+          } else {
+            btn.textContent = String(val);
+            if (val === idx + 1) btn.classList.add("is-correct");
+            btn.disabled = ended;
+            btn.addEventListener("click", () => trySlideFrom(idx));
+          }
+          boardEl.appendChild(btn);
+        });
+      };
+
+      const finishPuzzle = () => {
+        ended = true;
+        stopClock();
+        if (bestMovesBySize[size] == null || moves < bestMovesBySize[size]) {
+          bestMovesBySize[size] = moves;
+        }
+        syncHeader();
+        renderBoard();
+        bannerEl.classList.add("is-ok");
+        bannerEl.textContent = `클리어! ${moves}수 · ${formatTime(elapsedSec)}`;
+        triggerFlash();
+
+        const durationSec = Math.max(0, Math.round((performance.now() - sessionStartTime) / 1000));
+        const summary = `클리어 (${moves}수)`;
+        const detail = `${size}×${size} · ${formatTime(elapsedSec)} · 최소 ${bestMovesBySize[size]}수`;
+        pushPlayHistory();
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("GAME_RESULT", { payload: { summary, detail, durationSec } });
+        if (typeof hooks.onFinish === "function") {
+          hooks.onFinish({ summary, detail, durationSec });
+        }
+
+        schedule(() => {
+          if (ended) {
+            openResultModal();
+          }
+        }, 320);
+      };
+
+      const trySlideFrom = (idx) => {
+        if (ended) return false;
+        const emptyIdx = board.indexOf(0);
+        if (emptyIdx === idx) return false;
+
+        const r = Math.floor(idx / size);
+        const c = idx % size;
+        const er = Math.floor(emptyIdx / size);
+        const ec = emptyIdx % size;
+
+        if (r !== er && c !== ec) return false;
+
+        if (r === er) {
+          const step = c < ec ? 1 : -1;
+          for (let cur = ec; cur !== c; cur -= step) {
+            board[er * size + cur] = board[er * size + (cur - step)];
+          }
+        } else {
+          const step = r < er ? 1 : -1;
+          for (let cur = er; cur !== r; cur -= step) {
+            board[cur * size + ec] = board[(cur - step) * size + ec];
+          }
+        }
+        board[idx] = 0;
+        moves += 1;
+        syncHeader();
+        renderBoard();
+
+        if (isSolved(board)) {
+          finishPuzzle();
+        }
+        return true;
+      };
+
+      const startPuzzle = ({ isRestartFromHub = false } = {}) => {
+        closeModal();
+        clearTimers();
+        board = createShuffledBoard(size);
+        moves = 0;
+        elapsedSec = 0;
+        ended = false;
+        sessionStartTime = performance.now();
+        setupView.classList.add("p15-hidden");
+        playView.classList.remove("p15-hidden");
+        subtitleEl.textContent = `${size}×${size} (${size * size - 1}퍼즐)`;
+        bannerEl.classList.remove("is-ok");
+        bannerEl.textContent = "빈칸과 같은 줄의 타일을 눌러 밀어보세요";
+        syncHeader();
+        renderBoard();
+        pushPlayHistory();
+        if (!isRestartFromHub) {
+          sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
+        }
+
+        timerId = window.setInterval(() => {
+          if (ended) return;
+          elapsedSec += 1;
+          timeValEl.textContent = formatTime(elapsedSec);
+        }, 1000);
+      };
+
+      const showSetup = ({ fromPopState = false } = {}) => {
+        closeModal();
+        clearTimers();
+        ended = false;
+        setupView.classList.remove("p15-hidden");
+        playView.classList.add("p15-hidden");
+        subtitleEl.textContent = "숫자를 순서대로 맞추세요";
+        syncSetupUI();
+        if (!fromPopState && pushedPlayState) {
+          pushedPlayState = false;
+          ignoringPopState = true;
+          try { window.history.back(); } catch { ignoringPopState = false; }
+          schedule(() => { ignoringPopState = false; }, 120);
+        } else {
+          pushedPlayState = false;
+        }
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+      };
+
+      const onKeyDown = (e) => {
+        if (ended || playView.classList.contains("p15-hidden")) return;
+        const emptyIdx = board.indexOf(0);
+        const er = Math.floor(emptyIdx / size);
+        const ec = emptyIdx % size;
+        let targetIdx = -1;
+        if (e.key === "ArrowUp" && er < size - 1) targetIdx = emptyIdx + size;
+        else if (e.key === "ArrowDown" && er > 0) targetIdx = emptyIdx - size;
+        else if (e.key === "ArrowLeft" && ec < size - 1) targetIdx = emptyIdx + 1;
+        else if (e.key === "ArrowRight" && ec > 0) targetIdx = emptyIdx - 1;
+        if (targetIdx !== -1) {
+          e.preventDefault();
+          trySlideFrom(targetIdx);
+        }
+      };
+
+      sizeBtns.forEach((b) => b.addEventListener("click", () => {
+        size = Number(b.dataset.size);
+        syncSetupUI();
+      }));
+      startBtn.addEventListener("click", () => startPuzzle());
+      shuffleBtn.addEventListener("click", () => startPuzzle({ isRestartFromHub: true }));
+      setupBtn.addEventListener("click", () => showSetup({ fromPopState: false }));
+      window.addEventListener("keydown", onKeyDown);
+
+      const onPopState = () => {
+        if (ignoringPopState) {
+          ignoringPopState = false;
+          return;
+        }
+        if (pushedPlayState) {
+          pushedPlayState = false;
+          showSetup({ fromPopState: true });
+        }
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "HUB_RESTART") {
+          startPuzzle({ isRestartFromHub: true });
+        } else if (
+          msg.type === "HUB_BACK_TO_INTRO" ||
+          msg.type === "HUB_BACK" ||
+          msg.type === "HUB_PREV" ||
+          msg.type === "HUB_BACK_TO_SETUP"
+        ) {
+          showSetup({ fromPopState: false });
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      window.addEventListener("popstate", onPopState);
+      window.addEventListener("message", onHubMessage);
+
+      syncSetupUI();
+      renderBoard();
+
+      return {
+        cleanup: () => {
+          closeModal();
+          clearTimers();
+          window.removeEventListener("keydown", onKeyDown);
+          window.removeEventListener("popstate", onPopState);
+          window.removeEventListener("message", onHubMessage);
+        }
+      };
+    }
+
+    const rootEl = document.getElementById("puzzle15Root");
+    const instance = mountPuzzle15Game(rootEl);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

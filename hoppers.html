@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>호퍼스</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
+      --accent-text: #ffffff;
+      --ok: #059669;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+      --green: #16a34a;
+      --red: #dc2626;
+      --line: #a7d5c3;
+      --node-bg: #ffffff;
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
+      --accent: #34d399;
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+      --green: #22c55e;
+      --red: #ef4444;
+      --line: #335449;
+      --node-bg: #182622;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    .hr-page {
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(12px + var(--safe-top)) 14px calc(12px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hr-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hr-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .hr-subtitle {
+      margin: 2px 0 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .hr-pills {
+      display: flex;
+      gap: 5px;
+    }
+
+    .hr-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      text-align: center;
+      min-width: 56px;
+    }
+
+    .hr-pill-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.1;
+    }
+
+    .hr-pill-val {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 900;
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .hr-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .hr-setup {
+      flex: 1;
+      justify-content: center;
+      animation: hrFadeIn 0.22s ease both;
+    }
+
+    @keyframes hrFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hr-hero-block {
+      text-align: center;
+    }
+
+    .hr-hero-title {
+      margin: 0;
+      font-size: clamp(30px, 8vw, 38px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: var(--accent-dark);
+    }
+
+    .hr-hero-sub {
+      margin: 4px 0 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    .hr-label {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    .hr-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .hr-opt-btn {
+      appearance: none;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .hr-opt-btn:active { transform: scale(0.97); }
+    .hr-opt-btn[data-active="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-dark);
+      color: var(--accent-dark);
+    }
+
+    .hr-guide-list {
+      margin: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px 10px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .hr-guide-list strong {
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .hr-play {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-height: 0;
+      animation: hrFadeIn 0.22s ease both;
+    }
+
+    .hr-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hr-banner.is-ok {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .hr-banner.is-danger {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .hr-board-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .hr-board {
+      position: relative;
+      width: 100%;
+      max-width: min(400px, 100%);
+      aspect-ratio: 1 / 1;
+      max-height: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .hr-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .hr-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 16%;
+      aspect-ratio: 1 / 1;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--node-bg);
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+      z-index: 2;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .hr-node.is-target {
+      cursor: pointer;
+      border: 2.5px solid var(--ok);
+      background: var(--ok-soft);
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    .hr-node.is-selected {
+      border: 2.5px solid var(--accent-dark);
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+
+    .hr-piece {
+      width: 72%;
+      height: 72%;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .hr-piece.is-green {
+      background: var(--green);
+    }
+
+    .hr-piece.is-red {
+      background: var(--red);
+    }
+
+    .hr-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .hr-btn {
+      appearance: none;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      padding: 11px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.14s ease, background 0.14s ease;
+    }
+
+    .hr-btn:active:not(:disabled) { transform: scale(0.97); }
+    .hr-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .hr-btn.is-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent-dark);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .hr-btn.is-primary:hover:not(:disabled) { background: var(--accent-dark); }
+
+    .hr-hidden { display: none !important; }
+
+    .hr-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 50;
+    }
+
+    .hr-flash.is-ok {
+      background: var(--ok-soft);
+      animation: hrFlash 0.34s ease-out forwards;
+    }
+
+    .hr-flash.is-danger {
+      background: var(--danger-soft);
+      animation: hrFlash 0.34s ease-out forwards;
+    }
+
+    @keyframes hrFlash {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .hr-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.45);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: hrBackdropIn 0.2s ease both;
+    }
+
+    @keyframes hrBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .hr-modal-card {
+      width: 100%;
+      max-width: 336px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px 18px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.24);
+      animation: hrModalIn 0.26s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @keyframes hrModalIn {
+      from { opacity: 0; transform: scale(0.88) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .hr-result-icon-wrap {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hr-result-icon-wrap.is-win {
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.1) 72%, transparent 100%);
+    }
+
+    .hr-result-icon-wrap.is-lose {
+      background: radial-gradient(circle, rgba(220, 38, 38, 0.18) 0%, rgba(220, 38, 38, 0.04) 72%, transparent 100%);
+    }
+
+    .hr-modal-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .hr-modal-sub {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .hr-modal-row {
+      padding: 4px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .hr-modal-row strong {
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .hr-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main id="hoppersRedRoot" class="hr-page"></main>
+  <div id="hoppersRedFlash" class="hr-flash"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "hoppers-red";
+    const HOME_URL = "./index.html";
+    const EMPTY = 0;
+    const GREEN = 1;
+    const RED = 2;
+
+    // 13 valid nodes on the classic Hoppers 5x5 grid (r + c is even)
+    const COORDS = [14, 32, 50, 68, 86];
+    const VALID_NODES = [];
+    for (let r = 0; r < 5; r += 1) {
+      for (let c = 0; c < 5; c += 1) {
+        if ((r + c) % 2 === 0) VALID_NODES.push(r * 5 + c);
+      }
+    }
+    const VALID_SET = new Set(VALID_NODES);
+
+    // Valid jump lines on the 13-node Hoppers board:
+    // horizontal/vertical distance 4 (over distance 2), diagonal distance 2 (over distance 1)
+    const JUMP_LINES = [];
+    const DIRS = [
+      [0, 2], [0, -2], [2, 0], [-2, 0],
+      [1, 1], [1, -1], [-1, 1], [-1, -1]
+    ];
+    for (const idx of VALID_NODES) {
+      const r = Math.floor(idx / 5);
+      const c = idx % 5;
+      for (const [dr, dc] of DIRS) {
+        const mr = r + dr;
+        const mc = c + dc;
+        const er = r + dr * 2;
+        const ec = c + dc * 2;
+        const over = mr * 5 + mc;
+        const to = er * 5 + ec;
+        if (er >= 0 && er < 5 && ec >= 0 && ec < 5 && VALID_SET.has(over) && VALID_SET.has(to)) {
+          JUMP_LINES.push({ from: idx, over, to });
+        }
+      }
+    }
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type, gameId: HUB_GAME_ID, ...extra }, "*");
+        }
+      } catch {}
+    }
+
+    function countPieces(board) {
+      let green = 0;
+      let red = 0;
+      for (const idx of VALID_NODES) {
+        if (board[idx] === GREEN) green += 1;
+        else if (board[idx] === RED) red += 1;
+      }
+      return { green, red, total: green + red };
+    }
+
+    function getJumpsFrom(board, fromIdx) {
+      if (board[fromIdx] === EMPTY) return [];
+      return JUMP_LINES.filter((line) => line.from === fromIdx && board[line.over] === GREEN && board[line.to] === EMPTY);
+    }
+
+    function hasAnyJump(board) {
+      return JUMP_LINES.some((line) => board[line.from] !== EMPTY && board[line.over] === GREEN && board[line.to] === EMPTY);
+    }
+
+    // Reverse-generate a solvable board starting from a single RED frog.
+    function generateBoard(targetCount) {
+      for (let attempt = 0; attempt < 30; attempt += 1) {
+        const board = Array(25).fill(EMPTY);
+        const startRed = VALID_NODES[Math.floor(Math.random() * VALID_NODES.length)];
+        board[startRed] = RED;
+
+        let count = 1;
+        let guard = 0;
+        while (count < targetCount && guard < 200) {
+          guard += 1;
+          const candidates = JUMP_LINES.filter(
+            (line) => board[line.to] !== EMPTY && board[line.over] === EMPTY && board[line.from] === EMPTY
+          );
+          if (candidates.length === 0) break;
+          const pick = candidates[Math.floor(Math.random() * candidates.length)];
+          board[pick.from] = board[pick.to];
+          board[pick.to] = EMPTY;
+          board[pick.over] = GREEN;
+          count += 1;
+        }
+
+        if (count >= targetCount && hasAnyJump(board)) {
+          return board;
+        }
+      }
+
+      const fallback = Array(25).fill(EMPTY);
+      fallback[12] = RED;
+      fallback[6] = GREEN;
+      fallback[18] = GREEN;
+      fallback[16] = GREEN;
+      return fallback;
+    }
+
+    function buildLineSvg() {
+      const segs = [];
+      const seen = new Set();
+      for (const line of JUMP_LINES) {
+        const a = Math.min(line.from, line.to);
+        const b = Math.max(line.from, line.to);
+        const key = `${a}-${b}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const r1 = Math.floor(line.from / 5);
+        const c1 = line.from % 5;
+        const r2 = Math.floor(line.to / 5);
+        const c2 = line.to % 5;
+        segs.push(
+          `<line x1="${COORDS[c1]}" y1="${COORDS[r1]}" x2="${COORDS[c2]}" y2="${COORDS[r2]}" stroke="var(--line)" stroke-width="1.3" />`
+        );
+      }
+      return segs.join("");
+    }
+
+    function mountHoppersRedGame(rootEl, hooks = {}) {
+      const flashEl = document.getElementById("hoppersRedFlash");
+
+      let frogPreset = 6; // 4 | 6 | 8
+      let board = generateBoard(6);
+      let selectedIdx = null;
+      let history = [];
+      let moves = 0;
+      let clears = 0;
+      let ended = false;
+      let sessionStartTime = 0;
+      let pushedPlayState = false;
+      let ignoringPopState = false;
+      let timers = new Set();
+
+      const schedule = (fn, ms) => {
+        const id = window.setTimeout(() => {
+          timers.delete(id);
+          fn();
+        }, ms);
+        timers.add(id);
+        return id;
+      };
+
+      const clearTimers = () => {
+        timers.forEach((id) => window.clearTimeout(id));
+        timers.clear();
+      };
+
+      const triggerFlash = (tone) => {
+        if (!flashEl || !tone) return;
+        flashEl.classList.remove("is-ok", "is-danger");
+        void flashEl.offsetWidth;
+        flashEl.classList.add(tone === "ok" ? "is-ok" : "is-danger");
+      };
+
+      const pushPlayHistory = () => {
+        if (!pushedPlayState) {
+          try {
+            window.history.pushState({ hoppersRedPlay: true }, "", window.location.href);
+            pushedPlayState = true;
+          } catch {}
+        }
+      };
+
+      const goToHome = () => {
+        clearTimers();
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+        sendToHub("HUB_GO_HOME", { target: HOME_URL });
+        sendToHub("HUB_HOME", { target: HOME_URL });
+        if (typeof hooks.onHome === "function") {
+          hooks.onHome();
+          return;
+        }
+        schedule(() => {
+          try {
+            if (window.top && window.top !== window) {
+              window.top.location.href = HOME_URL;
+              return;
+            }
+          } catch {}
+          window.location.href = HOME_URL;
+        }, 60);
+      };
+
+      rootEl.innerHTML = `
+        <header class="hr-header">
+          <div>
+            <h1 class="hr-title">호퍼스</h1>
+            <p class="hr-subtitle" id="hrSubtitle">초록 개구리를 모두 없애고 빨강만 남기기</p>
+          </div>
+          <div class="hr-pills">
+            <div class="hr-pill">
+              <span class="hr-pill-label">초록 남음</span>
+              <span class="hr-pill-val" id="hrGreenVal">5</span>
+            </div>
+            <div class="hr-pill">
+              <span class="hr-pill-label">클리어</span>
+              <span class="hr-pill-val" id="hrClearsVal">0</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="hr-card hr-setup" id="hrSetupView">
+          <div class="hr-hero-block">
+            <h2 class="hr-hero-title">호퍼스</h2>
+            <p class="hr-hero-sub">HOPPERS</p>
+          </div>
+
+          <p class="hr-label">시작 개구리 수 (빨강 1 포함 · 랜덤)</p>
+          <div class="hr-grid-3" id="hrPresetGrid">
+            <button type="button" class="hr-opt-btn" data-frogs="4">초급 (4)</button>
+            <button type="button" class="hr-opt-btn" data-frogs="6" data-active="true">중급 (6)</button>
+            <button type="button" class="hr-opt-btn" data-frogs="8">상급 (8)</button>
+          </div>
+
+          <ul class="hr-guide-list">
+            <li><strong>초록 개구리</strong>를 모두 제거해 빨간 개구리만 남기면 클리어합니다.</li>
+            <li>연결선을 따라 인접한 초록 개구리를 뛰어넘어 빈칸으로 이동하며, <strong>무르기</strong>를 지원합니다.</li>
+            <li><strong>빨간 개구리</strong>는 뛰어넘어 제거할 수 없습니다.</li>
+          </ul>
+          <button type="button" class="hr-btn is-primary" id="hrStartBtn">퍼즐 시작</button>
+        </section>
+
+        <section class="hr-play hr-hidden" id="hrPlayView">
+          <div class="hr-banner" id="hrBanner">점프할 개구리를 선택하세요</div>
+
+          <div class="hr-board-wrap">
+            <div class="hr-board" id="hrBoard">
+              <svg class="hr-lines" viewBox="0 0 100 100">${buildLineSvg()}</svg>
+            </div>
+          </div>
+
+          <div class="hr-actions">
+            <button type="button" class="hr-btn" id="hrUndoBtn">무르기</button>
+            <button type="button" class="hr-btn" id="hrSetupBtn">설정</button>
+            <button type="button" class="hr-btn is-primary" id="hrShuffleBtn">새 랜덤</button>
+          </div>
+        </section>
+
+        <div id="hrModalSlot"></div>
+      `;
+
+      const subtitleEl = rootEl.querySelector("#hrSubtitle");
+      const greenValEl = rootEl.querySelector("#hrGreenVal");
+      const clearsValEl = rootEl.querySelector("#hrClearsVal");
+      const setupView = rootEl.querySelector("#hrSetupView");
+      const playView = rootEl.querySelector("#hrPlayView");
+      const presetBtns = Array.from(rootEl.querySelectorAll("#hrPresetGrid .hr-opt-btn"));
+      const startBtn = rootEl.querySelector("#hrStartBtn");
+      const bannerEl = rootEl.querySelector("#hrBanner");
+      const boardEl = rootEl.querySelector("#hrBoard");
+      const undoBtn = rootEl.querySelector("#hrUndoBtn");
+      const setupBtn = rootEl.querySelector("#hrSetupBtn");
+      const shuffleBtn = rootEl.querySelector("#hrShuffleBtn");
+      const modalSlot = rootEl.querySelector("#hrModalSlot");
+
+      const closeModal = () => {
+        modalSlot.innerHTML = "";
+      };
+
+      const setBanner = (text, tone = "") => {
+        bannerEl.textContent = text;
+        bannerEl.classList.remove("is-ok", "is-danger");
+        if (tone === "ok") bannerEl.classList.add("is-ok");
+        if (tone === "danger") bannerEl.classList.add("is-danger");
+      };
+
+      const syncSetupUI = () => {
+        presetBtns.forEach((b) => b.setAttribute("data-active", Number(b.dataset.frogs) === frogPreset ? "true" : "false"));
+      };
+
+      const openResultModal = (won, greenRemain) => {
+        closeModal();
+        const wrapClass = won ? "is-win" : "is-lose";
+        const iconSvg = won
+          ? `
+            <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
+              <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+              <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
+              <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+            </svg>
+          `
+          : `
+            <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <circle cx="32" cy="32" r="22" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.5"/>
+              <path d="M23 23l18 18M41 23L23 41" stroke="#DC2626" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+          `;
+
+        modalSlot.innerHTML = `
+          <div class="hr-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hrModalTitle">
+            <div class="hr-modal-card">
+              <div class="hr-result-icon-wrap ${wrapClass}">${iconSvg}</div>
+              <h2 id="hrModalTitle" class="hr-modal-title">${won ? "클리어!" : "점프 불가"}</h2>
+              <p class="hr-modal-sub">${won ? "빨간 개구리만 남았습니다" : "무르기로 되돌리거나 새 랜덤으로 도전하세요"}</p>
+              <div class="hr-modal-row"><span>남은 초록</span><strong>${greenRemain}마리</strong></div>
+              <div class="hr-modal-row"><span>점프 횟수</span><strong>${moves}수</strong></div>
+              <div class="hr-modal-row"><span>누적 클리어</span><strong>${clears}회</strong></div>
+              <div class="hr-modal-actions">
+                <button type="button" class="hr-btn" id="hrModalHome">홈으로</button>
+                <button type="button" class="hr-btn is-primary" id="hrModalRetry">다시하기</button>
+              </div>
+            </div>
+          </div>
+        `;
+        modalSlot.querySelector("#hrModalHome").addEventListener("click", () => {
+          closeModal();
+          goToHome();
+        });
+        modalSlot.querySelector("#hrModalRetry").addEventListener("click", () => {
+          closeModal();
+          startPuzzle({ isRestartFromHub: true });
+        });
+      };
+
+      const finishPuzzle = (won) => {
+        ended = true;
+        selectedIdx = null;
+        const durationSec = Math.max(0, Math.round((performance.now() - sessionStartTime) / 1000));
+        const { green } = countPieces(board);
+        let summary = "";
+
+        if (won) {
+          clears += 1;
+          clearsValEl.textContent = String(clears);
+          summary = `클리어 (${moves}수)`;
+          setBanner(`빨간 개구리만 남았습니다! ${moves}수 클리어`, "ok");
+          triggerFlash("ok");
+        } else {
+          summary = `초록 ${green}마리 남음`;
+          setBanner(`더 이상 점프할 수 없습니다 · 초록 ${green}마리 남음`, "danger");
+          triggerFlash("danger");
+        }
+
+        pushPlayHistory();
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("GAME_RESULT", {
+          payload: {
+            summary,
+            detail: `시작 ${frogPreset}마리 · ${moves}회 점프`,
+            durationSec
+          }
+        });
+        if (typeof hooks.onFinish === "function") {
+          hooks.onFinish({ summary, detail: `${frogPreset}마리 · ${moves}수`, durationSec });
+        }
+
+        schedule(() => {
+          if (ended) {
+            openResultModal(won, green);
+          }
+        }, 320);
+      };
+
+      const renderBoard = () => {
+        const { green } = countPieces(board);
+        greenValEl.textContent = String(green);
+        clearsValEl.textContent = String(clears);
+        undoBtn.disabled = history.length === 0;
+
+        const targetMap = new Map();
+        if (!ended && selectedIdx !== null) {
+          for (const line of getJumpsFrom(board, selectedIdx)) {
+            targetMap.set(line.to, line);
+          }
+        }
+
+        boardEl.querySelectorAll(".hr-node").forEach((n) => n.remove());
+
+        for (const idx of VALID_NODES) {
+          const r = Math.floor(idx / 5);
+          const c = idx % 5;
+          const node = document.createElement("button");
+          node.type = "button";
+          node.className = "hr-node";
+          node.style.left = `${COORDS[c]}%`;
+          node.style.top = `${COORDS[r]}%`;
+
+          const val = board[idx];
+          if (val !== EMPTY) {
+            if (selectedIdx === idx) node.classList.add("is-selected");
+            const piece = document.createElement("span");
+            piece.className = `hr-piece ${val === RED ? "is-red" : "is-green"}`;
+            node.appendChild(piece);
+
+            if (!ended) {
+              node.addEventListener("click", () => {
+                if (selectedIdx === idx) {
+                  selectedIdx = null;
+                  setBanner("점프할 개구리를 선택하세요");
+                } else {
+                  const jumps = getJumpsFrom(board, idx);
+                  if (jumps.length === 0) {
+                    selectedIdx = null;
+                    setBanner("이 개구리는 뛰어넘을 수 없습니다");
+                  } else {
+                    selectedIdx = idx;
+                    setBanner("표시된 빈칸을 눌러 점프하세요");
+                  }
+                }
+                renderBoard();
+              });
+            }
+          } else if (!ended && targetMap.has(idx)) {
+            node.classList.add("is-target");
+            const line = targetMap.get(idx);
+            node.addEventListener("click", () => {
+              if (ended || selectedIdx === null) return;
+              history.push({ board: board.slice(), moves });
+              board[line.to] = board[line.from];
+              board[line.from] = EMPTY;
+              board[line.over] = EMPTY;
+              moves += 1;
+              selectedIdx = null;
+
+              const after = countPieces(board);
+              if (after.green === 0 && after.red === 1) {
+                renderBoard();
+                finishPuzzle(true);
+              } else if (!hasAnyJump(board)) {
+                renderBoard();
+                finishPuzzle(false);
+              } else {
+                setBanner(`초록 ${after.green}마리 남았습니다`);
+                renderBoard();
+              }
+            });
+          }
+
+          boardEl.appendChild(node);
+        }
+      };
+
+      const startPuzzle = ({ isRestartFromHub = false } = {}) => {
+        closeModal();
+        clearTimers();
+        board = generateBoard(frogPreset);
+        selectedIdx = null;
+        history = [];
+        moves = 0;
+        ended = false;
+        sessionStartTime = performance.now();
+        setupView.classList.add("hr-hidden");
+        playView.classList.remove("hr-hidden");
+        subtitleEl.textContent = `시작 ${frogPreset}마리 (빨강 1) · 랜덤`;
+        setBanner("점프할 개구리를 선택하세요");
+        pushPlayHistory();
+        if (!isRestartFromHub) {
+          sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
+        }
+        renderBoard();
+      };
+
+      const showSetup = ({ fromPopState = false } = {}) => {
+        closeModal();
+        clearTimers();
+        selectedIdx = null;
+        setupView.classList.remove("hr-hidden");
+        playView.classList.add("hr-hidden");
+        subtitleEl.textContent = "초록 개구리를 모두 없애고 빨강만 남기기";
+        syncSetupUI();
+        if (!fromPopState && pushedPlayState) {
+          pushedPlayState = false;
+          ignoringPopState = true;
+          try { window.history.back(); } catch { ignoringPopState = false; }
+          schedule(() => { ignoringPopState = false; }, 120);
+        } else {
+          pushedPlayState = false;
+        }
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+      };
+
+      presetBtns.forEach((b) => b.addEventListener("click", () => {
+        frogPreset = Number(b.dataset.frogs);
+        syncSetupUI();
+      }));
+      startBtn.addEventListener("click", () => startPuzzle());
+      shuffleBtn.addEventListener("click", () => startPuzzle({ isRestartFromHub: true }));
+      setupBtn.addEventListener("click", () => showSetup({ fromPopState: false }));
+      undoBtn.addEventListener("click", () => {
+        if (history.length === 0) return;
+        const prev = history.pop();
+        board = prev.board;
+        moves = prev.moves;
+        selectedIdx = null;
+        ended = false;
+        setBanner("한 수 되돌렸습니다");
+        renderBoard();
+      });
+
+      const onPopState = () => {
+        if (ignoringPopState) {
+          ignoringPopState = false;
+          return;
+        }
+        if (pushedPlayState) {
+          pushedPlayState = false;
+          showSetup({ fromPopState: true });
+        }
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "HUB_RESTART") {
+          startPuzzle({ isRestartFromHub: true });
+        } else if (
+          msg.type === "HUB_BACK_TO_INTRO" ||
+          msg.type === "HUB_BACK" ||
+          msg.type === "HUB_PREV" ||
+          msg.type === "HUB_BACK_TO_SETUP"
+        ) {
+          showSetup({ fromPopState: false });
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      window.addEventListener("popstate", onPopState);
+      window.addEventListener("message", onHubMessage);
+
+      syncSetupUI();
+      renderBoard();
+
+      return {
+        cleanup: () => {
+          closeModal();
+          clearTimers();
+          window.removeEventListener("popstate", onPopState);
+          window.removeEventListener("message", onHubMessage);
+        }
+      };
+    }
+
+    const rootEl = document.getElementById("hoppersRedRoot");
+    const instance = mountHoppersRedGame(rootEl);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

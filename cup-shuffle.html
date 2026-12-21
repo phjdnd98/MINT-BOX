@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>컵섞기</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
+      --accent-text: #ffffff;
+      --ok: #059669;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
+      --accent: #34d399;
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    .sg-page {
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .sg-screen {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: sgScreenFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes sgScreenFadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .sg-hud {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 14px;
+      padding: 2px 4px;
+    }
+
+    .sg-hud-stat {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .sg-hud-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .sg-hud-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .sg-setup {
+      flex: 1;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .sg-title-block {
+      text-align: center;
+      padding: 2px 0;
+    }
+
+    .sg-title {
+      margin: 0;
+      font-size: clamp(30px, 8vw, 38px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: var(--accent-dark);
+    }
+
+    .sg-subtitle {
+      margin: 4px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .sg-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sg-section-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .sg-section-icon {
+      width: 17px;
+      height: 17px;
+      color: var(--accent-dark);
+      flex-shrink: 0;
+    }
+
+    .sg-rule-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      max-height: 112px;
+      overflow-y: auto;
+    }
+
+    .sg-opt-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sg-opt-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .sg-option-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .sg-option-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .sg-opt-btn {
+      appearance: none;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 6px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .sg-opt-btn:active { transform: scale(0.97); }
+
+    .sg-opt-btn[data-active="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-dark);
+      color: var(--accent-dark);
+    }
+
+    .sg-primary-btn {
+      appearance: none;
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent-dark);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .sg-primary-btn:hover:not(:disabled) { background: var(--accent-dark); }
+    .sg-primary-btn:active:not(:disabled) { transform: scale(0.97); }
+    .sg-primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .sg-play-icon {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+    }
+
+    .sg-play {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .sg-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .sg-banner.is-ok {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .sg-banner.is-danger {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .sg-stage-card {
+      flex: 1;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      min-height: 260px;
+      padding: 16px;
+    }
+
+    .sg-progress-wrap {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      right: 16px;
+      height: 4px;
+      background: var(--surface-2);
+      border-radius: 99px;
+      overflow: hidden;
+      z-index: 4;
+    }
+
+    .sg-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 0.12s linear;
+    }
+
+    .sg-board {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 230px;
+    }
+
+    .sg-cup-node {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 78px;
+      height: 78px;
+      margin-left: -39px;
+      margin-top: -39px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      will-change: transform;
+      contain: layout style;
+    }
+
+    .sg-cup-btn {
+      appearance: none;
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background: var(--bg);
+      padding: 0;
+      cursor: default;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.14s ease;
+    }
+
+    .sg-cup-node.is-selectable .sg-cup-btn { cursor: pointer; }
+    .sg-cup-node.is-selectable .sg-cup-btn:hover { border-color: var(--accent); transform: scale(1.04); }
+
+    .sg-cup-node.is-selecting .sg-cup-btn {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      animation: sgThud 0.28s ease-out;
+    }
+
+    .sg-cup-node.is-locked .sg-cup-btn { border-color: var(--danger); background: var(--danger-soft); }
+    .sg-cup-node.is-open .sg-cup-btn { border-style: dashed; background: var(--surface-2); }
+    .sg-cup-node.is-swapping { z-index: 3; }
+    .sg-cup-node.is-correct .sg-cup-btn { border-color: var(--ok); background: var(--ok-soft); border-style: solid; }
+    .sg-cup-node.is-wrong .sg-cup-btn { border-color: var(--danger); background: var(--danger-soft); border-style: solid; }
+
+    .sg-ball-top {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0;
+      transform: scale(0.5);
+      pointer-events: none;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      z-index: 3;
+    }
+
+    .sg-ball-top.is-visible { opacity: 1; transform: scale(1); }
+    .sg-cup-node.is-correct .sg-ball-top { background: var(--ok); }
+    .sg-cup-node.is-wrong .sg-ball-top { background: var(--danger); }
+
+    @keyframes sgThud {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.12); }
+      65% { transform: scale(0.96); }
+      100% { transform: scale(1.05); }
+    }
+
+    .sg-hidden { display: none !important; }
+
+    .sg-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 50;
+    }
+
+    .sg-flash.is-ok { background: var(--ok-soft); animation: sgFlash 0.36s ease-out forwards; }
+    .sg-flash.is-danger { background: var(--danger-soft); animation: sgFlash 0.36s ease-out forwards; }
+
+    @keyframes sgFlash {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .sg-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.42);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: sgBackdropIn 0.2s ease both;
+    }
+
+    @keyframes sgBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .sg-modal-card {
+      width: 100%;
+      max-width: 320px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 20px 20px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.22);
+      animation: sgModalIn 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+    }
+
+    @keyframes sgModalIn {
+      from { opacity: 0; transform: scale(0.86) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .sg-trophy-wrap {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.26) 0%, rgba(16, 185, 129, 0.08) 70%, transparent 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sg-modal-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .sg-modal-sub {
+      margin: 6px 0 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .sg-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+    }
+
+    .sg-modal-btn {
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sg-modal-btn.home {
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .sg-modal-btn.retry {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-dark);
+    }
+  </style>
+</head>
+<body>
+  <main id="shellGameRoot" class="sg-page"></main>
+  <div id="shellGameFlash" class="sg-flash"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "shell-game";
+    const SHUFFLE_COUNT = 15;
+
+    const SPEEDS = {
+      slow:   { id: "slow",   label: "느리게", swapMs: 300, cycleMs: 360, pauseMs: 85 },
+      normal: { id: "normal", label: "보통",   swapMs: 210, cycleMs: 260, pauseMs: 60 },
+      fast:   { id: "fast",   label: "빠름",   swapMs: 145, cycleMs: 185, pauseMs: 42 }
+    };
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type,
+            gameId: HUB_GAME_ID,
+            ...extra
+          }, "*");
+        }
+      } catch {}
+    }
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function getPolygonVertices(count) {
+      const startAngle = -Math.PI / 2;
+      return Array.from({ length: count }, (_, i) => {
+        const angle = startAngle + (i * Math.PI * 2) / count;
+        return {
+          dx: Math.cos(angle) * 0.62,
+          dy: Math.sin(angle) * 0.62
+        };
+      });
+    }
+
+    function mountShellGame(rootEl, hooks = {}) {
+      const flashEl = document.getElementById("shellGameFlash");
+
+      let cupCount = 3;
+      let selectedSpeed = "normal";
+      let streak = 0;
+      let bestStreak = 0;
+      let totalPlayed = 0;
+      let totalWon = 0;
+
+      let phase = "setup";
+      let ballCupId = 0;
+      let cupSlots = [0, 1, 2];
+      let sessionStartTime = 0;
+      let pushedPlayState = false;
+      let ignoringPopState = false;
+      let timers = new Set();
+      let rafId = null;
+      let animToken = 0;
+      let boardGeom = { cx: 160, cy: 135, radius: 110 };
+
+      const cancelRaf = () => {
+        animToken += 1;
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      };
+
+      const schedule = (fn, ms) => {
+        const id = window.setTimeout(() => {
+          timers.delete(id);
+          fn();
+        }, ms);
+        timers.add(id);
+        return id;
+      };
+
+      const clearTimers = () => {
+        timers.forEach((id) => window.clearTimeout(id));
+        timers.clear();
+        cancelRaf();
+      };
+
+      const triggerFlash = (type) => {
+        if (!flashEl) return;
+        flashEl.classList.remove("is-ok", "is-danger");
+        void flashEl.offsetWidth;
+        flashEl.classList.add(type === "ok" ? "is-ok" : "is-danger");
+      };
+
+      const pushPlayHistory = () => {
+        if (!pushedPlayState) {
+          try {
+            window.history.pushState({ shellGamePlay: true }, "", window.location.href);
+            pushedPlayState = true;
+          } catch {}
+        }
+      };
+
+      rootEl.innerHTML = `
+        <section class="sg-screen sg-setup" id="sgSetupView">
+          <header class="sg-title-block">
+            <h1 class="sg-title">컵섞기</h1>
+            <p class="sg-subtitle">CUP SHUFFLE</p>
+          </header>
+
+          <section class="sg-card" aria-label="게임 방법">
+            <h2 class="sg-section-head">
+              <svg class="sg-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              게임 방법
+            </h2>
+            <ul class="sg-rule-list">
+              <li>공개된 공의 위치를 기억한 뒤 15회 섞기를 지켜보세요.</li>
+              <li>두 컵 맞교환과 배열 전체 회전이 번갈아 진행됩니다.</li>
+              <li>섞기가 끝나면 공이 들어있는 컵을 누르세요.</li>
+            </ul>
+          </section>
+
+          <section class="sg-card" aria-label="옵션">
+            <h2 class="sg-section-head">
+              <svg class="sg-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+              옵션
+            </h2>
+
+            <div class="sg-opt-row">
+              <span class="sg-opt-label">컵 개수</span>
+              <div class="sg-option-grid-4" id="sgCountGroup">
+                <button type="button" class="sg-opt-btn" data-count="3" data-active="true">3개</button>
+                <button type="button" class="sg-opt-btn" data-count="4">4개</button>
+                <button type="button" class="sg-opt-btn" data-count="5">5개</button>
+                <button type="button" class="sg-opt-btn" data-count="6">6개</button>
+              </div>
+            </div>
+
+            <div class="sg-opt-row">
+              <span class="sg-opt-label">속도</span>
+              <div class="sg-option-grid-3" id="sgSpeedGroup">
+                <button type="button" class="sg-opt-btn" data-speed="slow">느리게</button>
+                <button type="button" class="sg-opt-btn" data-speed="normal" data-active="true">보통</button>
+                <button type="button" class="sg-opt-btn" data-speed="fast">빠름</button>
+              </div>
+            </div>
+          </section>
+
+          <button type="button" class="sg-primary-btn" id="sgStartBtn">
+            <svg class="sg-play-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            시작
+          </button>
+        </section>
+
+        <section class="sg-screen sg-play sg-hidden" id="sgPlayView">
+          <header class="sg-hud">
+            <div class="sg-hud-stat">
+              <span class="sg-hud-label">연승</span>
+              <span class="sg-hud-val" id="sgStreakVal">0</span>
+            </div>
+            <div class="sg-hud-stat">
+              <span class="sg-hud-label">최고</span>
+              <span class="sg-hud-val" id="sgBestVal">0</span>
+            </div>
+          </header>
+
+          <div class="sg-banner" id="sgBanner">컵을 선택하는 중...</div>
+
+          <div class="sg-stage-card">
+            <div class="sg-progress-wrap">
+              <div class="sg-progress-bar" id="sgProgressBar"></div>
+            </div>
+            <div class="sg-board" id="sgBoard"></div>
+          </div>
+        </section>
+
+        <div id="sgModalSlot"></div>
+      `;
+
+      const streakValEl = rootEl.querySelector("#sgStreakVal");
+      const bestValEl = rootEl.querySelector("#sgBestVal");
+      const setupView = rootEl.querySelector("#sgSetupView");
+      const playView = rootEl.querySelector("#sgPlayView");
+      const modalSlot = rootEl.querySelector("#sgModalSlot");
+      const countButtons = Array.from(rootEl.querySelectorAll("[data-count]"));
+      const speedButtons = Array.from(rootEl.querySelectorAll("[data-speed]"));
+      const startBtn = rootEl.querySelector("#sgStartBtn");
+      const bannerEl = rootEl.querySelector("#sgBanner");
+      const progressBarEl = rootEl.querySelector("#sgProgressBar");
+      const boardEl = rootEl.querySelector("#sgBoard");
+
+      let cupNodes = [];
+      let ballEls = [];
+
+      const measureBoardGeom = () => {
+        const rect = boardEl.getBoundingClientRect();
+        const w = rect.width || 320;
+        const h = rect.height || 260;
+        const radius = Math.min(w * 0.42, h * 0.42, 148);
+        boardGeom = { cx: w * 0.5, cy: h * 0.52, radius };
+      };
+
+      const buildBoardCups = (count) => {
+        boardEl.innerHTML = Array.from({ length: count }, (_, cupId) => `
+          <div class="sg-cup-node" data-cup-id="${cupId}">
+            <button type="button" class="sg-cup-btn" data-cup-id="${cupId}" aria-label="${cupId + 1}번 컵">
+              <div class="sg-ball-top" data-ball-cup="${cupId}"></div>
+            </button>
+          </div>
+        `).join("");
+
+        cupNodes = Array.from(boardEl.querySelectorAll(".sg-cup-node"));
+        ballEls = Array.from(boardEl.querySelectorAll(".sg-ball-top"));
+
+        boardEl.querySelectorAll(".sg-cup-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            handlePickCup(Number(btn.dataset.cupId));
+          });
+        });
+      };
+
+      const syncHudDom = () => {
+        streakValEl.textContent = String(streak);
+        bestValEl.textContent = String(bestStreak);
+      };
+
+      const closeResultModal = () => {
+        modalSlot.innerHTML = "";
+      };
+
+      const openResultModal = ({ isWin }) => {
+        closeResultModal();
+        const title = isWin ? "정답입니다!" : "아쉬워요!";
+        const sub = isWin ? `${cupCount}개 컵 중 공을 찾았어요.` : `${cupCount}개 컵 중 공을 놓쳤어요.`;
+
+        modalSlot.innerHTML = `
+          <div class="sg-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sgModalTitle">
+            <div class="sg-modal-card">
+              <div class="sg-trophy-wrap" aria-hidden="true">
+                <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
+                  <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
+                  <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+                  <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
+                  <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+                </svg>
+              </div>
+              <h2 id="sgModalTitle" class="sg-modal-title">${title}</h2>
+              <p class="sg-modal-sub">${sub}</p>
+              <div class="sg-modal-actions">
+                <button type="button" class="sg-modal-btn home" id="sgModalHome">홈으로</button>
+                <button type="button" class="sg-modal-btn retry" id="sgModalRetry">다시하기</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        modalSlot.querySelector("#sgModalHome").addEventListener("click", () => {
+          closeResultModal();
+          clearTimers();
+          sendToHub("HUB_GAME_ENDED");
+          sendToHub("HUB_GO_MAIN");
+        });
+
+        modalSlot.querySelector("#sgModalRetry").addEventListener("click", () => {
+          closeResultModal();
+          startRound({ isRestartFromHub: true });
+        });
+      };
+
+      const setBanner = (text, tone = "") => {
+        bannerEl.textContent = text;
+        bannerEl.classList.remove("is-ok", "is-danger");
+        if (tone === "ok") bannerEl.classList.add("is-ok");
+        if (tone === "danger") bannerEl.classList.add("is-danger");
+      };
+
+      const getVertexPoint = (vertexIndex, geom = boardGeom) => {
+        const verts = getPolygonVertices(cupCount);
+        const nv = verts[vertexIndex % cupCount];
+        return {
+          x: geom.cx + nv.dx * (geom.radius / 0.62),
+          y: geom.cy + nv.dy * (geom.radius / 0.62)
+        };
+      };
+
+      const placeCupAtPoint = (cupId, x, y) => {
+        const node = cupNodes[cupId];
+        if (!node) return;
+        node.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      };
+
+      const placeAllCupsAtVertices = () => {
+        for (let cupId = 0; cupId < cupCount; cupId += 1) {
+          const pt = getVertexPoint(cupSlots[cupId], boardGeom);
+          placeCupAtPoint(cupId, pt.x, pt.y);
+        }
+      };
+
+      const clearSwapFlags = () => {
+        cupNodes.forEach((node) => node.classList.remove("is-swapping"));
+      };
+
+      const resetCupStates = () => {
+        cupNodes.forEach((node) => {
+          node.classList.remove(
+            "is-selecting", "is-locked", "is-open",
+            "is-swapping", "is-selectable", "is-correct", "is-wrong"
+          );
+        });
+        ballEls.forEach((ball) => ball.classList.remove("is-visible"));
+      };
+
+      const animateSwap = (cupA, cupB, vertexA, vertexB, durationMs, onDone) => {
+        cancelRaf();
+        const token = animToken;
+        const startA = getVertexPoint(vertexA, boardGeom);
+        const startB = getVertexPoint(vertexB, boardGeom);
+        const midX = (startA.x + startB.x) / 2;
+        const midY = (startA.y + startB.y) / 2;
+        const dx = startB.x - startA.x;
+        const dy = startB.y - startA.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+        const curveOffset = Math.min(26, len * 0.14);
+
+        clearSwapFlags();
+        cupNodes[cupA].classList.add("is-swapping");
+        cupNodes[cupB].classList.add("is-swapping");
+
+        const t0 = performance.now();
+        const frame = (now) => {
+          if (token !== animToken || phase !== "shuffle") return;
+          const rawT = Math.min(1, (now - t0) / durationMs);
+          const t = easeInOutCubic(rawT);
+          const inv = 1 - t;
+          const ctrlX = midX + nx * curveOffset;
+          const ctrlY = midY + ny * curveOffset;
+
+          placeCupAtPoint(
+            cupA,
+            inv * inv * startA.x + 2 * inv * t * ctrlX + t * t * startB.x,
+            inv * inv * startA.y + 2 * inv * t * ctrlY + t * t * startB.y
+          );
+          placeCupAtPoint(
+            cupB,
+            inv * inv * startB.x + 2 * inv * t * ctrlX + t * t * startA.x,
+            inv * inv * startB.y + 2 * inv * t * ctrlY + t * t * startA.y
+          );
+
+          if (rawT < 1) {
+            rafId = window.requestAnimationFrame(frame);
+          } else {
+            rafId = null;
+            cupSlots[cupA] = vertexB;
+            cupSlots[cupB] = vertexA;
+            clearSwapFlags();
+            placeAllCupsAtVertices();
+            onDone();
+          }
+        };
+        rafId = window.requestAnimationFrame(frame);
+      };
+
+      const animateFullCycle = (direction, durationMs, onDone) => {
+        cancelRaf();
+        const token = animToken;
+        const startAngle = -Math.PI / 2;
+        const stepAngle = (Math.PI * 2) / cupCount;
+        const deltaAngle = direction * stepAngle;
+        const scaleR = boardGeom.radius;
+
+        clearSwapFlags();
+        cupNodes.forEach((node) => node.classList.add("is-swapping"));
+
+        const t0 = performance.now();
+        const frame = (now) => {
+          if (token !== animToken || phase !== "shuffle") return;
+          const rawT = Math.min(1, (now - t0) / durationMs);
+          const t = easeInOutCubic(rawT);
+
+          for (let cupId = 0; cupId < cupCount; cupId += 1) {
+            const baseAngle = startAngle + cupSlots[cupId] * stepAngle;
+            const angle = baseAngle + deltaAngle * t;
+            placeCupAtPoint(
+              cupId,
+              boardGeom.cx + Math.cos(angle) * scaleR,
+              boardGeom.cy + Math.sin(angle) * scaleR
+            );
+          }
+
+          if (rawT < 1) {
+            rafId = window.requestAnimationFrame(frame);
+          } else {
+            rafId = null;
+            const shift = direction > 0 ? 1 : -1;
+            cupSlots = cupSlots.map((slot) => (slot + shift + cupCount) % cupCount);
+            clearSwapFlags();
+            placeAllCupsAtVertices();
+            onDone();
+          }
+        };
+        rafId = window.requestAnimationFrame(frame);
+      };
+
+      const runShuffleSequence = () => {
+        const speed = SPEEDS[selectedSpeed];
+        measureBoardGeom();
+        phase = "shuffle";
+        progressBarEl.style.width = "0%";
+
+        let step = 0;
+        let lastKey = "";
+
+        const nextStep = () => {
+          if (phase !== "shuffle") return;
+          if (step >= SHUFFLE_COUNT) {
+            cancelRaf();
+            clearSwapFlags();
+            placeAllCupsAtVertices();
+            phase = "pick";
+            progressBarEl.style.width = "100%";
+            setBanner("공이 들어있는 컵을 선택하세요");
+            cupNodes.forEach((node) => node.classList.add("is-selectable"));
+            return;
+          }
+
+          step += 1;
+          progressBarEl.style.width = `${Math.round((step / SHUFFLE_COUNT) * 100)}%`;
+
+          if (Math.random() < 0.32) {
+            const direction = Math.random() < 0.5 ? 1 : -1;
+            setBanner(`${speed.label} · 전체 회전 중 (${step}/${SHUFFLE_COUNT})`);
+            animateFullCycle(direction, speed.cycleMs, () => {
+              if (phase === "shuffle") schedule(nextStep, speed.pauseMs);
+            });
+            return;
+          }
+
+          let vA = Math.floor(Math.random() * cupCount);
+          let vB = (vA + 1 + Math.floor(Math.random() * (cupCount - 1))) % cupCount;
+          let key = vA < vB ? `${vA}-${vB}` : `${vB}-${vA}`;
+          if (key === lastKey) {
+            vB = (vB + 1) % cupCount;
+            if (vB === vA) vB = (vB + 1) % cupCount;
+            key = vA < vB ? `${vA}-${vB}` : `${vB}-${vA}`;
+          }
+          lastKey = key;
+
+          const cupA = cupSlots.indexOf(vA);
+          const cupB = cupSlots.indexOf(vB);
+          setBanner(`${speed.label} · 섞는 중 (${step}/${SHUFFLE_COUNT})`);
+          animateSwap(cupA, cupB, vA, vB, speed.swapMs, () => {
+            if (phase === "shuffle") schedule(nextStep, speed.pauseMs);
+          });
+        };
+
+        nextStep();
+      };
+
+      const pulseRedThud = (cupId, onDone) => {
+        const node = cupNodes[cupId];
+        if (!node) return;
+        [0, 210, 420].forEach((delay) => {
+          schedule(() => {
+            node.classList.remove("is-selecting");
+            void node.offsetWidth;
+            node.classList.add("is-selecting");
+          }, delay);
+        });
+        schedule(() => {
+          node.classList.remove("is-selecting");
+          node.classList.add("is-locked");
+          if (typeof onDone === "function") onDone();
+        }, 680);
+      };
+
+      const showSetup = () => {
+        phase = "setup";
+        closeResultModal();
+        clearTimers();
+        setupView.classList.remove("sg-hidden");
+        playView.classList.add("sg-hidden");
+      };
+
+      const startRound = ({ isRestartFromHub = false } = {}) => {
+        closeResultModal();
+        clearTimers();
+        buildBoardCups(cupCount);
+        setupView.classList.add("sg-hidden");
+        playView.classList.remove("sg-hidden");
+
+        sessionStartTime = performance.now();
+        pushPlayHistory();
+        if (!isRestartFromHub) {
+          sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
+        }
+
+        resetCupStates();
+        cupSlots = Array.from({ length: cupCount }, (_, i) => i);
+        ballCupId = Math.floor(Math.random() * cupCount);
+        progressBarEl.style.width = "0%";
+        syncHudDom();
+
+        window.requestAnimationFrame(() => {
+          measureBoardGeom();
+          placeAllCupsAtVertices();
+        });
+
+        phase = "select-cup";
+        setBanner("대상 컵 선택 중...");
+
+        pulseRedThud(ballCupId, () => {
+          phase = "reveal";
+          cupNodes[ballCupId].classList.remove("is-locked");
+          cupNodes[ballCupId].classList.add("is-open");
+          ballEls[ballCupId].classList.add("is-visible");
+          setBanner("공의 위치를 기억하세요");
+
+          schedule(() => {
+            phase = "cover";
+            cupNodes[ballCupId].classList.remove("is-open");
+            setBanner("컵을 덮고 15회 섞습니다");
+            schedule(() => {
+              ballEls[ballCupId].classList.remove("is-visible");
+              runShuffleSequence();
+            }, 280);
+          }, 680);
+        });
+      };
+
+      const handlePickCup = (cupId) => {
+        if (phase !== "pick") return;
+        phase = "result";
+        totalPlayed += 1;
+
+        cupNodes.forEach((node) => node.classList.remove("is-selectable"));
+
+        const isWin = cupId === ballCupId;
+        const pickedNode = cupNodes[cupId];
+        const answerNode = cupNodes[ballCupId];
+
+        answerNode.classList.add("is-open");
+        ballEls[ballCupId].classList.add("is-visible");
+
+        if (isWin) {
+          totalWon += 1;
+          streak += 1;
+          if (streak > bestStreak) bestStreak = streak;
+          pickedNode.classList.add("is-correct");
+          setBanner("정답입니다! 공을 정확히 찾았습니다", "ok");
+          triggerFlash("ok");
+        } else {
+          streak = 0;
+          pickedNode.classList.add("is-wrong");
+          answerNode.classList.add("is-correct");
+          setBanner("아쉽습니다! 공은 다른 컵에 있었습니다", "danger");
+          triggerFlash("danger");
+        }
+
+        syncHudDom();
+
+        const durationSec = Math.max(0, Math.round((performance.now() - sessionStartTime) / 1000));
+        const speedLabel = SPEEDS[selectedSpeed].label;
+        const summary = isWin ? `성공 (${cupCount}컵 · ${speedLabel})` : `실패 (${cupCount}컵 · ${speedLabel})`;
+        const detail = `${cupCount}개 컵 · ${speedLabel}`;
+
+        pushPlayHistory();
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("GAME_RESULT", { payload: { summary, detail, durationSec } });
+        hooks.onFinish?.({ summary, detail, durationSec });
+
+        schedule(() => {
+          if (phase === "result") openResultModal({ isWin });
+        }, 480);
+      };
+
+      const onBackToSetup = ({ fromPopState = false } = {}) => {
+        clearTimers();
+        if (!fromPopState && pushedPlayState) {
+          pushedPlayState = false;
+          ignoringPopState = true;
+          try { window.history.back(); } catch { ignoringPopState = false; }
+          schedule(() => { ignoringPopState = false; }, 120);
+        } else {
+          pushedPlayState = false;
+        }
+        showSetup();
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+      };
+
+      const onCountClick = (event) => {
+        const nextCount = Number(event.currentTarget.dataset.count);
+        if (nextCount < 3 || nextCount > 6) return;
+        cupCount = nextCount;
+        countButtons.forEach((b) => b.setAttribute("data-active", Number(b.dataset.count) === cupCount ? "true" : "false"));
+      };
+
+      const onSpeedClick = (event) => {
+        const speedId = event.currentTarget.dataset.speed;
+        if (!SPEEDS[speedId]) return;
+        selectedSpeed = speedId;
+        speedButtons.forEach((b) => b.setAttribute("data-active", b.dataset.speed === speedId ? "true" : "false"));
+      };
+
+      const onResize = () => {
+        if (phase !== "setup" && phase !== "shuffle") {
+          measureBoardGeom();
+          placeAllCupsAtVertices();
+        }
+      };
+
+      const onPopState = () => {
+        if (ignoringPopState) { ignoringPopState = false; return; }
+        if (pushedPlayState) { pushedPlayState = false; onBackToSetup({ fromPopState: true }); }
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "HUB_RESTART") startRound({ isRestartFromHub: true });
+        else if (["HUB_BACK_TO_INTRO", "HUB_BACK", "HUB_PREV", "HUB_BACK_TO_SETUP"].includes(msg.type)) {
+          onBackToSetup({ fromPopState: false });
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      countButtons.forEach((b) => b.addEventListener("click", onCountClick));
+      speedButtons.forEach((b) => b.addEventListener("click", onSpeedClick));
+      startBtn.addEventListener("click", () => startRound());
+      window.addEventListener("resize", onResize);
+      window.addEventListener("popstate", onPopState);
+      window.addEventListener("message", onHubMessage);
+
+      return {
+        cleanup: () => {
+          closeResultModal();
+          clearTimers();
+          countButtons.forEach((b) => b.removeEventListener("click", onCountClick));
+          speedButtons.forEach((b) => b.removeEventListener("click", onSpeedClick));
+          window.removeEventListener("resize", onResize);
+          window.removeEventListener("popstate", onPopState);
+          window.removeEventListener("message", onHubMessage);
+        }
+      };
+    }
+
+    const rootEl = document.getElementById("shellGameRoot");
+    const instance = mountShellGame(rootEl);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

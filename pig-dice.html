@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>피그 주사위</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
+      --accent-text: #ffffff;
+      --ok: #059669;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
+      --accent: #34d399;
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    .pg-page {
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .pg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pg-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .pg-subtitle {
+      margin: 2px 0 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .pg-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pg-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      text-align: center;
+      min-width: 56px;
+    }
+
+    .pg-pill-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.1;
+    }
+
+    .pg-pill-val {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 900;
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .pg-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .pg-setup {
+      flex: 1;
+      justify-content: center;
+      animation: pgFadeIn 0.22s ease both;
+    }
+
+    @keyframes pgFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pg-hero-block {
+      text-align: center;
+    }
+
+    .pg-hero-title {
+      margin: 0;
+      font-size: clamp(30px, 8vw, 38px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: var(--accent-dark);
+    }
+
+    .pg-hero-sub {
+      margin: 4px 0 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    .pg-label {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    .pg-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .pg-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .pg-opt-btn {
+      appearance: none;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .pg-opt-btn:active { transform: scale(0.97); }
+    .pg-opt-btn[data-active="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-dark);
+      color: var(--accent-dark);
+    }
+
+    .pg-guide-list {
+      margin: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px 10px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .pg-guide-list strong {
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .pg-play {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      animation: pgFadeIn 0.22s ease both;
+    }
+
+    .pg-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pg-banner.is-ok {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .pg-banner.is-danger {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .pg-scores {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .pg-score-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .pg-score-box.is-active {
+      border-color: var(--accent-dark);
+      background: var(--surface-2);
+    }
+
+    .pg-score-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    .pg-score-num {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .pg-track {
+      height: 5px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .pg-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-dark);
+      transition: width 0.25s ease;
+    }
+
+    .pg-stage {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .pg-dice-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .pg-die {
+      width: 92px;
+      height: 92px;
+      background: var(--bg);
+      border: 2px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 13px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .pg-die.is-hidden { display: none; }
+
+    .pg-die.is-rolling {
+      animation: pgShake 0.34s ease-in-out;
+      border-color: var(--accent-dark);
+    }
+
+    .pg-die.is-bust {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .pg-die.is-double {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    @keyframes pgShake {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-10deg) scale(1.06); }
+      50% { transform: rotate(10deg) scale(1.06); }
+      75% { transform: rotate(-6deg) scale(1.03); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .pg-pip {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--text);
+      opacity: 0;
+    }
+
+    .pg-pip.is-on { opacity: 1; }
+
+    .pg-die.is-bust .pg-pip.is-on { background: var(--danger); }
+    .pg-die.is-double .pg-pip.is-on { background: var(--ok); }
+
+    .pg-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pg-pot-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .pg-pot-pill.is-lock {
+      border-color: var(--ok);
+      color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .pg-pot-pill.is-pulse {
+      border-color: var(--accent-dark);
+      animation: pgPulse 0.25s ease-out;
+    }
+
+    @keyframes pgPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .pg-actions {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 8px;
+    }
+
+    .pg-btn {
+      appearance: none;
+      min-height: 46px;
+      border-radius: var(--radius-sm);
+      padding: 12px 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.14s ease, background 0.14s ease;
+    }
+
+    .pg-btn:active:not(:disabled) { transform: scale(0.97); }
+    .pg-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .pg-btn.is-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent-dark);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .pg-btn.is-primary:hover:not(:disabled) { background: var(--accent-dark); }
+
+    .pg-hidden { display: none !important; }
+
+    .pg-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 50;
+    }
+
+    .pg-flash.is-ok {
+      background: var(--ok-soft);
+      animation: pgFlash 0.36s ease-out forwards;
+    }
+
+    .pg-flash.is-danger {
+      background: var(--danger-soft);
+      animation: pgFlash 0.36s ease-out forwards;
+    }
+
+    @keyframes pgFlash {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .pg-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.45);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: pgBackdropIn 0.2s ease both;
+    }
+
+    @keyframes pgBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .pg-modal-card {
+      width: 100%;
+      max-width: 336px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px 18px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.24);
+      animation: pgModalIn 0.26s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @keyframes pgModalIn {
+      from { opacity: 0; transform: scale(0.88) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .pg-result-icon-wrap {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pg-result-icon-wrap.is-win {
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.1) 72%, transparent 100%);
+    }
+
+    .pg-result-icon-wrap.is-lose {
+      background: radial-gradient(circle, rgba(220, 38, 38, 0.18) 0%, rgba(220, 38, 38, 0.04) 72%, transparent 100%);
+    }
+
+    .pg-modal-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .pg-modal-sub {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .pg-modal-row {
+      padding: 4px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .pg-modal-row strong {
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .pg-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main id="pigDiceRoot" class="pg-page"></main>
+  <div id="pigDiceFlash" class="pg-flash"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "pig-dice";
+    const HOME_URL = "./index.html";
+    const DOUBLE_BONUS = 5;
+
+    const PIP_MAP = {
+      1: [4],
+      2: [0, 8],
+      3: [0, 4, 8],
+      4: [0, 2, 6, 8],
+      5: [0, 2, 4, 6, 8],
+      6: [0, 2, 3, 5, 6, 8]
+    };
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type, gameId: HUB_GAME_ID, ...extra }, "*");
+        }
+      } catch {}
+    }
+
+    function mountPigDiceGame(rootEl, hooks = {}) {
+      const flashEl = document.getElementById("pigDiceFlash");
+
+      let diceCount = 2; // 1 | 2 (hardcore)
+      let targetScore = 150;
+      let playerScore = 0;
+      let cpuScore = 0;
+      let turnPot = 0;
+      let doubleStreak = 0;
+      let mustRollAgain = false;
+      let turn = "player"; // player | cpu
+      let diceValues = [1, 1];
+      let busy = false;
+      let ended = false;
+      let sessionStartTime = 0;
+      let pushedPlayState = false;
+      let ignoringPopState = false;
+      let timers = new Set();
+
+      const schedule = (fn, ms) => {
+        const id = window.setTimeout(() => {
+          timers.delete(id);
+          fn();
+        }, ms);
+        timers.add(id);
+        return id;
+      };
+
+      const clearTimers = () => {
+        timers.forEach((id) => window.clearTimeout(id));
+        timers.clear();
+      };
+
+      const triggerFlash = (tone) => {
+        if (!flashEl || !tone) return;
+        flashEl.classList.remove("is-ok", "is-danger");
+        void flashEl.offsetWidth;
+        flashEl.classList.add(tone === "ok" ? "is-ok" : "is-danger");
+      };
+
+      const pushPlayHistory = () => {
+        if (!pushedPlayState) {
+          try {
+            window.history.pushState({ pigDicePlay: true }, "", window.location.href);
+            pushedPlayState = true;
+          } catch {}
+        }
+      };
+
+      const goToHome = () => {
+        clearTimers();
+        busy = false;
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+        sendToHub("HUB_GO_HOME", { target: HOME_URL });
+        sendToHub("HUB_HOME", { target: HOME_URL });
+        if (typeof hooks.onHome === "function") {
+          hooks.onHome();
+          return;
+        }
+        schedule(() => {
+          try {
+            if (window.top && window.top !== window) {
+              window.top.location.href = HOME_URL;
+              return;
+            }
+          } catch {}
+          window.location.href = HOME_URL;
+        }, 60);
+      };
+
+      rootEl.innerHTML = `
+        <header class="pg-header">
+          <div>
+            <h1 class="pg-title">피그 주사위</h1>
+            <p class="pg-subtitle" id="pgSubtitle">2주사위 하드코어 · 더블 연굴</p>
+          </div>
+          <div class="pg-pills">
+            <div class="pg-pill">
+              <span class="pg-pill-label">목표</span>
+              <span class="pg-pill-val" id="pgGoalVal">150</span>
+            </div>
+            <div class="pg-pill">
+              <span class="pg-pill-label">턴</span>
+              <span class="pg-pill-val" id="pgTurnVal">나</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="pg-card pg-setup" id="pgSetupView">
+          <div class="pg-hero-block">
+            <h2 class="pg-hero-title">피그 주사위</h2>
+            <p class="pg-hero-sub">PIG DICE</p>
+          </div>
+
+          <p class="pg-label">주사위 모드</p>
+          <div class="pg-grid-2" id="pgModeGrid">
+            <button type="button" class="pg-opt-btn" data-mode="1">1개 주사위 (기본)</button>
+            <button type="button" class="pg-opt-btn" data-mode="2" data-active="true">2개 주사위 (하드코어)</button>
+          </div>
+
+          <p class="pg-label">목표 점수</p>
+          <div class="pg-grid-3" id="pgGoalGrid">
+            <button type="button" class="pg-opt-btn" data-goal="50">50점</button>
+            <button type="button" class="pg-opt-btn" data-goal="100">100점</button>
+            <button type="button" class="pg-opt-btn" data-goal="150" data-active="true">150점</button>
+          </div>
+
+          <ul class="pg-guide-list">
+            <li><strong>1-1</strong>이 나오면 누적 점수가 0점이 되고, <strong>싱글 1</strong>은 이번 턴 점수가 초기화됩니다.</li>
+            <li><strong>일반 더블(2-2~6-6)</strong>은 합 +<strong>${DOUBLE_BONUS}점</strong>과 함께 홀드가 잠기고 강제 연굴됩니다.</li>
+            <li><strong>연속 2회 더블</strong> 시 버스트되며, 먼저 목표 점수에 도달하면 승리합니다.</li>
+          </ul>
+          <button type="button" class="pg-btn is-primary" id="pgStartBtn">매치 시작</button>
+        </section>
+
+        <section class="pg-play pg-hidden" id="pgPlayView">
+          <div class="pg-banner" id="pgBanner">주사위를 굴려 점수를 모아보세요</div>
+
+          <div class="pg-scores">
+            <div class="pg-score-box" id="pgPlayerBox">
+              <div class="pg-score-top"><span>나</span><span id="pgPlayerPct">0%</span></div>
+              <div class="pg-score-num" id="pgPlayerScore">0</div>
+              <div class="pg-track"><div class="pg-fill" id="pgPlayerFill"></div></div>
+            </div>
+            <div class="pg-score-box" id="pgCpuBox">
+              <div class="pg-score-top"><span>컴퓨터</span><span id="pgCpuPct">0%</span></div>
+              <div class="pg-score-num" id="pgCpuScore">0</div>
+              <div class="pg-track"><div class="pg-fill" id="pgCpuFill"></div></div>
+            </div>
+          </div>
+
+          <div class="pg-stage">
+            <div class="pg-dice-row">
+              <div class="pg-die" id="pgDie0">
+                ${Array.from({ length: 9 }, () => `<span class="pg-pip"></span>`).join("")}
+              </div>
+              <div class="pg-die" id="pgDie1">
+                ${Array.from({ length: 9 }, () => `<span class="pg-pip"></span>`).join("")}
+              </div>
+            </div>
+            <div class="pg-meta-row">
+              <div class="pg-pot-pill" id="pgPotPill">이번 턴 누적: 0점</div>
+              <div class="pg-pot-pill pg-hidden" id="pgLockPill">더블 연굴 필수</div>
+            </div>
+          </div>
+
+          <div class="pg-actions">
+            <button type="button" class="pg-btn" id="pgHoldBtn">홀드</button>
+            <button type="button" class="pg-btn is-primary" id="pgRollBtn">주사위 굴리기</button>
+          </div>
+        </section>
+
+        <div id="pgModalSlot"></div>
+      `;
+
+      const subtitleEl = rootEl.querySelector("#pgSubtitle");
+      const goalValEl = rootEl.querySelector("#pgGoalVal");
+      const turnValEl = rootEl.querySelector("#pgTurnVal");
+      const setupView = rootEl.querySelector("#pgSetupView");
+      const playView = rootEl.querySelector("#pgPlayView");
+      const modeBtns = Array.from(rootEl.querySelectorAll("#pgModeGrid .pg-opt-btn"));
+      const goalBtns = Array.from(rootEl.querySelectorAll("#pgGoalGrid .pg-opt-btn"));
+      const startBtn = rootEl.querySelector("#pgStartBtn");
+      const bannerEl = rootEl.querySelector("#pgBanner");
+      const playerBox = rootEl.querySelector("#pgPlayerBox");
+      const cpuBox = rootEl.querySelector("#pgCpuBox");
+      const playerScoreEl = rootEl.querySelector("#pgPlayerScore");
+      const cpuScoreEl = rootEl.querySelector("#pgCpuScore");
+      const playerPctEl = rootEl.querySelector("#pgPlayerPct");
+      const cpuPctEl = rootEl.querySelector("#pgCpuPct");
+      const playerFillEl = rootEl.querySelector("#pgPlayerFill");
+      const cpuFillEl = rootEl.querySelector("#pgCpuFill");
+      const dieEls = [rootEl.querySelector("#pgDie0"), rootEl.querySelector("#pgDie1")];
+      const potPillEl = rootEl.querySelector("#pgPotPill");
+      const lockPillEl = rootEl.querySelector("#pgLockPill");
+      const holdBtn = rootEl.querySelector("#pgHoldBtn");
+      const rollBtn = rootEl.querySelector("#pgRollBtn");
+      const modalSlot = rootEl.querySelector("#pgModalSlot");
+
+      const closeModal = () => {
+        modalSlot.innerHTML = "";
+      };
+
+      const setBanner = (text, tone = "") => {
+        bannerEl.textContent = text;
+        bannerEl.classList.remove("is-ok", "is-danger");
+        if (tone === "ok") bannerEl.classList.add("is-ok");
+        if (tone === "danger") bannerEl.classList.add("is-danger");
+      };
+
+      const renderDice = (values, mode = "normal") => {
+        dieEls.forEach((die, idx) => {
+          die.classList.toggle("is-hidden", idx >= diceCount);
+          const active = PIP_MAP[values[idx]] || PIP_MAP[1];
+          const pips = Array.from(die.querySelectorAll(".pg-pip"));
+          pips.forEach((pip, pIdx) => pip.classList.toggle("is-on", active.includes(pIdx)));
+          die.classList.toggle("is-bust", mode === "bust");
+          die.classList.toggle("is-double", mode === "double");
+        });
+      };
+
+      const pulsePot = () => {
+        potPillEl.classList.remove("is-pulse");
+        void potPillEl.offsetWidth;
+        potPillEl.classList.add("is-pulse");
+      };
+
+      const openResultModal = (winner) => {
+        closeModal();
+        const won = winner === "player";
+        const wrapClass = won ? "is-win" : "is-lose";
+        const iconSvg = won
+          ? `
+            <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
+              <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+              <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
+              <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+            </svg>
+          `
+          : `
+            <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <circle cx="32" cy="32" r="22" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.5"/>
+              <path d="M23 23l18 18M41 23L23 41" stroke="#DC2626" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+          `;
+
+        modalSlot.innerHTML = `
+          <div class="pg-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pgModalTitle">
+            <div class="pg-modal-card">
+              <div class="pg-result-icon-wrap ${wrapClass}">${iconSvg}</div>
+              <h2 id="pgModalTitle" class="pg-modal-title">${won ? "승리!" : "패배"}</h2>
+              <p class="pg-modal-sub">${won ? `목표 ${targetScore}점 달성` : `컴퓨터 ${cpuScore}점 달성`}</p>
+              <div class="pg-modal-row"><span>내 점수</span><strong>${playerScore}점</strong></div>
+              <div class="pg-modal-row"><span>컴퓨터 점수</span><strong>${cpuScore}점</strong></div>
+              <div class="pg-modal-row"><span>모드</span><strong>${diceCount}주사위</strong></div>
+              <div class="pg-modal-actions">
+                <button type="button" class="pg-btn" id="pgModalHome">홈으로</button>
+                <button type="button" class="pg-btn is-primary" id="pgModalRetry">다시하기</button>
+              </div>
+            </div>
+          </div>
+        `;
+        modalSlot.querySelector("#pgModalHome").addEventListener("click", () => {
+          closeModal();
+          goToHome();
+        });
+        modalSlot.querySelector("#pgModalRetry").addEventListener("click", () => {
+          closeModal();
+          openMatch({ isRestartFromHub: true });
+        });
+      };
+
+      const syncUI = () => {
+        goalValEl.textContent = String(targetScore);
+        turnValEl.textContent = ended ? "종료" : (turn === "player" ? "나" : "CPU");
+
+        playerScoreEl.textContent = String(playerScore);
+        cpuScoreEl.textContent = String(cpuScore);
+        const pPct = Math.min(100, Math.round((playerScore / targetScore) * 100));
+        const cPct = Math.min(100, Math.round((cpuScore / targetScore) * 100));
+        playerPctEl.textContent = `${pPct}%`;
+        cpuPctEl.textContent = `${cPct}%`;
+        playerFillEl.style.width = `${pPct}%`;
+        cpuFillEl.style.width = `${cPct}%`;
+
+        playerBox.classList.toggle("is-active", !ended && turn === "player");
+        cpuBox.classList.toggle("is-active", !ended && turn === "cpu");
+        potPillEl.textContent = `이번 턴 누적: ${turnPot}점`;
+
+        const showLock = !ended && diceCount === 2 && mustRollAgain;
+        lockPillEl.classList.toggle("pg-hidden", !showLock);
+        lockPillEl.classList.toggle("is-lock", showLock);
+        lockPillEl.textContent = `더블 연굴 필수 (${doubleStreak}/2)`;
+
+        modeBtns.forEach((b) => b.setAttribute("data-active", Number(b.dataset.mode) === diceCount ? "true" : "false"));
+        goalBtns.forEach((b) => b.setAttribute("data-active", Number(b.dataset.goal) === targetScore ? "true" : "false"));
+
+        if (ended) {
+          holdBtn.textContent = "설정";
+          holdBtn.disabled = false;
+          rollBtn.textContent = "새 매치";
+          rollBtn.disabled = false;
+        } else {
+          holdBtn.textContent = mustRollAgain ? "홀드 잠금" : `홀드 (+${turnPot})`;
+          holdBtn.disabled = busy || turn !== "player" || turnPot === 0 || mustRollAgain;
+          rollBtn.textContent = turn === "player" ? "주사위 굴리기" : "컴퓨터 진행 중...";
+          rollBtn.disabled = busy || turn !== "player";
+        }
+      };
+
+      const finishMatch = (winner) => {
+        ended = true;
+        busy = false;
+        const won = winner === "player";
+        setBanner(won ? `승리! ${playerScore}점 달성` : `패배... 컴퓨터 ${cpuScore}점 달성`, won ? "ok" : "danger");
+        triggerFlash(won ? "ok" : "danger");
+        syncUI();
+
+        const durationSec = Math.max(0, Math.round((performance.now() - sessionStartTime) / 1000));
+        const summary = won ? `승리 (${playerScore} vs ${cpuScore})` : `패배 (${playerScore} vs ${cpuScore})`;
+        const detail = `${diceCount}주사위 · 목표 ${targetScore}점`;
+        pushPlayHistory();
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("GAME_RESULT", { payload: { summary, detail, durationSec } });
+        if (typeof hooks.onFinish === "function") {
+          hooks.onFinish({ summary, detail, durationSec });
+        }
+
+        schedule(() => {
+          if (ended) {
+            openResultModal(winner);
+          }
+        }, 320);
+      };
+
+      const resetTurnState = (nextTurn) => {
+        turnPot = 0;
+        doubleStreak = 0;
+        mustRollAgain = false;
+        turn = nextTurn;
+      };
+
+      const rollDiceValues = (callback) => {
+        busy = true;
+        syncUI();
+        dieEls.forEach((die, idx) => {
+          if (idx >= diceCount) return;
+          die.classList.remove("is-rolling", "is-bust", "is-double");
+          void die.offsetWidth;
+          die.classList.add("is-rolling");
+        });
+
+        schedule(() => {
+          const vals = [
+            1 + Math.floor(Math.random() * 6),
+            1 + Math.floor(Math.random() * 6)
+          ];
+          diceValues = vals;
+          dieEls.forEach((die) => die.classList.remove("is-rolling"));
+          callback(vals);
+        }, 340);
+      };
+
+      const evaluateDiceOutcome = (vals, actor) => {
+        const isPlayer = actor === "player";
+        const actorName = isPlayer ? "나" : "컴퓨터";
+        const nextActor = isPlayer ? "cpu" : "player";
+
+        if (diceCount === 1) {
+          const v = vals[0];
+          renderDice(vals, v === 1 ? "bust" : "normal");
+          if (v === 1) {
+            resetTurnState(nextActor);
+            triggerFlash("danger");
+            setBanner(`${actorName} 버스트(1)! 이번 턴 점수 초기화`, isPlayer ? "danger" : "ok");
+            return { action: "turnEnd" };
+          }
+          turnPot += v;
+          pulsePot();
+          return { action: "continue", msg: `${actorName} ${v} 획득 (누적 ${turnPot}점)` };
+        }
+
+        const [a, b] = vals;
+        const isDouble = a === b;
+        const hasOne = a === 1 || b === 1;
+
+        if (isDouble && a === 1) {
+          renderDice(vals, "bust");
+          if (isPlayer) playerScore = 0;
+          else cpuScore = 0;
+          resetTurnState(nextActor);
+          triggerFlash("danger");
+          setBanner(`스네이크 아이즈(1-1)! ${actorName} 누적 점수 0점 초기화`, isPlayer ? "danger" : "ok");
+          return { action: "turnEnd" };
+        }
+
+        if (hasOne) {
+          renderDice(vals, "bust");
+          resetTurnState(nextActor);
+          triggerFlash("danger");
+          setBanner(`${actorName} 싱글 1 버스트 (${a}-${b}) · 턴 종료`, isPlayer ? "danger" : "ok");
+          return { action: "turnEnd" };
+        }
+
+        if (isDouble) {
+          doubleStreak += 1;
+          if (doubleStreak >= 2) {
+            renderDice(vals, "bust");
+            resetTurnState(nextActor);
+            triggerFlash("danger");
+            setBanner(`연속 2회 더블(${a}-${b}) 버스트! ${actorName} 턴 종료`, isPlayer ? "danger" : "ok");
+            return { action: "turnEnd" };
+          }
+          const gained = a + b + DOUBLE_BONUS;
+          turnPot += gained;
+          mustRollAgain = true;
+          renderDice(vals, "double");
+          pulsePot();
+          return { action: "continue", msg: `더블 ${a}-${b}! +${gained}점(보너스 +${DOUBLE_BONUS}) · 홀드 잠금` };
+        }
+
+        doubleStreak = 0;
+        mustRollAgain = false;
+        turnPot += a + b;
+        renderDice(vals, "normal");
+        pulsePot();
+        return { action: "continue", msg: `${actorName} ${a}+${b}=${a + b} 획득 (누적 ${turnPot}점)` };
+      };
+
+      const cpuStep = () => {
+        if (ended || turn !== "cpu") return;
+        setBanner("컴퓨터가 주사위를 굴립니다...");
+        rollDiceValues((vals) => {
+          const outcome = evaluateDiceOutcome(vals, "cpu");
+          if (outcome.action === "turnEnd") {
+            schedule(() => {
+              busy = false;
+              syncUI();
+            }, 780);
+            return;
+          }
+
+          const projected = cpuScore + turnPot;
+          const holdThreshold = diceCount === 2 ? Math.max(22, Math.round(targetScore * 0.18)) : (targetScore === 50 ? 14 : 19);
+
+          if (projected >= targetScore) {
+            cpuScore = projected;
+            finishMatch("cpu");
+            return;
+          }
+
+          if (!mustRollAgain && turnPot >= holdThreshold) {
+            cpuScore += turnPot;
+            const banked = turnPot;
+            resetTurnState("player");
+            setBanner(`컴퓨터가 +${banked}점 홀드! 내 턴입니다`);
+            schedule(() => {
+              busy = false;
+              syncUI();
+            }, 740);
+            return;
+          }
+
+          setBanner(outcome.msg);
+          syncUI();
+          schedule(cpuStep, 700);
+        });
+      };
+
+      const onPlayerRoll = () => {
+        if (ended) {
+          openMatch({ isRestartFromHub: false });
+          return;
+        }
+        if (busy || turn !== "player") return;
+        rollDiceValues((vals) => {
+          const outcome = evaluateDiceOutcome(vals, "player");
+          if (outcome.action === "turnEnd") {
+            schedule(() => {
+              syncUI();
+              cpuStep();
+            }, 820);
+            return;
+          }
+          busy = false;
+          setBanner(outcome.msg, "ok");
+          syncUI();
+        });
+      };
+
+      const onPlayerHold = () => {
+        if (ended) {
+          showSetup({ fromPopState: false });
+          return;
+        }
+        if (busy || turn !== "player" || turnPot === 0 || mustRollAgain) return;
+        playerScore += turnPot;
+        const banked = turnPot;
+        if (playerScore >= targetScore) {
+          finishMatch("player");
+          return;
+        }
+        resetTurnState("cpu");
+        busy = true;
+        triggerFlash("ok");
+        setBanner(`+${banked}점 저장! 컴퓨터 턴입니다`, "ok");
+        syncUI();
+        schedule(() => {
+          syncUI();
+          cpuStep();
+        }, 720);
+      };
+
+      const openMatch = ({ isRestartFromHub = false } = {}) => {
+        closeModal();
+        clearTimers();
+        playerScore = 0;
+        cpuScore = 0;
+        resetTurnState("player");
+        diceValues = [1, 1];
+        busy = false;
+        ended = false;
+        sessionStartTime = performance.now();
+        setupView.classList.add("pg-hidden");
+        playView.classList.remove("pg-hidden");
+        subtitleEl.textContent = `${diceCount}주사위 · 목표 ${targetScore}점`;
+        renderDice([1, 1], "normal");
+        setBanner("주사위를 굴려 점수를 모아보세요");
+        pushPlayHistory();
+        if (!isRestartFromHub) {
+          sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
+        }
+        syncUI();
+      };
+
+      const showSetup = ({ fromPopState = false } = {}) => {
+        closeModal();
+        clearTimers();
+        busy = false;
+        setupView.classList.remove("pg-hidden");
+        playView.classList.add("pg-hidden");
+        subtitleEl.textContent = "2주사위 하드코어 · 더블 연굴";
+        if (!fromPopState && pushedPlayState) {
+          pushedPlayState = false;
+          ignoringPopState = true;
+          try { window.history.back(); } catch { ignoringPopState = false; }
+          schedule(() => { ignoringPopState = false; }, 120);
+        } else {
+          pushedPlayState = false;
+        }
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+      };
+
+      modeBtns.forEach((b) => b.addEventListener("click", () => {
+        diceCount = Number(b.dataset.mode);
+        if (diceCount === 2 && targetScore < 150) targetScore = 150;
+        syncUI();
+      }));
+      goalBtns.forEach((b) => b.addEventListener("click", () => {
+        targetScore = Number(b.dataset.goal);
+        syncUI();
+      }));
+      startBtn.addEventListener("click", () => openMatch());
+      rollBtn.addEventListener("click", onPlayerRoll);
+      holdBtn.addEventListener("click", onPlayerHold);
+
+      const onPopState = () => {
+        if (ignoringPopState) {
+          ignoringPopState = false;
+          return;
+        }
+        if (pushedPlayState) {
+          pushedPlayState = false;
+          showSetup({ fromPopState: true });
+        }
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "HUB_RESTART") {
+          openMatch({ isRestartFromHub: true });
+        } else if (
+          msg.type === "HUB_BACK_TO_INTRO" ||
+          msg.type === "HUB_BACK" ||
+          msg.type === "HUB_PREV" ||
+          msg.type === "HUB_BACK_TO_SETUP"
+        ) {
+          showSetup({ fromPopState: false });
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      window.addEventListener("popstate", onPopState);
+      window.addEventListener("message", onHubMessage);
+
+      renderDice(diceValues, "normal");
+      syncUI();
+
+      return {
+        cleanup: () => {
+          closeModal();
+          clearTimers();
+          window.removeEventListener("popstate", onPopState);
+          window.removeEventListener("message", onHubMessage);
+        }
+      };
+    }
+
+    const rootEl = document.getElementById("pigDiceRoot");
+    const instance = mountPigDiceGame(rootEl);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>
