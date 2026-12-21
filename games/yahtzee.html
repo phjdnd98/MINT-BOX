@@ -3,45 +3,52 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>야찌</title>
+  <title>요트다이스</title>
   <style>
     :root {
       --bg: #ffffff;
-      --surface: #f7f8fa;
-      --surface-2: #eef0f4;
-      --text: #111318;
-      --text-secondary: #3b404c;
-      --text-muted: #6b7280;
-      --border: #e5e8ef;
-      --border-strong: #cfd6e2;
-      --accent: #111318;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
       --accent-text: #ffffff;
-      --ok: #067647;
-      --ok-soft: rgba(6, 118, 71, 0.12);
-      --pip: #111318;
-      --pip-one: #d92d20;
-      --radius-sm: 10px;
-      --radius-md: 14px;
+      --ok: #059669;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --pip: #14362c;
+      --pip-one: #dc2626;
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
     }
 
     html[data-theme="dark"] {
-      --bg: #121715;
-      --surface: #19211e;
-      --surface-2: #222c28;
-      --text: #f3f7f5;
-      --text-secondary: #c5d1cc;
-      --text-muted: #8a9992;
-      --border: #26332e;
-      --border-strong: #354740;
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
       --accent: #34d399;
-      --accent-text: #0b1713;
-      --ok: #12b76a;
-      --ok-soft: rgba(18, 183, 106, 0.16);
-      --pip: #f3f7f5;
-      --pip-one: #f04438;
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.18);
+      --pip: #eefaf6;
+      --pip-one: #f87171;
     }
 
     *, *::before, *::after {
@@ -89,25 +96,85 @@
       max-width: 520px;
       height: 100dvh;
       margin: 0 auto;
-      padding: calc(8px + var(--safe-top)) 12px calc(10px + var(--safe-bottom));
+      padding: calc(10px + var(--safe-top)) 14px calc(12px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen-view {
+      flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      overflow: hidden;
+      animation: screenFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Setup Screen */
+    .setup-view {
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .title-block {
+      flex-shrink: 0;
+      text-align: center;
+      padding: 2px 0 4px;
+    }
+
+    .title-ko {
+      margin: 0;
+      font-size: clamp(30px, 8vw, 38px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: var(--accent-dark);
+    }
+
+    .title-en {
+      margin: 4px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-transform: uppercase;
     }
 
     .help-panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 12px 14px;
+      padding: 13px 15px;
     }
 
-    .help-title {
-      margin: 0 0 6px;
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 7px;
       font-size: 13.5px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text);
+    }
+
+    .section-icon {
+      width: 17px;
+      height: 17px;
+      color: var(--accent-dark);
+      flex-shrink: 0;
     }
 
     .help-list {
@@ -123,63 +190,56 @@
 
     .start-btn {
       width: 100%;
-      min-height: 46px;
-      border-radius: var(--radius-sm);
+      min-height: 52px;
+      border-radius: var(--radius-md);
       background: var(--accent);
       color: var(--accent-text);
-      border-color: var(--accent);
-      font-size: 15px;
-      font-weight: 700;
+      border-color: var(--accent-dark);
+      font-size: 16px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
     }
 
-    /* 상단 진행 바 & 지표 */
+    .start-btn:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
+    .play-icon {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    /* 상단 지표 (프레임·바 제거, 가로 우측 정렬) */
     .play-top {
       flex-shrink: 0;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 8px 12px;
+      padding: 2px 4px;
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .play-meta {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
       align-items: center;
-      gap: 6px;
+      justify-content: flex-end;
+      gap: 14px;
     }
 
     .stat-box {
-      text-align: center;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
     }
 
     .stat-k {
-      font-size: 10.5px;
+      font-size: 11.5px;
+      font-weight: 700;
       color: var(--text-muted);
     }
 
     .stat-v {
       font-size: 14px;
       font-weight: 800;
-      margin-top: 1px;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 5px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      border-radius: 999px;
-      transition: width 0.18s ease;
+      color: var(--text);
     }
 
     /* 주사위 영역 */
@@ -188,7 +248,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 8px 10px;
+      padding: 9px 10px;
       display: flex;
       flex-direction: column;
       gap: 7px;
@@ -218,23 +278,19 @@
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
       place-items: center;
-      box-shadow: 0 2px 5px rgba(17, 19, 24, 0.05);
+      box-shadow: 0 2px 5px rgba(16, 185, 129, 0.08);
+      transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
     }
 
     .die-face.held {
-      border-color: var(--accent);
-      background: var(--surface-2);
+      border-color: var(--accent-dark);
+      background: var(--accent-soft);
       box-shadow: inset 0 0 0 1.5px var(--accent);
     }
 
     .die-face.rolling {
-      animation: dieShake 0.18s ease;
-    }
-
-    @keyframes dieShake {
-      0% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-2px) rotate(-4deg); }
-      100% { transform: translateY(0) rotate(0deg); }
+      border-color: var(--accent);
+      background: var(--surface-soft);
     }
 
     .pip {
@@ -243,10 +299,6 @@
       border-radius: 50%;
       background: var(--pip);
       opacity: 0;
-    }
-
-    .pip.on {
-      opacity: 1;
     }
 
     .die-face.face-1 .pip.p5 {
@@ -274,24 +326,24 @@
     }
 
     .hold-tag.active {
-      color: var(--accent);
+      color: var(--accent-dark);
     }
 
     .roll-btn {
       width: 100%;
-      min-height: 36px;
+      min-height: 38px;
       background: var(--accent);
       color: var(--accent-text);
-      border-color: var(--accent);
+      border-color: var(--accent-dark);
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     /* 점수표 & 확인 영역 */
     .score-panel {
       flex: 1;
       min-height: 0;
-      background: var(--surface);
+      background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 8px 10px;
@@ -330,19 +382,19 @@
 
     .score-row-btn.selectable:hover:not(:disabled) {
       border-color: var(--accent);
-      background: var(--surface-2);
+      background: var(--surface);
     }
 
     .score-row-btn.picked {
-      background: var(--surface-2);
-      border-color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent-dark);
       box-shadow: inset 0 0 0 1px var(--accent);
     }
 
     .score-row-btn.filled {
       background: var(--surface-2);
       border-color: var(--border);
-      opacity: 0.88;
+      opacity: 0.9;
     }
 
     .cat-name {
@@ -365,7 +417,7 @@
     }
 
     .cat-pts.picked-pts {
-      color: var(--accent);
+      color: var(--accent-dark);
       font-weight: 800;
     }
 
@@ -393,22 +445,168 @@
       padding: 0 16px;
       background: var(--accent);
       color: var(--accent-text);
-      border-color: var(--accent);
+      border-color: var(--accent-dark);
       font-size: 12.5px;
       font-weight: 800;
       flex-shrink: 0;
     }
 
-    .result-banner {
-      flex-shrink: 0;
-      padding: 8px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--ok-soft);
-      border: 1px solid var(--ok);
-      color: var(--ok);
-      font-size: 12.5px;
-      font-weight: 800;
+    /* 종료 팝업 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.42);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: backdropFadeIn 0.22s ease both;
+    }
+
+    @keyframes backdropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 20px 20px;
       text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.22);
+      animation: modalPopIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+    }
+
+    @keyframes modalPopIn {
+      from {
+        opacity: 0;
+        transform: scale(0.86) translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .trophy-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.08) 70%, transparent 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .trophy-icon {
+      width: 48px;
+      height: 48px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .modal-subtitle {
+      margin: 6px 0 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .modal-stats {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .modal-stats::after {
+      content: "";
+      position: absolute;
+      top: 16%;
+      bottom: 16%;
+      left: 50%;
+      width: 1px;
+      background: var(--border-strong);
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .stat-icon {
+      width: 14px;
+      height: 14px;
+      color: var(--accent-dark);
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      font-size: 14.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .modal-btn.home {
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .modal-btn.retry {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-dark);
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-svg {
+      width: 16px;
+      height: 16px;
     }
   </style>
 </head>
@@ -422,6 +620,8 @@
     const HUB_GAME_ID = "yahtzee";
     const INITIAL_ROLL_COUNT = 1;
     const MAX_REROLL_COUNT = 2;
+    const ROLL_ANIM_MS = 360;
+    const ROLL_TICK_MS = 85;
 
     const UPPER_CATS = [
       { id: "ones",   label: "1 (에이스)", face: 1 },
@@ -438,7 +638,7 @@
       { id: "fullHouse",     label: "풀하우스" },
       { id: "smallStraight", label: "스몰 스트레이트" },
       { id: "largeStraight", label: "라지 스트레이트" },
-      { id: "yahtzee",       label: "야찌(5개)" }
+      { id: "yahtzee",       label: "요트(5개)" }
     ];
 
     const ALL_CATS = [...UPPER_CATS, ...LOWER_CATS];
@@ -495,6 +695,8 @@
 
     function mountYahtzeeGame(rootEl, hooks = {}) {
       let rollAnimId = null;
+      let rollTickId = null;
+      let popIgnoreTimerId = null;
       let screen = "setup";           // "setup" | "play"
 
       let dice = [6, 6, 6, 6, 6];
@@ -504,14 +706,35 @@
       let selectedCatId = null;
       let scores = {};
       let isRolling = false;
+      let rollingMask = [false, false, false, false, false];
       let finished = false;
       let gameStartedSent = false;
       let sessionStartTime = 0;
+      let pushedPlayState = false;
+      let ignoringPopState = false;
+      let playDom = null;
 
       const clearTimers = () => {
         if (rollAnimId !== null) {
           window.clearTimeout(rollAnimId);
           rollAnimId = null;
+        }
+        if (rollTickId !== null) {
+          window.clearInterval(rollTickId);
+          rollTickId = null;
+        }
+        if (popIgnoreTimerId !== null) {
+          window.clearTimeout(popIgnoreTimerId);
+          popIgnoreTimerId = null;
+        }
+      };
+
+      const pushPlayHistory = () => {
+        if (!pushedPlayState) {
+          try {
+            window.history.pushState({ yahtzeePlay: true }, "", window.location.href);
+            pushedPlayState = true;
+          } catch {}
         }
       };
 
@@ -535,12 +758,13 @@
       const resetTurnState = () => {
         dice = [6, 6, 6, 6, 6];
         held = [false, false, false, false, false];
+        rollingMask = [false, false, false, false, false];
         initialRollsLeft = INITIAL_ROLL_COUNT;
         rerollsLeft = MAX_REROLL_COUNT;
         selectedCatId = null;
       };
 
-      const initRound = () => {
+      const initRound = ({ isRestart = false } = {}) => {
         clearTimers();
         resetTurnState();
         scores = {};
@@ -549,27 +773,55 @@
         gameStartedSent = false;
         sessionStartTime = performance.now();
         screen = "play";
-        render();
+        if (!isRestart) {
+          pushPlayHistory();
+        }
+        mountPlayView();
       };
 
       const startGame = () => {
-        initRound();
+        initRound({ isRestart: false });
       };
 
       const restartRound = () => {
         if (screen !== "play") return;
-        initRound();
+        initRound({ isRestart: true });
       };
 
-      const backToSetup = () => {
+      const onGoMainHome = () => {
+        clearTimers();
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("HUB_GO_MAIN");
+      };
+
+      const backToSetup = ({ fromPopState = false } = {}) => {
         clearTimers();
         screen = "setup";
         isRolling = false;
+        rollingMask = [false, false, false, false, false];
         finished = false;
         selectedCatId = null;
         gameStartedSent = false;
-        render();
-        sendToHub("HUB_GAME_ENDED");
+        playDom = null;
+
+        if (!fromPopState && pushedPlayState) {
+          pushedPlayState = false;
+          ignoringPopState = true;
+          try {
+            window.history.back();
+          } catch {
+            ignoringPopState = false;
+          }
+          popIgnoreTimerId = window.setTimeout(() => {
+            ignoringPopState = false;
+            popIgnoreTimerId = null;
+          }, 120);
+        } else {
+          pushedPlayState = false;
+        }
+
+        renderSetup();
+        sendToHub("HUB_GAME_ENDED", { hasOptions: false, backToOptions: false });
       };
 
       const rollDice = () => {
@@ -581,44 +833,58 @@
 
         if (!gameStartedSent) {
           gameStartedSent = true;
-          sendToHub("HUB_GAME_STARTED");
+          sendToHub("HUB_GAME_STARTED", { hasOptions: false, backToOptions: true });
+        }
+
+        if (hasInitial) {
+          initialRollsLeft = 0;
+          rollingMask = [true, true, true, true, true];
+        } else {
+          rerollsLeft -= 1;
+          rollingMask = held.map((isHeld) => !isHeld);
+        }
+
+        const finalDice = dice.slice();
+        for (let i = 0; i < 5; i++) {
+          if (rollingMask[i]) {
+            finalDice[i] = randomDie();
+            dice[i] = randomDie();
+          }
         }
 
         isRolling = true;
-        if (hasInitial) {
-          initialRollsLeft = 0;
+        syncPlayDom();
+
+        clearTimers();
+        rollTickId = window.setInterval(() => {
           for (let i = 0; i < 5; i++) {
-            dice[i] = randomDie();
-          }
-        } else {
-          rerollsLeft -= 1;
-          for (let i = 0; i < 5; i++) {
-            if (!held[i]) {
+            if (rollingMask[i]) {
               dice[i] = randomDie();
             }
           }
-        }
+          syncDiceDom();
+        }, ROLL_TICK_MS);
 
-        render();
-        clearTimers();
         rollAnimId = window.setTimeout(() => {
-          rollAnimId = null;
+          clearTimers();
+          dice = finalDice;
+          rollingMask = [false, false, false, false, false];
           isRolling = false;
-          render();
-        }, 180);
+          syncPlayDom();
+        }, ROLL_ANIM_MS);
       };
 
       const toggleHold = (idx) => {
         if (finished || isRolling || initialRollsLeft > 0) return;
         held[idx] = !held[idx];
-        render();
+        syncPlayDom();
       };
 
       const selectCategory = (catId) => {
         if (finished || isRolling || initialRollsLeft > 0) return;
         if (typeof scores[catId] === "number") return;
         selectedCatId = selectedCatId === catId ? null : catId;
-        render();
+        syncPlayDom();
       };
 
       const confirmCategory = () => {
@@ -632,12 +898,13 @@
         if (doneCount >= ALL_CATS.length) {
           finished = true;
           held = [false, false, false, false, false];
+          rollingMask = [false, false, false, false, false];
           initialRollsLeft = 0;
           rerollsLeft = 0;
           const finalScore = getTotalScore();
           const bonus = getUpperBonus();
           const durationSec = Math.max(0, Math.round((performance.now() - sessionStartTime) / 1000));
-          render();
+          syncPlayDom();
 
           sendToHub("HUB_GAME_ENDED");
           sendToHub("GAME_RESULT", {
@@ -660,11 +927,10 @@
         }
 
         resetTurnState();
-        render();
+        syncPlayDom();
       };
 
       const renderDieHtml = (val, idx) => {
-        const isHeld = held[idx];
         const pips = Array.from({ length: 9 }, (_, pIdx) => {
           const pos = pIdx + 1;
           return `<span class="pip p${pos}"></span>`;
@@ -674,40 +940,138 @@
           <div class="die-wrap">
             <button
               type="button"
-              class="die-face face-${val} ${isHeld ? "held" : ""} ${isRolling && (!isHeld || initialRollsLeft > 0) ? "rolling" : ""}"
+              class="die-face face-${val}"
               data-die-idx="${idx}"
-              aria-label="${idx + 1}번 주사위 눈 ${val}, ${isHeld ? "고정됨" : "고정 안 됨"}"
-              ${finished || initialRollsLeft > 0 ? "disabled" : ""}
             >${pips}</button>
-            <span class="hold-tag ${isHeld ? "active" : ""}">${isHeld ? "HOLD" : ""}</span>
+            <span class="hold-tag" data-hold-tag="${idx}"></span>
           </div>
         `;
       };
 
-      const renderSetup = () => {
-        rootEl.innerHTML = `
-          <section class="help-panel" aria-label="게임 방법">
-            <h2 class="help-title">게임 방법</h2>
-            <ul class="help-list">
-              <li>주사위 눈이 모두 6인 상태로 시작하며, 먼저 <strong>굴리기</strong>를 한 번 누른 뒤 <strong>다시 굴리기(2회)</strong>를 사용할 수 있습니다.</li>
-              <li>원하는 주사위를 눌러 고정(HOLD)한 채 다시 굴리고, 족보 칸을 누른 뒤 <strong>확인</strong> 버튼을 눌러 점수를 확정합니다.</li>
-              <li>12개 족보를 모두 채우면 종료되며, 상단(1~6) 합계가 63점 이상이면 보너스 35점이 추가됩니다.</li>
-            </ul>
-          </section>
+      const syncDiceDom = () => {
+        if (!playDom) return;
+        playDom.diceButtons.forEach((btn, idx) => {
+          const val = dice[idx];
+          const isHeld = held[idx];
+          const isSpinning = isRolling && rollingMask[idx];
 
-          <button type="button" id="btnStartYahtzee" class="start-btn">시작 (싱글 모드)</button>
-        `;
+          btn.className = `die-face face-${val} ${isHeld ? "held" : ""} ${isSpinning ? "rolling" : ""}`.trim();
+          btn.disabled = finished || isRolling || initialRollsLeft > 0;
+          btn.setAttribute("aria-label", `${idx + 1}번 주사위 눈 ${val}, ${isHeld ? "고정됨" : "고정 안 됨"}`);
 
-        rootEl.querySelector("#btnStartYahtzee").addEventListener("click", startGame);
+          const tag = playDom.holdTags[idx];
+          if (tag) {
+            tag.textContent = isHeld ? "HOLD" : "";
+            tag.classList.toggle("active", isHeld);
+          }
+        });
       };
 
-      const renderPlay = () => {
-        const filled = getFilledCount();
-        const turnDisplay = finished ? ALL_CATS.length : Math.min(filled + 1, ALL_CATS.length);
-        const progressPct = Math.round((filled / ALL_CATS.length) * 100);
+      const syncScoreDom = () => {
+        if (!playDom) return;
+        const upperSum = getUpperSum();
+        const upperBonus = getUpperBonus();
+
+        playDom.catButtons.forEach((btn) => {
+          const catId = btn.dataset.cat;
+          const isSaved = typeof scores[catId] === "number";
+          const isPicked = !isSaved && selectedCatId === catId;
+          const pts = isSaved ? scores[catId] : calcScore(catId, dice);
+          const canPick = !finished && !isRolling && initialRollsLeft === 0 && !isSaved;
+
+          btn.className = `score-row-btn ${isSaved ? "filled" : isPicked ? "picked" : "selectable"}`;
+          btn.disabled = !canPick;
+
+          const ptsEl = btn.querySelector(".cat-pts");
+          if (ptsEl) {
+            ptsEl.className = `cat-pts ${isSaved ? "saved" : isPicked ? "picked-pts" : "preview"}`;
+            ptsEl.textContent = isSaved ? `${pts}점` : `+${pts}`;
+          }
+        });
+
+        playDom.bonusSummary.textContent = `상단 ${upperSum}/63 · 보너스 +${upperBonus}점`;
+        playDom.confirmBtn.disabled = finished || isRolling || initialRollsLeft > 0 || !selectedCatId;
+      };
+
+      const syncModalDom = () => {
+        if (!playDom) return;
+        const existing = playDom.modalSlot.querySelector(".modal-backdrop");
+        if (!finished) {
+          if (existing) existing.remove();
+          return;
+        }
+        if (existing) return;
+
         const totalScore = getTotalScore();
         const upperSum = getUpperSum();
         const upperBonus = getUpperBonus();
+
+        playDom.modalSlot.innerHTML = `
+          <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="endModalTitle">
+            <div class="modal-card">
+              <div class="trophy-wrap" aria-hidden="true">
+                <svg class="trophy-icon" viewBox="0 0 64 64" fill="none">
+                  <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
+                  <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+                  <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
+                  <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+                  <polygon points="32 19 34.4 23.8 39.7 24.6 35.8 28.3 36.7 33.6 32 31.1 27.3 33.6 28.2 28.3 24.3 24.6 29.6 23.8 32 19" fill="#FEF3C7"/>
+                </svg>
+              </div>
+              <h2 id="endModalTitle" class="modal-title">${totalScore}점 달성!</h2>
+              <p class="modal-subtitle">12개 족보를 모두 채웠어요.</p>
+
+              <div class="modal-stats">
+                <div class="stat-item">
+                  <span class="stat-label">
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    상단 합계
+                  </span>
+                  <span class="stat-value">${upperSum}/63</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    보너스
+                  </span>
+                  <span class="stat-value">+${upperBonus}점</span>
+                </div>
+              </div>
+
+              <div class="modal-actions">
+                <button type="button" id="btnModalHome" class="modal-btn home">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 3.2 3 10.6v9.9a1.5 1.5 0 0 0 1.5 1.5H9v-6.5h6V22h4.5a1.5 1.5 0 0 0 1.5-1.5v-9.9L12 3.2z"/>
+                  </svg>
+                  홈으로
+                </button>
+                <button type="button" id="btnModalRetry" class="modal-btn retry">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+                    <polyline points="21 3 21 8 16 8"></polyline>
+                  </svg>
+                  다시하기
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        playDom.modalSlot.querySelector("#btnModalHome").addEventListener("click", onGoMainHome);
+        playDom.modalSlot.querySelector("#btnModalRetry").addEventListener("click", restartRound);
+      };
+
+      const syncPlayDom = () => {
+        if (!playDom) return;
+        const filled = getFilledCount();
+        const turnDisplay = finished ? ALL_CATS.length : Math.min(filled + 1, ALL_CATS.length);
+        playDom.scoreVal.textContent = `${getTotalScore()}점`;
+        playDom.turnVal.textContent = `${turnDisplay}/${ALL_CATS.length}`;
 
         let rollBtnLabel = "점수표에서 칸 선택";
         let rollBtnDisabled = true;
@@ -719,115 +1083,142 @@
             rollBtnLabel = `다시 굴리기 (${rerollsLeft}회 남음)`;
             rollBtnDisabled = false;
           }
+        } else if (isRolling) {
+          rollBtnLabel = "굴리는 중...";
         }
+        playDom.rollBtn.textContent = rollBtnLabel;
+        playDom.rollBtn.disabled = rollBtnDisabled;
 
-        const renderCatButton = (cat) => {
-          const isSaved = typeof scores[cat.id] === "number";
-          const isPicked = !isSaved && selectedCatId === cat.id;
-          const pts = isSaved ? scores[cat.id] : calcScore(cat.id, dice);
-          const canPick = !finished && !isRolling && initialRollsLeft === 0 && !isSaved;
+        syncDiceDom();
+        syncScoreDom();
+        syncModalDom();
+      };
 
-          return `
-            <button
-              type="button"
-              class="score-row-btn ${isSaved ? "filled" : isPicked ? "picked" : "selectable"}"
-              data-cat="${cat.id}"
-              ${canPick ? "" : "disabled"}
-            >
-              <span class="cat-name">${cat.label}</span>
-              <span class="cat-pts ${isSaved ? "saved" : isPicked ? "picked-pts" : "preview"}">${isSaved ? `${pts}점` : `+${pts}`}</span>
-            </button>
-          `;
-        };
-
-        const canConfirm = !finished && !isRolling && initialRollsLeft === 0 && Boolean(selectedCatId);
-
+      const renderSetup = () => {
+        playDom = null;
         rootEl.innerHTML = `
-          <section class="play-top">
-            <div class="play-meta">
-              <div class="stat-box">
-                <div class="stat-k">턴 진행</div>
-                <div class="stat-v">${turnDisplay}/${ALL_CATS.length}</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-k">총점</div>
-                <div class="stat-v">${totalScore}점</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-k">다시 굴리기</div>
-                <div class="stat-v">${finished ? 0 : rerollsLeft}회</div>
-              </div>
-            </div>
-            <div class="progress-track" aria-hidden="true">
-              <div class="progress-fill" style="width:${progressPct}%;"></div>
-            </div>
-          </section>
+          <div class="screen-view setup-view">
+            <header class="title-block">
+              <h1 class="title-ko">요트다이스</h1>
+              <p class="title-en">YACHT DICE</p>
+            </header>
 
-          <section class="dice-panel">
-            <div class="dice-row">
-              ${dice.map((val, idx) => renderDieHtml(val, idx)).join("")}
-            </div>
-            <button
-              type="button"
-              id="btnRollDice"
-              class="roll-btn"
-              ${rollBtnDisabled ? "disabled" : ""}
-            >${rollBtnLabel}</button>
-          </section>
+            <section class="help-panel" aria-label="게임 방법">
+              <h2 class="section-head">
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                게임 방법
+              </h2>
+              <ul class="help-list">
+                <li>주사위 눈이 모두 6인 상태로 시작하며, 먼저 <strong>굴리기</strong>를 한 번 누른 뒤 <strong>다시 굴리기(2회)</strong>를 사용할 수 있습니다.</li>
+                <li>원하는 주사위를 눌러 고정(HOLD)한 채 다시 굴리고, 족보 칸을 누른 뒤 <strong>확인</strong> 버튼을 눌러 점수를 확정합니다.</li>
+                <li>12개 족보를 모두 채우면 종료되며, 상단(1~6) 합계가 63점 이상이면 보너스 35점이 추가됩니다.</li>
+              </ul>
+            </section>
 
-          <section class="score-panel">
-            <div class="score-section-label">상단 항목 (63점 이상 +35점)</div>
-            <div class="score-grid">
-              ${UPPER_CATS.map(renderCatButton).join("")}
-            </div>
-
-            <div class="score-section-label">하단 족보 항목</div>
-            <div class="score-grid">
-              ${LOWER_CATS.map(renderCatButton).join("")}
-            </div>
-
-            <div class="score-footer">
-              <span class="bonus-summary">상단 ${upperSum}/63 · 보너스 +${upperBonus}점</span>
-              <button
-                type="button"
-                id="btnConfirmCat"
-                class="confirm-btn"
-                ${canConfirm ? "" : "disabled"}
-              >확인</button>
-            </div>
-          </section>
-
-          ${finished ? `
-            <div class="result-banner">게임 완료! 최종 점수 ${totalScore}점</div>
-          ` : ""}
+            <button type="button" id="btnStartYahtzee" class="start-btn">
+              <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              시작
+            </button>
+          </div>
         `;
 
-        rootEl.querySelectorAll("[data-die-idx]").forEach((btn) => {
+        rootEl.querySelector("#btnStartYahtzee").addEventListener("click", startGame);
+      };
+
+      const mountPlayView = () => {
+        const renderCatButton = (cat) => `
+          <button type="button" class="score-row-btn selectable" data-cat="${cat.id}">
+            <span class="cat-name">${cat.label}</span>
+            <span class="cat-pts preview">+0</span>
+          </button>
+        `;
+
+        rootEl.innerHTML = `
+          <div class="screen-view">
+            <section class="play-top">
+              <div class="stat-box">
+                <span class="stat-k">총점</span>
+                <span id="hudScoreVal" class="stat-v">0점</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-k">턴 진행</span>
+                <span id="hudTurnVal" class="stat-v">1/12</span>
+              </div>
+            </section>
+
+            <section class="dice-panel">
+              <div class="dice-row">
+                ${dice.map((val, idx) => renderDieHtml(val, idx)).join("")}
+              </div>
+              <button type="button" id="btnRollDice" class="roll-btn">굴리기</button>
+            </section>
+
+            <section class="score-panel">
+              <div class="score-section-label">상단 항목 (63점 이상 +35점)</div>
+              <div class="score-grid">
+                ${UPPER_CATS.map(renderCatButton).join("")}
+              </div>
+
+              <div class="score-section-label">하단 족보 항목</div>
+              <div class="score-grid">
+                ${LOWER_CATS.map(renderCatButton).join("")}
+              </div>
+
+              <div class="score-footer">
+                <span id="bonusSummary" class="bonus-summary">상단 0/63 · 보너스 +0점</span>
+                <button type="button" id="btnConfirmCat" class="confirm-btn" disabled>확인</button>
+              </div>
+            </section>
+          </div>
+          <div id="yahtzeeModalSlot"></div>
+        `;
+
+        playDom = {
+          scoreVal: rootEl.querySelector("#hudScoreVal"),
+          turnVal: rootEl.querySelector("#hudTurnVal"),
+          diceButtons: Array.from(rootEl.querySelectorAll("[data-die-idx]")),
+          holdTags: Array.from(rootEl.querySelectorAll("[data-hold-tag]")),
+          rollBtn: rootEl.querySelector("#btnRollDice"),
+          catButtons: Array.from(rootEl.querySelectorAll("[data-cat]")),
+          bonusSummary: rootEl.querySelector("#bonusSummary"),
+          confirmBtn: rootEl.querySelector("#btnConfirmCat"),
+          modalSlot: rootEl.querySelector("#yahtzeeModalSlot")
+        };
+
+        playDom.diceButtons.forEach((btn) => {
           btn.addEventListener("click", () => {
             toggleHold(Number(btn.dataset.dieIdx));
           });
         });
 
-        const rollBtn = rootEl.querySelector("#btnRollDice");
-        if (rollBtn) {
-          rollBtn.addEventListener("click", rollDice);
-        }
+        playDom.rollBtn.addEventListener("click", rollDice);
 
-        rootEl.querySelectorAll("[data-cat]").forEach((btn) => {
+        playDom.catButtons.forEach((btn) => {
           btn.addEventListener("click", () => {
             selectCategory(btn.dataset.cat);
           });
         });
 
-        const confirmBtn = rootEl.querySelector("#btnConfirmCat");
-        if (confirmBtn) {
-          confirmBtn.addEventListener("click", confirmCategory);
-        }
+        playDom.confirmBtn.addEventListener("click", confirmCategory);
+
+        syncPlayDom();
       };
 
-      const render = () => {
-        if (screen === "setup") renderSetup();
-        else renderPlay();
+      const onPopState = () => {
+        if (ignoringPopState) {
+          ignoringPopState = false;
+          return;
+        }
+        if (pushedPlayState) {
+          pushedPlayState = false;
+          backToSetup({ fromPopState: true });
+        }
       };
 
       const onHubMessage = (event) => {
@@ -836,19 +1227,30 @@
 
         if (msg.type === "HUB_RESTART") {
           restartRound();
-        } else if (msg.type === "HUB_BACK_TO_INTRO") {
-          backToSetup();
+        } else if (
+          msg.type === "HUB_BACK_TO_INTRO" ||
+          msg.type === "HUB_BACK" ||
+          msg.type === "HUB_PREV" ||
+          msg.type === "HUB_BACK_TO_SETUP"
+        ) {
+          if (screen === "play") {
+            backToSetup({ fromPopState: false });
+          } else {
+            sendToHub("HUB_RETURN_HOME");
+          }
         } else if (msg.type === "HUB_THEME") {
           document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
         }
       };
 
+      window.addEventListener("popstate", onPopState);
       window.addEventListener("message", onHubMessage);
-      render();
+      renderSetup();
 
       return {
         cleanup: () => {
           clearTimers();
+          window.removeEventListener("popstate", onPopState);
           window.removeEventListener("message", onHubMessage);
         }
       };
