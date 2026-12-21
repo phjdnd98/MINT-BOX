@@ -7,47 +7,48 @@
   <style>
     :root {
       --bg: #ffffff;
-      --surface: #f7f8fa;
-      --surface-2: #eef0f4;
-      --text: #111318;
-      --text-secondary: #3b404c;
-      --text-muted: #6b7280;
-      --border: #e5e8ef;
-      --border-strong: #cfd6e2;
-      --accent: #111318;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
       --accent-text: #ffffff;
-      --ok: #067647;
-      --ok-soft: rgba(6, 118, 71, 0.14);
-      --danger: #d92d20;
-      --danger-soft: rgba(217, 45, 32, 0.14);
-      --down: #2563eb;
-      --down-soft: rgba(37, 99, 235, 0.14);
-      --key-shadow: 0 2px 5px rgba(17, 19, 24, 0.08);
-      --radius-sm: 10px;
-      --radius-md: 14px;
+      --ok: #059669;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
     }
 
     html[data-theme="dark"] {
-      --bg: #121715;
-      --surface: #19211e;
-      --surface-2: #222c28;
-      --text: #f3f7f5;
-      --text-secondary: #c5d1cc;
-      --text-muted: #8a9992;
-      --border: #26332e;
-      --border-strong: #354740;
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
       --accent: #34d399;
-      --accent-text: #0b1713;
-      --ok: #12b76a;
-      --ok-soft: rgba(18, 183, 106, 0.18);
-      --danger: #f04438;
-      --danger-soft: rgba(240, 68, 56, 0.18);
-      --down: #60a5fa;
-      --down-soft: rgba(96, 165, 250, 0.18);
-      --key-shadow: 0 2px 6px rgba(0, 0, 0, 0.34);
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
     }
 
     *, *::before, *::after {
@@ -70,149 +71,249 @@
       overflow: hidden;
     }
 
-    .fsum-page {
-      max-width: 460px;
-      width: 100%;
-      height: 100dvh;
-      margin: 0 auto;
-      padding: calc(14px + var(--safe-top)) 16px calc(14px + var(--safe-bottom));
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    /* Setup Screen */
-    .fsum-setup {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 20px;
-      min-height: 0;
-    }
-
-    .fsum-setup-body {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .fsum-hero {
-      padding-top: 6px;
-    }
-
-    .fsum-title {
-      margin: 0 0 6px;
-      font-size: 30px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-      color: var(--text);
-    }
-
-    .fsum-subtitle {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 500;
-      line-height: 1.45;
-      color: var(--text-secondary);
-    }
-
-    .fsum-option-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .fsum-speed-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .fsum-choice-btn {
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      padding: 14px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    button {
+      font-family: inherit;
+      color: inherit;
+      font-variant-numeric: tabular-nums;
       cursor: pointer;
-      color: var(--text);
-      box-shadow: var(--key-shadow);
-      transition: transform 0.08s ease, border-color 0.12s ease, background-color 0.12s ease;
-    }
-
-    .fsum-choice-btn:active {
-      transform: scale(0.97);
-    }
-
-    .fsum-choice-btn.is-selected {
-      background: var(--surface-2);
-      border: 1px solid var(--accent);
-      box-shadow: inset 0 0 0 1.5px var(--accent);
-    }
-
-    .fsum-choice-label {
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1.2;
-      color: var(--text);
-    }
-
-    .fsum-speed-btn .fsum-choice-label {
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .fsum-cta-btn {
-      width: 100%;
-      min-height: 50px;
-      border: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
       border-radius: var(--radius-sm);
-      background: var(--accent);
-      color: var(--accent-text);
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: var(--key-shadow);
-      transition: transform 0.08s ease, opacity 0.12s ease;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
     }
 
-    .fsum-cta-btn:active:not(:disabled) {
-      transform: scale(0.98);
+    button:active:not(:disabled) {
+      transform: scale(0.96);
     }
 
-    .fsum-cta-btn:disabled {
+    button:disabled {
       opacity: 0.45;
-      box-shadow: none;
       cursor: not-allowed;
     }
 
-    /* Play Screen */
+    .fsum-page {
+      max-width: 520px;
+      width: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* 화면 전환 애니메이션 */
+    .screen-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: screenFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ========== 타이틀 / 설정 화면 ========== */
+    .fsum-setup-view {
+      justify-content: center;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+
+    .fsum-title-block {
+      flex-shrink: 0;
+      text-align: center;
+      padding: 6px 0 10px;
+    }
+
+    .fsum-title-ko {
+      margin: 0;
+      font-size: clamp(32px, 8.5vw, 42px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: var(--accent-dark);
+    }
+
+    .fsum-title-en {
+      margin: 5px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .fsum-help-panel {
+      flex: 0 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      overflow: hidden;
+    }
+
+    .fsum-section-head {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .fsum-section-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      color: var(--accent-dark);
+    }
+
+    .fsum-help-scroll {
+      overflow-y: auto;
+      min-height: 0;
+      padding-right: 4px;
+    }
+
+    .fsum-help-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .fsum-help-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    .fsum-help-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+    }
+
+    .fsum-panel {
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fsum-seg-2,
+    .fsum-seg-3 {
+      display: grid;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .fsum-seg-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .fsum-seg-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .fsum-seg-btn {
+      min-height: 40px;
+      font-size: 13.5px;
+      font-weight: 700;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 9px;
+    }
+
+    .fsum-seg-btn.is-selected {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
+    }
+
+    .fsum-start-btn {
+      flex-shrink: 0;
+      width: 100%;
+      min-height: 52px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-dark);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+    }
+
+    .fsum-start-btn:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
+    .fsum-play-icon {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    /* ========== 플레이 화면 ========== */
     .fsum-play {
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      min-height: 0;
     }
 
     .fsum-topbar {
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
       align-items: center;
-      min-height: 28px;
-      gap: 12px;
-      font-size: 12px;
+      min-height: 26px;
+      padding: 0 4px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--text-muted);
       flex-shrink: 0;
     }
 
+    .fsum-progress-text {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent-dark);
+    }
+
     .fsum-top-stat strong {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--text);
       margin-left: 4px;
@@ -224,42 +325,9 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 14px 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .fsum-progress-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .fsum-progress-head {
-      display: flex;
-      justify-content: flex-start;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .fsum-progress-track {
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      overflow: hidden;
-    }
-
-    .fsum-progress-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: var(--accent);
-      transition: width 0.16s ease;
     }
 
     .fsum-stage-box {
@@ -274,7 +342,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 6px;
+      gap: 8px;
       transition: background-color 0.16s ease, border-color 0.16s ease;
     }
 
@@ -288,20 +356,16 @@
       border-color: var(--danger);
     }
 
-    .fsum-stage-box.is-info {
-      background: var(--down-soft);
-      border-color: var(--down);
-    }
-
     .fsum-flash-num {
-      font-size: 56px;
+      font-size: 60px;
       font-weight: 900;
       line-height: 1.05;
       letter-spacing: -0.03em;
       color: var(--text);
       opacity: 0;
-      transform: scale(0.88);
-      transition: opacity 0.11s ease, transform 0.11s ease;
+      transform: scale(0.9);
+      transition: opacity 0.1s ease, transform 0.1s ease;
+      will-change: opacity, transform;
     }
 
     .fsum-flash-num.is-visible {
@@ -310,10 +374,16 @@
     }
 
     .fsum-main-feedback {
-      font-size: 25px;
+      font-size: 30px;
       font-weight: 900;
       line-height: 1.15;
       color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .fsum-main-feedback.is-answer-num {
+      font-size: 48px;
+      color: var(--accent-dark);
     }
 
     .fsum-stage-box.is-ok .fsum-main-feedback {
@@ -324,135 +394,72 @@
       color: var(--danger);
     }
 
-    .fsum-stage-box.is-info .fsum-main-feedback {
-      color: var(--down);
-    }
-
     .fsum-sub-feedback {
       font-size: 13px;
       font-weight: 600;
-      line-height: 1.35;
+      line-height: 1.4;
       color: var(--text-secondary);
       max-width: 100%;
       word-break: keep-all;
     }
 
-    /* Input & Action Row */
-    .fsum-input-row {
+    /* 다시보기 / 정답보기 버튼 전체 너비 50:50 배치 */
+    .fsum-action-row {
       display: grid;
-      grid-template-columns: 1fr auto auto;
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
-      align-items: stretch;
       flex-shrink: 0;
     }
 
-    .fsum-input-display {
-      min-height: 48px;
-      padding: 0 14px;
-      border-radius: var(--radius-sm);
-      background: var(--bg);
-      border: 1.5px solid var(--border-strong);
-      box-shadow: var(--key-shadow);
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    .fsum-input-display.is-focused {
-      border-color: var(--accent);
-    }
-
-    .fsum-input-value {
-      font-size: 25px;
-      font-weight: 800;
-      line-height: 1.15;
-      color: var(--text);
-      text-align: right;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
     .fsum-sub-action-btn {
-      min-height: 48px;
+      width: 100%;
+      min-height: 44px;
       padding: 0 12px;
       border-radius: var(--radius-sm);
-      background: var(--surface);
+      background: var(--surface-soft);
       border: 1px solid var(--border-strong);
       color: var(--text);
       font-size: 14px;
       font-weight: 700;
-      cursor: pointer;
-      box-shadow: var(--key-shadow);
       white-space: nowrap;
-      transition: transform 0.08s ease, opacity 0.12s ease, background-color 0.12s ease;
-    }
-
-    .fsum-sub-action-btn:active:not(:disabled) {
-      transform: scale(0.97);
-      background: var(--surface-2);
-    }
-
-    .fsum-sub-action-btn:disabled {
-      opacity: 0.45;
-      box-shadow: none;
-      cursor: not-allowed;
     }
 
     /* Keypad */
     .fsum-keypad {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 7px;
       flex-shrink: 0;
     }
 
     .fsum-key {
       min-height: 48px;
       border-radius: var(--radius-sm);
-      background: var(--surface);
+      background: var(--bg);
       border: 1px solid var(--border-strong);
       color: var(--text);
-      font-size: 21px;
-      font-weight: 700;
+      font-size: 19px;
+      font-weight: 800;
       line-height: 1;
-      cursor: pointer;
-      box-shadow: var(--key-shadow);
+      box-shadow: 0 2px 0 var(--border);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.07s ease, opacity 0.12s ease, background-color 0.12s ease;
-    }
-
-    .fsum-key:active:not(:disabled) {
-      transform: scale(0.97);
-      background: var(--surface-2);
-    }
-
-    .fsum-key:disabled {
-      opacity: 0.45;
-      box-shadow: none;
-      cursor: not-allowed;
     }
 
     .fsum-key-back {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
-      background: var(--surface-2);
+      background: var(--surface-soft);
     }
 
     .fsum-key-confirm {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 800;
       background: var(--accent);
       color: var(--accent-text);
-      border-color: var(--accent);
-    }
-
-    .fsum-key-confirm:active:not(:disabled) {
-      background: var(--accent);
-      opacity: 0.9;
+      border-color: var(--accent-dark);
+      box-shadow: 0 2px 0 var(--accent-dark);
     }
 
     .fsum-flash-overlay {
@@ -480,6 +487,166 @@
       0% { opacity: 0.95; }
       100% { opacity: 0; }
     }
+
+    /* ========== 종료 팝업 모달 (정답 시에만 표시) ========== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.42);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: backdropFadeIn 0.22s ease both;
+    }
+
+    @keyframes backdropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 20px 20px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.22);
+      animation: modalPopIn 0.34s cubic-bezier(0.18, 0.89, 0.32, 1.24) both;
+    }
+
+    @keyframes modalPopIn {
+      from {
+        opacity: 0;
+        transform: scale(0.84) translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .trophy-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.08) 70%, transparent 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .trophy-icon {
+      width: 48px;
+      height: 48px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .modal-subtitle {
+      margin: 6px 0 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    .modal-stats {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .modal-stats::after {
+      content: "";
+      position: absolute;
+      top: 16%;
+      bottom: 16%;
+      left: 50%;
+      width: 1px;
+      background: var(--border-strong);
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .stat-icon {
+      width: 14px;
+      height: 14px;
+      color: var(--accent-dark);
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      font-size: 14.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .modal-btn.home {
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .modal-btn.retry {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-dark);
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-svg {
+      width: 16px;
+      height: 16px;
+    }
   </style>
 </head>
 <body>
@@ -494,41 +661,14 @@
     const MAX_INPUT_DIGITS = 5;
 
     const MODE_CONFIG = {
-      single: {
-        id: "single",
-        label: "한자리",
-        min: 1,
-        max: 9,
-        scale: 0.85
-      },
-      double: {
-        id: "double",
-        label: "두자리",
-        min: 1,
-        max: 99,
-        scale: 1.15
-      }
+      single: { id: "single", label: "한자리", min: 1, max: 9, scale: 0.85 },
+      double: { id: "double", label: "두자리", min: 1, max: 99, scale: 1.15 }
     };
 
     const SPEED_CONFIG = {
-      slow: {
-        id: "slow",
-        label: "느리게",
-        baseShowMs: 950,
-        baseGapMs: 220
-      },
-      normal: {
-        id: "normal",
-        label: "보통",
-        baseShowMs: 700,
-        baseGapMs: 160
-      },
-      fast: {
-        id: "fast",
-        label: "빠르게",
-        baseShowMs: 480,
-        baseGapMs: 120
-      }
+      slow: { id: "slow", label: "느리게", baseShowMs: 950, baseGapMs: 220 },
+      normal: { id: "normal", label: "보통", baseShowMs: 700, baseGapMs: 160 },
+      fast: { id: "fast", label: "빠르게", baseShowMs: 480, baseGapMs: 120 }
     };
 
     function getTiming(modeKey, speedKey) {
@@ -558,7 +698,7 @@
       let ignoringPopState = false;
 
       let screen = "setup"; // "setup" | "play"
-      let phase = "idle"; // "idle" | "flashing" | "answering" | "wrong" | "revealed" | "solved"
+      let phase = "idle";   // "idle" | "flashing" | "answering" | "wrong" | "revealed" | "solved"
       let selectedMode = "single";
       let selectedSpeed = "normal";
       let sequence = [];
@@ -567,8 +707,9 @@
       let userInput = "";
       let attemptCount = 0;
       let replayCount = 0;
+      let lastDurationSec = 0;
 
-      let timers = new Set();
+      const timers = new Set();
 
       const scheduleTimer = (fn, delay) => {
         const id = window.setTimeout(() => {
@@ -612,6 +753,88 @@
         overlay.classList.add("is-active");
       };
 
+      /* 부분 DOM 갱신 (깜빡임 및 숫자 누락 방지) */
+      const updateStageOnly = () => {
+        const progressEl = rootEl.querySelector("#fsumProgressText");
+        const attemptEl = rootEl.querySelector("#fsumAttemptVal");
+        const stageBox = rootEl.querySelector("#fsumStageBox");
+        const replayBtn = rootEl.querySelector("#fsumReplayBtn");
+        const revealBtn = rootEl.querySelector("#fsumRevealBtn");
+        const backBtn = rootEl.querySelector("#fsumKeyBack");
+        const confirmBtn = rootEl.querySelector("#fsumKeyConfirm");
+        const digitBtns = rootEl.querySelectorAll("[data-digit]");
+
+        if (!stageBox || !progressEl || !attemptEl) {
+          renderPlay();
+          return;
+        }
+
+        const isFlashing = phase === "flashing";
+        const isAnswering = phase === "answering";
+        const isWrong = phase === "wrong";
+        const isRevealed = phase === "revealed";
+        const isSolved = phase === "solved";
+
+        const shownCount = isFlashing
+          ? Math.max(0, Math.min(SEQUENCE_COUNT, currentIndex + 1))
+          : SEQUENCE_COUNT;
+        progressEl.textContent = `${Math.max(isFlashing ? 1 : SEQUENCE_COUNT, shownCount)}/${SEQUENCE_COUNT}`;
+        attemptEl.textContent = `${attemptCount}회`;
+
+        stageBox.className = "fsum-stage-box";
+        if (isSolved) stageBox.classList.add("is-ok");
+        else if (isWrong) stageBox.classList.add("is-danger");
+
+        if (isFlashing) {
+          let numEl = stageBox.querySelector("#fsumFlashNum");
+          let subEl = stageBox.querySelector(".fsum-sub-feedback");
+          if (!numEl) {
+            stageBox.innerHTML = `
+              <div id="fsumFlashNum" class="fsum-flash-num"></div>
+              <div class="fsum-sub-feedback">숫자를 더하며 기억하세요</div>
+            `;
+            numEl = stageBox.querySelector("#fsumFlashNum");
+            subEl = stageBox.querySelector(".fsum-sub-feedback");
+          }
+          if (currentIndex >= 0 && currentIndex < sequence.length) {
+            numEl.textContent = String(sequence[currentIndex]);
+            numEl.classList.add("is-visible");
+          } else {
+            numEl.classList.remove("is-visible");
+          }
+          if (subEl) subEl.textContent = "숫자를 더하며 기억하세요";
+        } else if (isAnswering) {
+          const displayMain = userInput.length > 0 ? userInput : "합계 입력";
+          const displayClass = userInput.length > 0 ? "fsum-main-feedback is-answer-num" : "fsum-main-feedback";
+          stageBox.innerHTML = `
+            <div class="${displayClass}">${displayMain}</div>
+            <div class="fsum-sub-feedback">숫자의 총합을 입력하세요</div>
+          `;
+        } else if (isWrong) {
+          stageBox.innerHTML = `
+            <div class="fsum-main-feedback">오답입니다</div>
+            <div class="fsum-sub-feedback">다시 시도해보세요</div>
+          `;
+        } else if (isRevealed) {
+          stageBox.innerHTML = `
+            <div class="fsum-main-feedback is-answer-num">${expectedSum}</div>
+            <div class="fsum-sub-feedback">아쉽네요! 다시 시도해보세요.</div>
+          `;
+        } else if (isSolved) {
+          stageBox.innerHTML = `
+            <div class="fsum-main-feedback">정답</div>
+            <div class="fsum-sub-feedback">${sequence.join(" + ")} = ${expectedSum}</div>
+          `;
+        }
+
+        const canInput = isAnswering || isWrong;
+        digitBtns.forEach((btn) => { btn.disabled = !canInput; });
+        if (backBtn) backBtn.disabled = !canInput || userInput.length === 0;
+        if (confirmBtn) confirmBtn.disabled = !canInput || userInput.length === 0;
+        if (replayBtn) replayBtn.disabled = isFlashing;
+        if (revealBtn) revealBtn.disabled = isFlashing || isRevealed || isSolved;
+      };
+
       const playSequence = ({ isReplay = false } = {}) => {
         clearTimers();
         if (isReplay) {
@@ -620,7 +843,7 @@
         }
         phase = "flashing";
         currentIndex = -1;
-        render();
+        updateStageOnly();
 
         const timing = getTiming(selectedMode, selectedSpeed);
         const stepTotalMs = timing.showMs + timing.gapMs;
@@ -628,10 +851,11 @@
         for (let i = 0; i < sequence.length; i += 1) {
           scheduleTimer(() => {
             currentIndex = i;
-            render();
+            updateStageOnly();
+
             scheduleTimer(() => {
               const numEl = rootEl.querySelector("#fsumFlashNum");
-              if (numEl) {
+              if (numEl && phase === "flashing") {
                 numEl.classList.remove("is-visible");
               }
             }, timing.showMs);
@@ -641,7 +865,7 @@
         scheduleTimer(() => {
           phase = "answering";
           currentIndex = sequence.length;
-          render();
+          updateStageOnly();
         }, sequence.length * stepTotalMs);
       };
 
@@ -653,22 +877,31 @@
         expectedSum = sequence.reduce((acc, v) => acc + v, 0);
         userInput = "";
         replayCount = 0;
+        attemptCount = 0;
+        lastDurationSec = 0;
         sessionStartTime = performance.now();
         pushPlayHistory();
         sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
+        renderPlay();
         playSequence({ isReplay: false });
       };
 
       const onGameFinish = ({ summary, detail }) => {
-        const durationSec = Math.max(0, Math.round((performance.now() - sessionStartTime) / 1000));
+        lastDurationSec = Math.max(1, Math.round((performance.now() - sessionStartTime) / 1000));
         pushPlayHistory();
         sendToHub("HUB_GAME_ENDED");
         sendToHub("GAME_RESULT", {
-          payload: { summary, detail, durationSec }
+          payload: { summary, detail, durationSec: lastDurationSec }
         });
         if (typeof hooks.onFinish === "function") {
-          hooks.onFinish({ summary, detail, durationSec });
+          hooks.onFinish({ summary, detail, durationSec: lastDurationSec });
         }
+      };
+
+      const onGoMainHome = () => {
+        clearTimers();
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("HUB_GO_MAIN");
       };
 
       const onBackToSetup = ({ fromPopState = false } = {}) => {
@@ -709,8 +942,6 @@
 
         if (isCorrect) {
           phase = "solved";
-          render();
-          triggerFlash("ok");
           onGameFinish({
             summary: `연속 덧셈(${modeLabel}·${speedLabel}) 정답 · ${expectedSum}`,
             detail: {
@@ -727,19 +958,21 @@
               replayCount
             }
           });
+          renderPlay();
+          triggerFlash("ok");
         } else {
           userInput = "";
           phase = "wrong";
-          render();
+          updateStageOnly();
           triggerFlash("danger");
         }
       };
 
       const revealAnswer = () => {
-        if (phase === "flashing" || phase === "revealed") return;
+        if (phase === "flashing" || phase === "revealed" || phase === "solved") return;
         clearTimers();
         phase = "revealed";
-        render();
+        userInput = "";
 
         const modeLabel = MODE_CONFIG[selectedMode].label;
         const speedLabel = SPEED_CONFIG[selectedSpeed].label;
@@ -758,29 +991,23 @@
             replayCount
           }
         });
+        /* 팝업 띄우지 않고 중앙에 정답과 안내 문구만 표시 */
+        updateStageOnly();
       };
 
       const appendDigit = (digit) => {
         if (phase !== "answering" && phase !== "wrong") return;
-        if (phase === "wrong") {
-          phase = "answering";
-        }
+        if (phase === "wrong") phase = "answering";
         if (userInput.length >= MAX_INPUT_DIGITS) return;
-        if (userInput === "0") {
-          userInput = digit;
-        } else {
-          userInput += digit;
-        }
-        render();
+        userInput = userInput === "0" ? digit : userInput + digit;
+        updateStageOnly();
       };
 
       const backspaceDigit = () => {
         if ((phase !== "answering" && phase !== "wrong") || userInput.length === 0) return;
-        if (phase === "wrong") {
-          phase = "answering";
-        }
+        if (phase === "wrong") phase = "answering";
         userInput = userInput.slice(0, -1);
-        render();
+        updateStageOnly();
       };
 
       const onPopState = () => {
@@ -798,9 +1025,6 @@
         const msg = event.data;
         if (!msg || typeof msg !== "object") return;
         if (msg.type === "HUB_RESTART") {
-          if (screen !== "play") {
-            screen = "play";
-          }
           onGameStart();
         } else if (
           msg.type === "HUB_BACK_TO_INTRO" ||
@@ -824,40 +1048,11 @@
           backspaceDigit();
         } else if (event.key === "Enter") {
           event.preventDefault();
-          if (phase === "answering" || phase === "wrong") {
-            submitAnswer();
-          }
+          if (phase === "answering" || phase === "wrong") submitAnswer();
         }
       };
 
-      const bindEvents = () => {
-        rootEl.querySelectorAll("[data-mode]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const nextMode = btn.getAttribute("data-mode");
-            if (MODE_CONFIG[nextMode]) {
-              selectedMode = nextMode;
-              render();
-            }
-          });
-        });
-
-        rootEl.querySelectorAll("[data-speed]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const nextSpeed = btn.getAttribute("data-speed");
-            if (SPEED_CONFIG[nextSpeed]) {
-              selectedSpeed = nextSpeed;
-              render();
-            }
-          });
-        });
-
-        const startBtn = rootEl.querySelector("#fsumStartBtn");
-        if (startBtn) {
-          startBtn.addEventListener("click", () => {
-            onGameStart();
-          });
-        }
-
+      const bindPlayEvents = () => {
         const replayBtn = rootEl.querySelector("#fsumReplayBtn");
         if (replayBtn) {
           replayBtn.addEventListener("click", () => {
@@ -869,207 +1064,208 @@
 
         const revealBtn = rootEl.querySelector("#fsumRevealBtn");
         if (revealBtn) {
-          revealBtn.addEventListener("click", () => {
-            revealAnswer();
-          });
+          revealBtn.addEventListener("click", revealAnswer);
         }
 
         rootEl.querySelectorAll("[data-digit]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            appendDigit(btn.getAttribute("data-digit"));
-          });
+          btn.addEventListener("click", () => appendDigit(btn.getAttribute("data-digit")));
         });
 
         const backKeyBtn = rootEl.querySelector("#fsumKeyBack");
-        if (backKeyBtn) {
-          backKeyBtn.addEventListener("click", () => {
-            backspaceDigit();
-          });
-        }
+        if (backKeyBtn) backKeyBtn.addEventListener("click", backspaceDigit);
 
         const confirmKeyBtn = rootEl.querySelector("#fsumKeyConfirm");
-        if (confirmKeyBtn) {
-          confirmKeyBtn.addEventListener("click", () => {
-            submitAnswer();
-          });
-        }
+        if (confirmKeyBtn) confirmKeyBtn.addEventListener("click", submitAnswer);
+
+        const modalHomeBtn = rootEl.querySelector("#btnModalHome");
+        if (modalHomeBtn) modalHomeBtn.addEventListener("click", onGoMainHome);
+
+        const modalRetryBtn = rootEl.querySelector("#btnModalRetry");
+        if (modalRetryBtn) modalRetryBtn.addEventListener("click", onGameStart);
       };
 
       const renderSetup = () => {
         rootEl.innerHTML = `
-          <section class="fsum-setup" aria-label="연속 덧셈 설정">
-            <div class="fsum-setup-body">
-              <div class="fsum-hero">
-                <h1 class="fsum-title">연속 덧셈</h1>
-                <p class="fsum-subtitle">깜빡이며 지나가는 7개의 숫자를 더해 총합을 맞혀보세요.</p>
-              </div>
+          <div class="screen-view fsum-setup-view">
+            <header class="fsum-title-block">
+              <h1 class="fsum-title-ko">연속 덧셈</h1>
+              <p class="fsum-title-en">FLASH SUM</p>
+            </header>
 
-              <div class="fsum-option-grid">
+            <section class="fsum-help-panel" aria-label="게임 방법">
+              <h2 class="fsum-section-head">
+                <svg class="fsum-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                게임 방법
+              </h2>
+              <div class="fsum-help-scroll">
+                <ul class="fsum-help-list">
+                  <li>화면에 순차적으로 깜빡이며 나타나는 7개의 숫자를 더해 총합을 맞히는 게임입니다.</li>
+                  <li>자릿수(한자리·두자리)와 표시 속도(느리게·보통·빠르게)를 자유롭게 선택할 수 있습니다.</li>
+                  <li>숫자가 지나간 뒤에도 다시보기나 정답보기를 활용할 수 있습니다.</li>
+                </ul>
+              </div>
+            </section>
+
+            <section class="fsum-panel" aria-label="옵션 선택">
+              <h2 class="fsum-section-head">
+                <svg class="fsum-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                옵션
+              </h2>
+              <div class="fsum-seg-2">
                 ${Object.values(MODE_CONFIG).map((m) => `
                   <button
                     type="button"
-                    class="fsum-choice-btn ${m.id === selectedMode ? "is-selected" : ""}"
+                    class="fsum-seg-btn ${m.id === selectedMode ? "is-selected" : ""}"
                     data-mode="${m.id}"
-                  >
-                    <span class="fsum-choice-label">${m.label}</span>
-                  </button>
+                  >${m.label}</button>
                 `).join("")}
               </div>
-
-              <div class="fsum-speed-grid">
+              <div class="fsum-seg-3">
                 ${Object.values(SPEED_CONFIG).map((s) => `
                   <button
                     type="button"
-                    class="fsum-choice-btn fsum-speed-btn ${s.id === selectedSpeed ? "is-selected" : ""}"
+                    class="fsum-seg-btn ${s.id === selectedSpeed ? "is-selected" : ""}"
                     data-speed="${s.id}"
-                  >
-                    <span class="fsum-choice-label">${s.label}</span>
-                  </button>
+                  >${s.label}</button>
                 `).join("")}
               </div>
-            </div>
+            </section>
 
-            <button type="button" id="fsumStartBtn" class="fsum-cta-btn">게임 시작</button>
-          </section>
+            <button type="button" id="fsumStartBtn" class="fsum-start-btn">
+              <svg class="fsum-play-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              시작
+            </button>
+          </div>
           <div id="fsumFlashOverlay" class="fsum-flash-overlay" aria-hidden="true"></div>
         `;
+
+        rootEl.querySelectorAll("[data-mode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedMode = btn.getAttribute("data-mode");
+            rootEl.querySelectorAll("[data-mode]").forEach((el) => {
+              el.classList.toggle("is-selected", el.getAttribute("data-mode") === selectedMode);
+            });
+          });
+        });
+
+        rootEl.querySelectorAll("[data-speed]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedSpeed = btn.getAttribute("data-speed");
+            rootEl.querySelectorAll("[data-speed]").forEach((el) => {
+              el.classList.toggle("is-selected", el.getAttribute("data-speed") === selectedSpeed);
+            });
+          });
+        });
+
+        rootEl.querySelector("#fsumStartBtn").addEventListener("click", onGameStart);
       };
 
       const renderPlay = () => {
-        const isFlashing = phase === "flashing";
-        const isAnswering = phase === "answering";
-        const isWrong = phase === "wrong";
-        const isRevealed = phase === "revealed";
         const isSolved = phase === "solved";
+        const modalHtml = isSolved ? `
+          <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fsumModalTitle">
+            <div class="modal-card">
+              <div class="trophy-wrap" aria-hidden="true">
+                <svg class="trophy-icon" viewBox="0 0 64 64" fill="none">
+                  <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
+                  <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+                  <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
+                  <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+                  <polygon points="32 19 34.4 23.8 39.7 24.6 35.8 28.3 36.7 33.6 32 31.1 27.3 33.6 28.2 28.3 24.3 24.6 29.6 23.8 32 19" fill="#FEF3C7"/>
+                </svg>
+              </div>
+              <h2 id="fsumModalTitle" class="modal-title">정답입니다!</h2>
+              <p class="modal-subtitle">${sequence.join(" + ")} = <strong>${expectedSum}</strong></p>
 
-        const shownCount = isFlashing
-          ? Math.max(0, Math.min(SEQUENCE_COUNT, currentIndex + 1))
-          : SEQUENCE_COUNT;
-        const progressPct = Math.round((shownCount / SEQUENCE_COUNT) * 100);
-        const progressLabel = isFlashing
-          ? `${Math.max(1, shownCount)} / ${SEQUENCE_COUNT} 숫자`
-          : `${SEQUENCE_COUNT} / ${SEQUENCE_COUNT} 완료`;
+              <div class="modal-stats">
+                <div class="stat-item">
+                  <span class="stat-label">
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <path d="m9 12 2 2 4-4"></path>
+                    </svg>
+                    시도 횟수
+                  </span>
+                  <span class="stat-value">${attemptCount}회</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    소요 시간
+                  </span>
+                  <span class="stat-value">${lastDurationSec}초</span>
+                </div>
+              </div>
 
-        const currentNumber = isFlashing && currentIndex >= 0 && currentIndex < sequence.length
-          ? sequence[currentIndex]
-          : "";
-        const isNumVisible = isFlashing && currentIndex >= 0 && currentIndex < sequence.length;
-
-        let stageBoxClass = "fsum-stage-box";
-        let mainFeedback = "";
-        let subFeedback = "";
-
-        if (isFlashing) {
-          mainFeedback = "";
-          subFeedback = "숫자를 더하며 기억하세요";
-        } else if (isAnswering) {
-          stageBoxClass += " is-info";
-          mainFeedback = "합계 입력";
-          subFeedback = "숫자의 총합을 입력하세요";
-        } else if (isWrong) {
-          stageBoxClass += " is-danger";
-          mainFeedback = "오답입니다";
-          subFeedback = "다시 시도해보세요";
-        } else if (isRevealed) {
-          stageBoxClass += " is-info";
-          mainFeedback = `${expectedSum}`;
-          subFeedback = `${sequence.join(" + ")} = ${expectedSum}`;
-        } else if (isSolved) {
-          stageBoxClass += " is-ok";
-          mainFeedback = "정답";
-          subFeedback = `${sequence.join(" + ")} = ${expectedSum}`;
-        }
-
-        const canInput = isAnswering || isWrong;
-        const keypadDisabled = !canInput;
-        const confirmDisabled = !canInput || userInput.length === 0;
-        const replayDisabled = isFlashing;
-        const revealDisabled = isFlashing || isRevealed || isSolved;
+              <div class="modal-actions">
+                <button type="button" id="btnModalHome" class="modal-btn home">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 3.2 3 10.6v9.9a1.5 1.5 0 0 0 1.5 1.5H9v-6.5h6V22h4.5a1.5 1.5 0 0 0 1.5-1.5v-9.9L12 3.2z"/>
+                  </svg>
+                  홈으로
+                </button>
+                <button type="button" id="btnModalRetry" class="modal-btn retry">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+                    <polyline points="21 3 21 8 16 8"></polyline>
+                  </svg>
+                  다시하기
+                </button>
+              </div>
+            </div>
+          </div>
+        ` : "";
 
         rootEl.innerHTML = `
-          <section class="fsum-play" aria-label="연속 덧셈 플레이">
-            <header class="fsum-topbar">
-              <span class="fsum-top-stat">시도<strong>${attemptCount}회</strong></span>
-            </header>
+          <div class="screen-view">
+            <section class="fsum-play" aria-label="연속 덧셈 플레이">
+              <header class="fsum-topbar">
+                <span id="fsumProgressText" class="fsum-progress-text">1/${SEQUENCE_COUNT}</span>
+                <span class="fsum-top-stat">시도<strong id="fsumAttemptVal">${attemptCount}회</strong></span>
+              </header>
 
-            <div class="fsum-board">
-              <div class="fsum-progress-wrap">
-                <div class="fsum-progress-head">
-                  <span>${progressLabel}</span>
-                </div>
-                <div class="fsum-progress-track">
-                  <div class="fsum-progress-fill" style="width: ${progressPct}%;"></div>
-                </div>
+              <div class="fsum-board">
+                <div id="fsumStageBox" class="fsum-stage-box"></div>
               </div>
 
-              <div class="${stageBoxClass}">
-                ${isFlashing ? `
-                  <div id="fsumFlashNum" class="fsum-flash-num ${isNumVisible ? "is-visible" : ""}">${currentNumber}</div>
-                ` : `
-                  <div class="fsum-main-feedback">${mainFeedback}</div>
-                `}
-                <div class="fsum-sub-feedback">${subFeedback}</div>
+              <div class="fsum-action-row">
+                <button type="button" id="fsumReplayBtn" class="fsum-sub-action-btn">다시보기</button>
+                <button type="button" id="fsumRevealBtn" class="fsum-sub-action-btn">정답보기</button>
               </div>
-            </div>
 
-            <div class="fsum-input-row">
-              <div class="fsum-input-display ${canInput ? "is-focused" : ""}">
-                <span class="fsum-input-value">${userInput}</span>
+              <div class="fsum-keypad" role="group" aria-label="숫자 텐키">
+                ${["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => `
+                  <button type="button" class="fsum-key" data-digit="${d}">${d}</button>
+                `).join("")}
+                <button type="button" id="fsumKeyBack" class="fsum-key fsum-key-back">←</button>
+                <button type="button" class="fsum-key" data-digit="0">0</button>
+                <button type="button" id="fsumKeyConfirm" class="fsum-key fsum-key-confirm">확인</button>
               </div>
-              <button
-                type="button"
-                id="fsumReplayBtn"
-                class="fsum-sub-action-btn"
-                ${replayDisabled ? "disabled" : ""}
-              >다시보기</button>
-              <button
-                type="button"
-                id="fsumRevealBtn"
-                class="fsum-sub-action-btn"
-                ${revealDisabled ? "disabled" : ""}
-              >정답보기</button>
-            </div>
-
-            <div class="fsum-keypad" role="group" aria-label="숫자 텐키">
-              ${["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => `
-                <button
-                  type="button"
-                  class="fsum-key"
-                  data-digit="${d}"
-                  ${keypadDisabled ? "disabled" : ""}
-                >${d}</button>
-              `).join("")}
-              <button
-                type="button"
-                id="fsumKeyBack"
-                class="fsum-key fsum-key-back"
-                ${keypadDisabled || userInput.length === 0 ? "disabled" : ""}
-              >←</button>
-              <button
-                type="button"
-                class="fsum-key"
-                data-digit="0"
-                ${keypadDisabled ? "disabled" : ""}
-              >0</button>
-              <button
-                type="button"
-                id="fsumKeyConfirm"
-                class="fsum-key fsum-key-confirm"
-                ${confirmDisabled ? "disabled" : ""}
-              >확인</button>
-            </div>
-          </section>
+            </section>
+          </div>
           <div id="fsumFlashOverlay" class="fsum-flash-overlay" aria-hidden="true"></div>
+          ${modalHtml}
         `;
+
+        bindPlayEvents();
+        updateStageOnly();
       };
 
       const render = () => {
-        if (screen === "setup") {
-          renderSetup();
-        } else {
-          renderPlay();
-        }
-        bindEvents();
+        if (screen === "setup") renderSetup();
+        else renderPlay();
       };
 
       window.addEventListener("popstate", onPopState);
