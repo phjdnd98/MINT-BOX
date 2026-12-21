@@ -7,47 +7,54 @@
   <style>
     :root {
       --bg: #ffffff;
-      --surface: #f7f8fa;
-      --surface-2: #eef0f4;
-      --text: #111318;
-      --text-secondary: #3b404c;
-      --text-muted: #6b7280;
-      --border: #e5e8ef;
-      --border-strong: #cfd6e2;
-      --accent: #111318;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
       --accent-text: #ffffff;
-      --ok: #067647;
-      --ok-soft: rgba(6, 118, 71, 0.14);
-      --danger: #d92d20;
-      --danger-soft: rgba(217, 45, 32, 0.14);
+      --ok: #059669;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
       --down: #2563eb;
       --down-soft: rgba(37, 99, 235, 0.14);
-      --key-shadow: 0 2px 5px rgba(17, 19, 24, 0.08);
-      --radius-sm: 10px;
-      --radius-md: 14px;
+      --key-shadow: 0 4px 12px rgba(16, 185, 129, 0.18);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
     }
 
     html[data-theme="dark"] {
-      --bg: #121715;
-      --surface: #19211e;
-      --surface-2: #222c28;
-      --text: #f3f7f5;
-      --text-secondary: #c5d1cc;
-      --text-muted: #8a9992;
-      --border: #26332e;
-      --border-strong: #354740;
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
       --accent: #34d399;
-      --accent-text: #0b1713;
-      --ok: #12b76a;
-      --ok-soft: rgba(18, 183, 106, 0.18);
-      --danger: #f04438;
-      --danger-soft: rgba(240, 68, 56, 0.18);
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
       --down: #60a5fa;
       --down-soft: rgba(96, 165, 250, 0.18);
-      --key-shadow: 0 2px 6px rgba(0, 0, 0, 0.34);
+      --key-shadow: 0 4px 14px rgba(0, 0, 0, 0.34);
     }
 
     *, *::before, *::after {
@@ -83,6 +90,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      position: relative;
     }
 
     .ud-screen {
@@ -95,12 +103,24 @@
 
     .ud-screen.ud-active {
       display: flex;
+      animation: screenFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     /* Setup / Intro Screen */
     .ud-setup {
       justify-content: center;
-      gap: 20px;
+      gap: 14px;
     }
 
     .ud-hero {
@@ -108,44 +128,68 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
-    }
-
-    .ud-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
+      gap: 4px;
+      padding: 2px 0 4px;
     }
 
     .ud-title {
       margin: 0;
-      font-size: 30px;
-      font-weight: 800;
-      color: var(--text);
-      letter-spacing: -0.02em;
-      line-height: 1.2;
+      font-size: clamp(30px, 8vw, 38px);
+      font-weight: 900;
+      color: var(--accent-dark);
+      letter-spacing: -0.04em;
+      line-height: 1.1;
     }
 
-    .ud-subtitle {
+    .ud-en {
       margin: 0;
-      font-size: 14px;
-      font-weight: 500;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .ud-help-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+    }
+
+    .ud-section-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 7px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .ud-section-icon {
+      width: 17px;
+      height: 17px;
+      color: var(--accent-dark);
+      flex-shrink: 0;
+    }
+
+    .ud-help-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      line-height: 1.45;
       color: var(--text-secondary);
-      line-height: 1.5;
     }
 
     .ud-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 16px;
+      padding: 14px 16px;
     }
 
     .ud-label {
@@ -165,10 +209,10 @@
     .ud-mode-btn {
       appearance: none;
       border: 1px solid var(--border-strong);
-      background: var(--surface-2);
+      background: var(--bg);
       color: var(--text);
       border-radius: var(--radius-sm);
-      padding: 14px 8px;
+      padding: 13px 8px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -183,15 +227,15 @@
     }
 
     .ud-mode-btn.ud-selected {
-      background: var(--bg);
-      border-color: var(--accent);
-      box-shadow: inset 0 0 0 1.5px var(--accent);
+      background: var(--accent);
+      border-color: var(--accent-dark);
+      color: var(--accent-text);
     }
 
     .ud-mode-max {
       font-size: 20px;
       font-weight: 800;
-      color: var(--text);
+      color: inherit;
     }
 
     .ud-mode-range {
@@ -201,23 +245,34 @@
     }
 
     .ud-mode-btn.ud-selected .ud-mode-range {
-      color: var(--text-secondary);
+      color: var(--accent-text);
+      opacity: 0.92;
       font-weight: 700;
     }
 
     .ud-primary-btn {
       appearance: none;
-      border: 1px solid var(--accent);
-      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent-dark);
+      border-radius: var(--radius-md);
       background: var(--accent);
       color: var(--accent-text);
       font-family: var(--font-sans);
       font-size: 16px;
-      font-weight: 700;
-      padding: 15px 18px;
+      font-weight: 800;
+      min-height: 52px;
+      padding: 14px 18px;
       cursor: pointer;
       width: 100%;
-      transition: opacity 0.14s ease, transform 0.1s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--key-shadow);
+      transition: background-color 0.14s ease, opacity 0.14s ease, transform 0.1s ease;
+    }
+
+    .ud-primary-btn:hover:not(:disabled) {
+      background: var(--accent-dark);
     }
 
     .ud-primary-btn:active:not(:disabled) {
@@ -229,23 +284,30 @@
       cursor: not-allowed;
     }
 
+    .ud-play-icon {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
     .ud-secondary-btn {
       appearance: none;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg);
       color: var(--text);
       font-family: var(--font-sans);
       font-size: 14px;
       font-weight: 700;
-      padding: 13px 14px;
+      min-height: 48px;
+      padding: 12px 14px;
       cursor: pointer;
       width: 100%;
       transition: background 0.14s ease, transform 0.1s ease;
     }
 
     .ud-secondary-btn:active:not(:disabled) {
-      background: var(--surface-2);
+      background: var(--surface);
       transform: scale(0.98);
     }
 
@@ -273,7 +335,7 @@
     }
 
     .ud-tries-plain strong {
-      color: var(--text);
+      color: var(--accent-dark);
       font-size: 15px;
       font-weight: 800;
     }
@@ -286,7 +348,7 @@
       flex-direction: column;
       justify-content: center;
       gap: 12px;
-      background: var(--surface);
+      background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 14px 16px;
@@ -336,7 +398,7 @@
       justify-content: center;
       text-align: center;
       border-radius: var(--radius-sm);
-      background: var(--surface-2);
+      background: var(--bg);
       border: 1px solid var(--border);
       padding: 10px 12px;
       gap: 4px;
@@ -372,6 +434,11 @@
       font-size: 13px;
       font-weight: 600;
       color: var(--text-secondary);
+    }
+
+    .ud-feedback-sub.ud-sub-error {
+      color: var(--danger);
+      font-weight: 700;
     }
 
     .ud-feedback.ud-state-up .ud-feedback-sub,
@@ -440,7 +507,7 @@
       height: 54px;
       border-radius: var(--radius-sm);
       border: 1.5px solid var(--border-strong);
-      background: var(--surface);
+      background: var(--bg);
       color: var(--text);
       display: flex;
       align-items: center;
@@ -511,7 +578,7 @@
 
     .ud-key:active:not(:disabled) {
       background: var(--surface-2);
-      box-shadow: 0 1px 2px rgba(17, 19, 24, 0.06);
+      box-shadow: 0 1px 2px rgba(16, 185, 129, 0.12);
       transform: scale(0.97);
     }
 
@@ -530,7 +597,7 @@
     .ud-key-confirm {
       background: var(--accent);
       color: var(--accent-text);
-      border-color: var(--accent);
+      border-color: var(--accent-dark);
       font-size: 16px;
       font-weight: 800;
     }
@@ -558,18 +625,189 @@
       background: var(--ok-soft);
       opacity: 1;
     }
+
+    /* 종료 팝업 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.42);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: backdropFadeIn 0.22s ease both;
+    }
+
+    @keyframes backdropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 20px 20px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.22);
+      animation: modalPopIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+    }
+
+    @keyframes modalPopIn {
+      from {
+        opacity: 0;
+        transform: scale(0.86) translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .trophy-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.08) 70%, transparent 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .trophy-icon {
+      width: 48px;
+      height: 48px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .modal-subtitle {
+      margin: 6px 0 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .modal-stats {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .modal-stats::after {
+      content: "";
+      position: absolute;
+      top: 16%;
+      bottom: 16%;
+      left: 50%;
+      width: 1px;
+      background: var(--border-strong);
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .stat-icon {
+      width: 14px;
+      height: 14px;
+      color: var(--accent-dark);
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      font-size: 14.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .modal-btn.home {
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .modal-btn.retry {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-dark);
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-svg {
+      width: 16px;
+      height: 16px;
+    }
   </style>
 </head>
 <body>
   <main id="udRoot" class="ud-page">
     <section class="ud-screen ud-setup ud-active" data-ud-screen="setup" aria-label="업다운 설정">
       <div class="ud-hero">
-        <span class="ud-badge">UP &amp; DOWN</span>
         <h1 class="ud-title">업다운</h1>
-        <p class="ud-subtitle">
-          정해진 범위 안의 숫자를 입력하고<br />
-          UP · DOWN 힌트로 정답을 맞혀보세요.
-        </p>
+        <p class="ud-en">UP &amp; DOWN</p>
+      </div>
+
+      <div class="ud-help-card" aria-label="게임 방법">
+        <h2 class="ud-section-head">
+          <svg class="ud-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          게임 방법
+        </h2>
+        <ul class="ud-help-list">
+          <li>선택한 범위(100, 500, 1000) 안의 정답 숫자를 맞힙니다.</li>
+          <li>입력한 숫자보다 정답이 크면 UP, 작으면 DOWN 힌트가 표시됩니다.</li>
+          <li>가능 범위 바를 참고해 최소 시도로 정답을 찾아보세요.</li>
+        </ul>
       </div>
 
       <div class="ud-card">
@@ -590,7 +828,12 @@
         </div>
       </div>
 
-      <button type="button" class="ud-primary-btn" data-ud-action="start">게임 시작</button>
+      <button type="button" class="ud-primary-btn" data-ud-action="start">
+        <svg class="ud-play-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="6 4 20 12 6 20 6 4"></polygon>
+        </svg>
+        시작
+      </button>
     </section>
 
     <section class="ud-screen ud-play" data-ud-screen="play" aria-label="업다운 플레이">
@@ -644,6 +887,7 @@
     </section>
 
     <div class="ud-flash" data-ud-el="flash" aria-hidden="true"></div>
+    <div data-ud-el="modalSlot"></div>
   </main>
 
   <script>
@@ -684,6 +928,9 @@
       let currentInput = "";
       let isFinished = false;
       let history = [];
+      let lastFeedbackState = "idle";
+      let lastFeedbackMain = "숫자를 입력하세요";
+      let lastFeedbackSub = "1부터 100 사이의 숫자입니다.";
 
       const q = (sel) => rootEl.querySelector(sel);
       const qAll = (sel) => Array.from(rootEl.querySelectorAll(sel));
@@ -705,6 +952,7 @@
       const keypadEl = q('[data-ud-el="keypad"]');
       const finishActionsEl = q('[data-ud-el="finishActions"]');
       const flashEl = q('[data-ud-el="flash"]');
+      const modalSlotEl = q('[data-ud-el="modalSlot"]');
       const keyButtons = qAll("[data-ud-key], [data-ud-action='backspace'], [data-ud-action='confirm']");
 
       const clearTimers = () => {
@@ -745,13 +993,17 @@
         }, 240);
       };
 
-      const setFeedback = (state, main, sub) => {
+      const setFeedback = (state, main, sub, isSubError = false) => {
+        lastFeedbackState = state;
+        lastFeedbackMain = main;
+        lastFeedbackSub = sub;
         feedbackEl.classList.remove("ud-state-up", "ud-state-down", "ud-state-win");
         if (state === "up") feedbackEl.classList.add("ud-state-up");
         else if (state === "down") feedbackEl.classList.add("ud-state-down");
         else if (state === "win") feedbackEl.classList.add("ud-state-win");
         feedbackMainEl.textContent = main;
         feedbackSubEl.textContent = sub;
+        feedbackSubEl.classList.toggle("ud-sub-error", Boolean(isSubError));
       };
 
       const triggerShake = () => {
@@ -838,6 +1090,79 @@
         });
       };
 
+      const syncModalDom = () => {
+        if (!modalSlotEl) return;
+        const existing = modalSlotEl.querySelector(".modal-backdrop");
+        if (!isFinished) {
+          if (existing) existing.remove();
+          return;
+        }
+        if (existing) return;
+
+        modalSlotEl.innerHTML = `
+          <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="endModalTitle">
+            <div class="modal-card">
+              <div class="trophy-wrap" aria-hidden="true">
+                <svg class="trophy-icon" viewBox="0 0 64 64" fill="none">
+                  <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
+                  <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+                  <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
+                  <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+                  <polygon points="32 19 34.4 23.8 39.7 24.6 35.8 28.3 36.7 33.6 32 31.1 27.3 33.6 28.2 28.3 24.3 24.6 29.6 23.8 32 19" fill="#FEF3C7"/>
+                </svg>
+              </div>
+              <h2 id="endModalTitle" class="modal-title">정답 ${targetNumber}!</h2>
+              <p class="modal-subtitle">1 ~ ${maxNumber} 범위에서 정답을 맞혔어요.</p>
+
+              <div class="modal-stats">
+                <div class="stat-item">
+                  <span class="stat-label">
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    시도 횟수
+                  </span>
+                  <span class="stat-value">${attempts}회</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="4" y1="9" x2="20" y2="9"></line>
+                      <line x1="4" y1="15" x2="20" y2="15"></line>
+                    </svg>
+                    범위
+                  </span>
+                  <span class="stat-value">1~${maxNumber}</span>
+                </div>
+              </div>
+
+              <div class="modal-actions">
+                <button type="button" id="btnModalHome" class="modal-btn home">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 3.2 3 10.6v9.9a1.5 1.5 0 0 0 1.5 1.5H9v-6.5h6V22h4.5a1.5 1.5 0 0 0 1.5-1.5v-9.9L12 3.2z"/>
+                  </svg>
+                  홈으로
+                </button>
+                <button type="button" id="btnModalRetry" class="modal-btn retry">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+                    <polyline points="21 3 21 8 16 8"></polyline>
+                  </svg>
+                  다시하기
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        modalSlotEl.querySelector("#btnModalHome").addEventListener("click", () => {
+          clearTimers();
+          sendToHub("HUB_GAME_ENDED");
+          sendToHub("HUB_GO_MAIN");
+        });
+        modalSlotEl.querySelector("#btnModalRetry").addEventListener("click", onGameStart);
+      };
+
       const onGameStart = () => {
         clearTimers();
         if (!ALLOWED_MODES.includes(maxNumber)) maxNumber = 100;
@@ -860,7 +1185,8 @@
         renderHistory();
         renderInput();
         renderControlsState();
-        setFeedback("idle", "숫자를 입력하세요", `1부터 ${maxNumber} 사이의 숫자입니다.`);
+        syncModalDom();
+        setFeedback("idle", "숫자를 입력하세요", `1부터 ${maxNumber} 사이의 숫자입니다.`, false);
       };
 
       const onGameFinish = ({ summary, detail }) => {
@@ -878,8 +1204,10 @@
       const onBackToSetup = ({ fromPopState = false } = {}) => {
         clearTimers();
         screen = "setup";
+        isFinished = false;
         renderScreen();
         renderModeSelection();
+        syncModalDom();
 
         if (!fromPopState && pushedPlayState) {
           pushedPlayState = false;
@@ -901,14 +1229,21 @@
 
       const appendDigit = (digit) => {
         if (screen !== "play" || isFinished) return;
-        const maxLen = String(maxNumber).length;
-        if (currentInput === "0") {
-          currentInput = digit;
-        } else if (currentInput.length < maxLen) {
-          currentInput += digit;
-        } else {
+        const candidate = currentInput === "0" ? digit : currentInput + digit;
+        const candidateNum = Number(candidate);
+        if (!Number.isFinite(candidateNum) || candidateNum > maxNumber) {
           triggerShake();
+          setFeedback(
+            lastFeedbackState,
+            lastFeedbackMain,
+            `1부터 ${maxNumber} 사이의 숫자만 입력할 수 있습니다.`,
+            true
+          );
           return;
+        }
+        currentInput = candidate;
+        if (feedbackSubEl.classList.contains("ud-sub-error")) {
+          setFeedback(lastFeedbackState, lastFeedbackMain, `1부터 ${maxNumber} 사이의 숫자입니다.`, false);
         }
         renderInput();
       };
@@ -925,7 +1260,7 @@
         if (screen !== "play" || isFinished) return;
         if (currentInput.length === 0) {
           triggerShake();
-          setFeedback("idle", "숫자를 입력하세요", `먼저 ${lowBound}~${highBound} 사이 숫자를 눌러주세요.`);
+          setFeedback("idle", "숫자를 입력하세요", `먼저 ${lowBound}~${highBound} 사이 숫자를 눌러주세요.`, false);
           return;
         }
 
@@ -934,7 +1269,7 @@
           triggerShake();
           currentInput = "";
           renderInput();
-          setFeedback("idle", "범위 밖 숫자입니다", `1부터 ${maxNumber} 사이의 숫자를 입력하세요.`);
+          setFeedback("idle", "범위 밖 숫자입니다", `1부터 ${maxNumber} 사이의 숫자만 입력할 수 있습니다.`, true);
           return;
         }
 
@@ -948,14 +1283,14 @@
           renderRange();
           renderHistory();
           renderInput();
-          setFeedback("up", "▲ UP", `${guess}보다 큰 숫자입니다.`);
+          setFeedback("up", "▲ UP", `${guess}보다 큰 숫자입니다.`, false);
         } else if (guess > targetNumber) {
           if (guess - 1 < highBound) highBound = Math.max(lowBound, guess - 1);
           history.push({ value: guess, result: "down" });
           renderRange();
           renderHistory();
           renderInput();
-          setFeedback("down", "▼ DOWN", `${guess}보다 작은 숫자입니다.`);
+          setFeedback("down", "▼ DOWN", `${guess}보다 작은 숫자입니다.`, false);
         } else {
           isFinished = true;
           lowBound = targetNumber;
@@ -965,8 +1300,9 @@
           renderHistory();
           renderInput();
           renderControlsState();
-          setFeedback("win", "정답입니다! ★", `${attempts}번 만에 ${targetNumber}을(를) 맞혔습니다.`);
+          setFeedback("win", "정답입니다! ★", `${attempts}번 만에 ${targetNumber}을(를) 맞혔습니다.`, false);
           triggerFlash("ok");
+          syncModalDom();
 
           onGameFinish({
             summary: `${maxNumber} 모드 · ${attempts}회 성공`,
