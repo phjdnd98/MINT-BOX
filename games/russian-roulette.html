@@ -7,45 +7,52 @@
   <style>
     :root {
       --bg: #ffffff;
-      --surface: #f7f8fa;
-      --surface-2: #eef0f4;
-      --text: #111318;
-      --text-secondary: #3b404c;
-      --text-muted: #6b7280;
-      --border: #e5e8ef;
-      --border-strong: #cfd6e2;
-      --accent: #111318;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
       --accent-text: #ffffff;
-      --ok: #067647;
-      --ok-soft: rgba(6, 118, 71, 0.14);
-      --danger: #d92d20;
-      --danger-soft: rgba(217, 45, 32, 0.14);
-      --cylinder-body: #111315;
+      --ok: #059669;
+      --ok-soft: rgba(16, 185, 129, 0.16);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.15);
+      --cylinder-body: #14362c;
       --cylinder-hole: #ffffff;
-      --radius-sm: 10px;
-      --radius-md: 14px;
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
     }
 
     html[data-theme="dark"] {
-      --bg: #121715;
-      --surface: #19211e;
-      --surface-2: #222c28;
-      --text: #f3f7f5;
-      --text-secondary: #c5d1cc;
-      --text-muted: #8a9992;
-      --border: #26332e;
-      --border-strong: #354740;
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
       --accent: #34d399;
-      --accent-text: #0b1713;
-      --ok: #12b76a;
-      --ok-soft: rgba(18, 183, 106, 0.18);
-      --danger: #f04438;
-      --danger-soft: rgba(240, 68, 56, 0.18);
-      --cylinder-body: #1e2925;
-      --cylinder-hole: #121715;
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+      --cylinder-body: #233832;
+      --cylinder-hole: #111917;
     }
 
     *, *::before, *::after {
@@ -68,13 +75,10 @@
       overflow: hidden;
     }
 
-    button, select {
+    button {
       font-family: inherit;
       color: inherit;
       font-variant-numeric: tabular-nums;
-    }
-
-    button {
       cursor: pointer;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -96,13 +100,32 @@
       max-width: 520px;
       height: 100dvh;
       margin: 0 auto;
-      padding: calc(10px + var(--safe-top)) 14px calc(12px + var(--safe-bottom));
+      padding: calc(14px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
-      gap: 10px;
       overflow: hidden;
       position: relative;
       z-index: 1;
+    }
+
+    .screen-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: screenFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     /* 전체 화면 1회 플래시 (초록 / 빨강) */
@@ -130,33 +153,76 @@
       100% { opacity: 0; }
     }
 
-    /* 상단 중앙 총알 & 해골 아이콘 전용 영역 */
-    .ammo-top-center {
+    /* 상단 중앙 인원/해골 아이콘 전용 영역 */
+    .players-top-center {
       flex-shrink: 0;
-      min-height: 28px;
-      padding: 2px 6px;
+      min-height: 36px;
+      padding: 5px 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
       flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
     }
 
-    .ammo-icon {
-      width: 18px;
-      height: 18px;
+    .seat-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
     }
 
-    .ammo-icon.bullet {
-      color: var(--text);
+    .seat-badge.active {
+      border-color: var(--accent-dark);
+      color: var(--accent-dark);
+      box-shadow: 0 0 0 2px var(--accent-soft);
     }
 
-    .ammo-icon.skull {
+    .seat-badge.skull {
+      background: var(--danger-soft);
+      border-color: var(--danger);
       color: var(--danger);
+    }
+
+    /* Setup Screen */
+    .setup-view {
+      justify-content: center;
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+
+    .title-block {
+      flex-shrink: 0;
+      text-align: center;
+      padding: 4px 0 8px;
+    }
+
+    .title-ko {
+      margin: 0;
+      font-size: clamp(30px, 8vw, 38px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: var(--accent-dark);
+    }
+
+    .title-en {
+      margin: 4px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-transform: uppercase;
     }
 
     .help-panel {
@@ -166,11 +232,21 @@
       padding: 12px 14px;
     }
 
-    .help-title {
-      margin: 0 0 6px;
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 7px;
       font-size: 13.5px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text);
+    }
+
+    .section-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      color: var(--accent-dark);
     }
 
     .help-list {
@@ -188,52 +264,86 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 14px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    .panel-title {
-      margin: 0 0 12px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .opt-group + .opt-group {
-      margin-top: 14px;
+    .opt-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
 
     .opt-label {
-      display: block;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-muted);
-      margin-bottom: 6px;
     }
 
-    .select-control {
-      width: 100%;
-      min-height: 44px;
-      padding: 0 12px;
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stepper-btn {
+      width: 48px;
+      height: 44px;
+      font-size: 20px;
+      font-weight: 800;
+      background: var(--bg);
+      border-color: var(--border-strong);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stepper-value {
+      flex: 1;
+      height: 44px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
       background: var(--bg);
-      font-size: 14px;
-      font-weight: 700;
-      outline: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent-dark);
     }
 
     .start-btn {
       flex-shrink: 0;
       width: 100%;
-      min-height: 46px;
-      border-radius: var(--radius-sm);
+      min-height: 52px;
+      border-radius: var(--radius-md);
       background: var(--accent);
       color: var(--accent-text);
-      border-color: var(--accent);
-      font-size: 15px;
-      font-weight: 700;
+      border-color: var(--accent-dark);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
     }
 
-    /* 중앙 리볼버 실린더 스테이지 (한 화면 맞춤) */
+    .start-btn:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
+    .play-icon {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    /* 중앙 리볼버 실린더 스테이지 */
     .board-stage {
       flex: 1;
       min-height: 0;
@@ -241,14 +351,17 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      padding: 2px 0;
+      gap: 14px;
+      padding: 16px 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
     }
 
     .revolver-wrap {
       position: relative;
-      width: min(220px, 56vw);
-      max-height: 220px;
+      width: min(224px, 58vw);
+      max-height: 224px;
       aspect-ratio: 1 / 1;
       display: flex;
       align-items: center;
@@ -264,9 +377,9 @@
       height: 0;
       border-left: 10px solid transparent;
       border-right: 10px solid transparent;
-      border-top: 17px solid var(--accent);
+      border-top: 17px solid var(--accent-dark);
       z-index: 4;
-      filter: drop-shadow(0 2px 3px rgba(17, 19, 24, 0.25));
+      filter: drop-shadow(0 2px 3px rgba(10, 40, 30, 0.25));
     }
 
     .cylinder-svg {
@@ -275,51 +388,162 @@
       display: block;
       transform-origin: 50% 50%;
       will-change: transform;
-      filter: drop-shadow(0 6px 14px rgba(17, 19, 24, 0.14));
+      filter: drop-shadow(0 6px 14px rgba(16, 185, 129, 0.16));
     }
 
-    .pull-btn {
+    .trigger-area {
       width: 100%;
-      max-width: 300px;
-      min-height: 46px;
-      border-radius: var(--radius-sm);
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .result-box {
-      width: 100%;
-      max-width: 300px;
-      min-height: 42px;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      font-size: 13px;
-      font-weight: 700;
-      text-align: center;
+      max-width: 280px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+      gap: 8px;
     }
 
-    .result-box.safe {
-      background: var(--ok-soft);
-      border-color: var(--ok);
+    .shot-status {
+      margin: 0;
+      min-height: 20px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-align: center;
+      transition: color 0.16s ease;
+    }
+
+    .shot-status.safe {
       color: var(--ok);
       font-weight: 800;
     }
 
-    .result-box.live {
-      background: var(--danger-soft);
-      border-color: var(--danger);
+    .shot-status.dead {
       color: var(--danger);
       font-weight: 800;
+    }
+
+    .pull-btn {
+      width: 100%;
+      min-height: 44px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent-dark);
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+    }
+
+    .pull-btn:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
+    /* 종료 팝업 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.42);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: backdropFadeIn 0.22s ease both;
+    }
+
+    @keyframes backdropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 320px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 20px 20px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.22);
+      animation: modalPopIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+    }
+
+    @keyframes modalPopIn {
+      from {
+        opacity: 0;
+        transform: scale(0.86) translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .skull-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--danger-soft) 0%, rgba(220, 38, 38, 0.04) 72%, transparent 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--danger);
+    }
+
+    .skull-modal-icon {
+      width: 44px;
+      height: 44px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--danger);
+    }
+
+    .modal-subtitle {
+      margin: 8px 0 20px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      font-size: 14.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .modal-btn.home {
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .modal-btn.retry {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-dark);
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-svg {
+      width: 16px;
+      height: 16px;
     }
   </style>
 </head>
@@ -332,12 +556,12 @@
     "use strict";
 
     const HUB_GAME_ID = "russian-roulette";
-    const MIN_CHAMBERS = 2;
-    const MAX_CHAMBERS = 12;
-    const DEFAULT_CHAMBERS = 6;
+    const MIN_PLAYERS = 2;
+    const MAX_PLAYERS = 12;
+    const DEFAULT_PLAYERS = 6;
     const DEFAULT_LIVES = 1;
     const VISUAL_HOLES = 6;
-    const STEP_DEG = 360 / VISUAL_HOLES; // 시계방향 한 칸(60도)
+    const STEP_DEG = 360 / VISUAL_HOLES;
 
     function sendToHub(type, extra = {}) {
       try {
@@ -357,23 +581,26 @@
       let spinRafId = null;
       let backSyncTimerId = null;
 
-      let screen = "setup";               // "setup" | "play"
-      let chamberSize = DEFAULT_CHAMBERS; // 2 ~ 12 (기본 6)
-      let liveCount = DEFAULT_LIVES;      // 1 ~ chamberSize (기본 1)
+      let screen = "setup";              // "setup" | "play"
+      let playerCount = DEFAULT_PLAYERS; // 2 ~ 12 (기본 6)
+      let liveCount = DEFAULT_LIVES;     // 1 ~ playerCount (기본 1)
 
-      // chambers[i]: { isLive: boolean, fired: boolean }
       let chambers = [];
+      let seatHits = [];
+      let deadSeats = [];
       let cursor = 0;
       let safeShots = 0;
       let hitShots = 0;
       let pulling = false;
       let wheelAngleDeg = 0;
-      let resultTone = "";                // "" | "safe" | "live"
-      let resultText = "방아쇠를 당겨 결과를 확인하세요.";
-      let status = "playing";             // "playing" | "finished"
+      let shotTone = "";                 // "" | "safe" | "dead"
+      let shotText = "방아쇠를 당겨 결과를 확인하세요.";
+      let status = "playing";            // "playing" | "finished"
       let sessionStartTime = 0;
       let pushedPlayState = false;
       let ignoringPopState = false;
+
+      let playDom = null;
 
       const clearTimers = () => {
         if (pullTimerId !== null) {
@@ -409,8 +636,8 @@
         }, 520);
       };
 
-      const clampLiveForSize = (size, lives) => {
-        const maxLive = Math.max(1, size);
+      const clampLiveForPlayers = (players, lives) => {
+        const maxLive = Math.max(1, players);
         return Math.min(maxLive, Math.max(1, lives));
       };
 
@@ -427,7 +654,7 @@
       };
 
       const applyWheelTransform = (deg) => {
-        const svg = rootEl.querySelector("#revolverCylinderSvg");
+        const svg = playDom ? playDom.cylinderSvg : rootEl.querySelector("#revolverCylinderSvg");
         if (svg) {
           svg.style.transform = `rotate(${deg}deg)`;
         }
@@ -461,7 +688,6 @@
         spinRafId = window.requestAnimationFrame(frame);
       };
 
-      // 원형 6구멍 실린더 SVG (구멍 0번이 -90도 상단 화살표 위치에 오도록 배치)
       const renderFixedSixCylinderSvg = (angleDeg) => {
         const cx = 100;
         const cy = 100;
@@ -495,32 +721,120 @@
         `;
       };
 
-      const renderBulletSvg = () => `
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 6h6v12H9z" fill="currentColor" fill-opacity="0.18"/>
-          <path d="M9 6c0-2.2 1.3-4 3-4s3 1.8 3 4"/>
-          <path d="M8 18h8v3H8z" fill="currentColor"/>
-          <path d="M9 10h6"/>
+      const renderPersonSvg = () => `
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="12" cy="7.5" r="4"/>
+          <path d="M4.5 20.5c0-3.8 3.3-6.5 7.5-6.5s7.5 2.7 7.5 6.5v.5h-15v-.5Z"/>
         </svg>
       `;
 
-      const renderSkullSvg = () => `
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 3a7 7 0 0 0-7 7c0 2.5 1.3 4.7 3.2 6v3h7.6v-3A7 7 0 0 0 19 10a7 7 0 0 0-7-7Z" fill="currentColor" fill-opacity="0.16"/>
+      const renderSkullSvg = (size = 15, extraClass = "") => `
+        <svg class="${extraClass}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a7 7 0 0 0-7 7c0 2.5 1.3 4.7 3.2 6v3h7.6v-3A7 7 0 0 0 19 10a7 7 0 0 0-7-7Z" fill="currentColor" fill-opacity="0.18"/>
           <circle cx="9.5" cy="10.5" r="1.4" fill="currentColor"/>
           <circle cx="14.5" cy="10.5" r="1.4" fill="currentColor"/>
           <path d="M10 19v2M14 19v2"/>
         </svg>
       `;
 
-      const renderAmmoIconsOnly = () => {
-        const remainingLive = chambers.slice(cursor).filter((c) => c.isLive).length;
-        const icons = [
-          ...Array.from({ length: remainingLive }, () => `<span class="ammo-icon bullet" aria-label="남은 실탄">${renderBulletSvg()}</span>`),
-          ...Array.from({ length: hitShots }, () => `<span class="ammo-icon skull" aria-label="걸린 실탄">${renderSkullSvg()}</span>`)
-        ].join("");
+      const syncPlayerSeatsDom = () => {
+        if (!playDom) return;
+        const activeSeatIdx = status === "playing" ? cursor % playerCount : -1;
+        playDom.seatsBar.innerHTML = Array.from({ length: playerCount }, (_, idx) => {
+          const isSkull = Boolean(seatHits[idx]);
+          const isActive = status === "playing" && idx === activeSeatIdx;
+          const cls = ["seat-badge", isSkull ? "skull" : "", isActive ? "active" : ""].filter(Boolean).join(" ");
+          const label = isSkull ? `${idx + 1}번 사망` : `${idx + 1}번 자리`;
+          return `<span class="${cls}" aria-label="${label}">${isSkull ? renderSkullSvg(15) : renderPersonSvg()}</span>`;
+        }).join("");
+      };
 
-        return `<div class="ammo-top-center">${icons}</div>`;
+      const formatDeadTitle = () => {
+        if (deadSeats.length === 0) return "사망자 없음";
+        return `${deadSeats.join(", ")}번 사망`;
+      };
+
+      const syncModalDom = () => {
+        if (!playDom) return;
+        const existing = playDom.modalSlot.querySelector(".modal-backdrop");
+        if (status !== "finished") {
+          if (existing) existing.remove();
+          return;
+        }
+        if (existing) return;
+
+        playDom.modalSlot.innerHTML = `
+          <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="endModalTitle">
+            <div class="modal-card">
+              <div class="skull-wrap" aria-hidden="true">
+                ${renderSkullSvg(44, "skull-modal-icon")}
+              </div>
+              <h2 id="endModalTitle" class="modal-title">${formatDeadTitle()}</h2>
+              <p class="modal-subtitle">실탄이 모두 소진되었어요.</p>
+
+              <div class="modal-actions">
+                <button type="button" id="btnModalHome" class="modal-btn home">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 3.2 3 10.6v9.9a1.5 1.5 0 0 0 1.5 1.5H9v-6.5h6V22h4.5a1.5 1.5 0 0 0 1.5-1.5v-9.9L12 3.2z"/>
+                  </svg>
+                  홈으로
+                </button>
+                <button type="button" id="btnModalRetry" class="modal-btn retry">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+                    <polyline points="21 3 21 8 16 8"></polyline>
+                  </svg>
+                  다시하기
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        playDom.modalSlot.querySelector("#btnModalHome").addEventListener("click", onGoMainHome);
+        playDom.modalSlot.querySelector("#btnModalRetry").addEventListener("click", restartRound);
+      };
+
+      const syncPlayDom = () => {
+        if (!playDom) return;
+        syncPlayerSeatsDom();
+        playDom.shotStatus.textContent = shotText;
+        playDom.shotStatus.className = `shot-status ${shotTone}`.trim();
+        playDom.pullBtn.disabled = status !== "playing" || pulling;
+        playDom.pullBtn.textContent = pulling ? "회전 중..." : "방아쇠 당기기";
+        syncModalDom();
+      };
+
+      const mountPlayView = () => {
+        rootEl.innerHTML = `
+          <div class="screen-view">
+            <section id="playerSeatsBar" class="players-top-center" aria-label="인원 현황"></section>
+
+            <section class="board-stage">
+              <div class="revolver-wrap">
+                <div class="top-pointer" aria-hidden="true"></div>
+                ${renderFixedSixCylinderSvg(wheelAngleDeg)}
+              </div>
+
+              <div class="trigger-area">
+                <p id="shotStatus" class="shot-status">방아쇠를 당겨 결과를 확인하세요.</p>
+                <button type="button" id="btnPullTrigger" class="pull-btn">방아쇠 당기기</button>
+              </div>
+            </section>
+          </div>
+          <div id="rrModalSlot"></div>
+        `;
+
+        playDom = {
+          seatsBar: rootEl.querySelector("#playerSeatsBar"),
+          cylinderSvg: rootEl.querySelector("#revolverCylinderSvg"),
+          shotStatus: rootEl.querySelector("#shotStatus"),
+          pullBtn: rootEl.querySelector("#btnPullTrigger"),
+          modalSlot: rootEl.querySelector("#rrModalSlot")
+        };
+
+        playDom.pullBtn.addEventListener("click", pullTrigger);
+        syncPlayDom();
       };
 
       const pushPlayHistoryIfNeeded = () => {
@@ -542,12 +856,11 @@
         notifyHubKeepOptionsBack();
         sendToHub("GAME_RESULT", {
           payload: {
-            summary: `생존 ${safeShots}회 · 피격 ${hitShots}회`,
-            detail: `${chamberSize}발 탄창 · 실탄 ${liveCount}발 · 생존 ${safeShots}회 · 피격 ${hitShots}회`,
+            summary: formatDeadTitle(),
+            detail: "실탄이 모두 소진되었어요.",
             durationSec
           }
         });
-        // 허브가 HUB_GAME_ENDED 이후 홈으로 덮어쓰는 경우를 대비해 뒤로가기 모드를 한 번 더 동기화
         if (backSyncTimerId !== null) {
           window.clearTimeout(backSyncTimerId);
         }
@@ -564,15 +877,17 @@
         const flashEl = document.getElementById("screenFlash");
         if (flashEl) flashEl.classList.remove("green", "red");
 
-        liveCount = clampLiveForSize(chamberSize, liveCount);
-        chambers = buildChambers(chamberSize, liveCount);
+        liveCount = clampLiveForPlayers(playerCount, liveCount);
+        chambers = buildChambers(playerCount, liveCount);
+        seatHits = Array.from({ length: playerCount }, () => false);
+        deadSeats = [];
         cursor = 0;
         safeShots = 0;
         hitShots = 0;
         pulling = false;
         wheelAngleDeg = 0;
-        resultTone = "";
-        resultText = "방아쇠를 당겨 결과를 확인하세요.";
+        shotTone = "";
+        shotText = "방아쇠를 당겨 결과를 확인하세요.";
         status = "playing";
         sessionStartTime = performance.now();
         screen = "play";
@@ -580,7 +895,7 @@
         if (!isRestart) {
           pushPlayHistoryIfNeeded();
         }
-        render();
+        mountPlayView();
         notifyHubKeepOptionsBack();
       };
 
@@ -593,6 +908,12 @@
         initRound({ isRestart: true });
       };
 
+      const onGoMainHome = () => {
+        clearTimers();
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("HUB_GO_MAIN");
+      };
+
       const backToSetup = ({ fromPopState = false } = {}) => {
         clearTimers();
         const flashEl = document.getElementById("screenFlash");
@@ -600,6 +921,7 @@
 
         pulling = false;
         screen = "setup";
+        playDom = null;
 
         if (!fromPopState && pushedPlayState) {
           pushedPlayState = false;
@@ -616,7 +938,7 @@
           pushedPlayState = false;
         }
 
-        render();
+        renderSetup();
         sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
         sendToHub("HUB_BACK_MODE", { mode: "home", canGoBack: false });
         sendToHub("HUB_BACK_TO_SETUP");
@@ -627,12 +949,10 @@
 
         clearTimers();
         const targetIdx = cursor;
+        const seatIdx = targetIdx % playerCount;
         pulling = true;
-        resultTone = "";
-        resultText = "실린더 회전 중...";
-        render();
+        syncPlayDom();
 
-        // 시계방향으로 회전하며 다음 구멍이 상단 화살표에 정렬되도록 애니메이션
         animateWheelClockwise(STEP_DEG, 520, () => {
           pulling = false;
 
@@ -645,25 +965,27 @@
 
           if (shot.isLive) {
             hitShots += 1;
-            resultTone = "live";
+            seatHits[seatIdx] = true;
+            deadSeats.push(seatIdx + 1);
+            shotTone = "dead";
+            shotText = "사망";
             triggerScreenFlash("red");
 
             if (remainingLive > 0 && cursor < chambers.length) {
-              resultText = `실탄 적중! 남은 실탄 ${remainingLive}발 · 계속 진행`;
-              render();
+              syncPlayDom();
               return;
             }
 
             status = "finished";
-            resultText = `실탄 소진! (생존 ${safeShots}회 · 피격 ${hitShots}회)`;
-            render();
+            syncPlayDom();
             emitRoundFinished(durationSec);
 
             if (typeof hooks.onFinish === "function") {
               hooks.onFinish({
                 survived: hitShots === 0,
-                chamberSize,
+                playerCount,
                 liveCount,
+                deadSeats: deadSeats.slice(),
                 safeShots,
                 hitShots,
                 durationSec
@@ -673,20 +995,21 @@
           }
 
           safeShots += 1;
-          resultTone = "safe";
+          shotTone = "safe";
+          shotText = "생존";
           triggerScreenFlash("green");
 
           if (cursor >= chambers.length || remainingLive === 0) {
             status = "finished";
-            resultText = `완료! 생존 ${safeShots}회 · 피격 ${hitShots}회`;
-            render();
+            syncPlayDom();
             emitRoundFinished(durationSec);
 
             if (typeof hooks.onFinish === "function") {
               hooks.onFinish({
                 survived: hitShots === 0,
-                chamberSize,
+                playerCount,
                 liveCount,
+                deadSeats: deadSeats.slice(),
                 safeShots,
                 hitShots,
                 durationSec
@@ -695,106 +1018,108 @@
             return;
           }
 
-          resultText = `생존! (생존 ${safeShots}회 · 남은 실탄 ${remainingLive}발)`;
-          render();
+          syncPlayDom();
         });
       };
 
       const renderSetup = () => {
-        liveCount = clampLiveForSize(chamberSize, liveCount);
-
-        const chamberOptions = Array.from({ length: MAX_CHAMBERS - MIN_CHAMBERS + 1 }, (_, i) => {
-          const val = MIN_CHAMBERS + i;
-          return `<option value="${val}" ${chamberSize === val ? "selected" : ""}>${val}발</option>`;
-        }).join("");
-
-        const liveOptions = Array.from({ length: chamberSize }, (_, i) => {
-          const val = i + 1;
-          return `<option value="${val}" ${liveCount === val ? "selected" : ""}>${val}발</option>`;
-        }).join("");
+        playDom = null;
+        liveCount = clampLiveForPlayers(playerCount, liveCount);
 
         rootEl.innerHTML = `
-          <section class="help-panel" aria-label="게임 방법">
-            <h2 class="help-title">게임 방법</h2>
-            <ul class="help-list">
-              <li>탄창 개수(최대 12발)와 실탄 개수(최대 12발)를 선택한 뒤 시작합니다.</li>
-              <li>방아쇠를 당기면 실린더가 시계방향으로 회전하며 다음 구멍이 화살표에 맞춰집니다.</li>
-              <li>생존하면 초록으로 깜빡이고, 실탄에 걸리면 빨강으로 깜빡이며 총알이 해골로 바뀝니다.</li>
-            </ul>
-          </section>
+          <div class="screen-view setup-view">
+            <header class="title-block">
+              <h1 class="title-ko">러시안 룰렛</h1>
+              <p class="title-en">RUSSIAN ROULETTE</p>
+            </header>
 
-          <section class="panel">
-            <h1 class="panel-title">탄창 설정</h1>
+            <section class="help-panel" aria-label="게임 방법">
+              <h2 class="section-head">
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                게임 방법
+              </h2>
+              <ul class="help-list">
+                <li>인원(2~12명)과 실탄 개수를 정한 뒤 시작합니다.</li>
+                <li>방아쇠를 당기면 실린더가 회전하며 생존 또는 사망이 표시됩니다.</li>
+                <li>실탄에 걸린 순서가 해골로 바뀌고 라운드 종료 시 팝업이 열립니다.</li>
+              </ul>
+            </section>
 
-            <div class="opt-group">
-              <label class="opt-label" for="selectChamberCount">탄창 개수 (최대 12발)</label>
-              <select id="selectChamberCount" class="select-control">
-                ${chamberOptions}
-              </select>
-            </div>
+            <section class="panel">
+              <div class="opt-group">
+                <span class="opt-label">인원 (최대 12명)</span>
+                <div class="stepper-row">
+                  <button type="button" id="btnDecPlayers" class="stepper-btn" aria-label="인원 줄이기" ${playerCount <= MIN_PLAYERS ? "disabled" : ""}>-</button>
+                  <div id="playerCountValue" class="stepper-value">${playerCount}명</div>
+                  <button type="button" id="btnIncPlayers" class="stepper-btn" aria-label="인원 늘리기" ${playerCount >= MAX_PLAYERS ? "disabled" : ""}>+</button>
+                </div>
+              </div>
 
-            <div class="opt-group">
-              <label class="opt-label" for="selectLiveCount">실탄 개수 (최대 ${chamberSize}발)</label>
-              <select id="selectLiveCount" class="select-control">
-                ${liveOptions}
-              </select>
-            </div>
-          </section>
+              <div class="opt-group">
+                <span id="liveCountLabel" class="opt-label">실탄 개수 (최대 ${playerCount}발)</span>
+                <div class="stepper-row">
+                  <button type="button" id="btnDecLive" class="stepper-btn" aria-label="실탄 줄이기" ${liveCount <= 1 ? "disabled" : ""}>-</button>
+                  <div id="liveCountValue" class="stepper-value">${liveCount}발</div>
+                  <button type="button" id="btnIncLive" class="stepper-btn" aria-label="실탄 늘리기" ${liveCount >= playerCount ? "disabled" : ""}>+</button>
+                </div>
+              </div>
+            </section>
 
-          <button type="button" id="btnStartRR" class="start-btn">시작 (${chamberSize}발 중 실탄 ${liveCount}발)</button>
+            <button type="button" id="btnStartRR" class="start-btn">
+              <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              시작
+            </button>
+          </div>
         `;
 
-        const chamberSelect = rootEl.querySelector("#selectChamberCount");
-        const liveSelect = rootEl.querySelector("#selectLiveCount");
+        const syncStepperControls = () => {
+          const playerVal = rootEl.querySelector("#playerCountValue");
+          const decPlayers = rootEl.querySelector("#btnDecPlayers");
+          const incPlayers = rootEl.querySelector("#btnIncPlayers");
+          const liveLabel = rootEl.querySelector("#liveCountLabel");
+          const liveVal = rootEl.querySelector("#liveCountValue");
+          const decLive = rootEl.querySelector("#btnDecLive");
+          const incLive = rootEl.querySelector("#btnIncLive");
 
-        if (chamberSelect) {
-          chamberSelect.addEventListener("change", () => {
-            chamberSize = Number(chamberSelect.value);
-            liveCount = clampLiveForSize(chamberSize, liveCount);
-            render();
-          });
-        }
+          if (playerVal) playerVal.textContent = `${playerCount}명`;
+          if (decPlayers) decPlayers.disabled = playerCount <= MIN_PLAYERS;
+          if (incPlayers) incPlayers.disabled = playerCount >= MAX_PLAYERS;
 
-        if (liveSelect) {
-          liveSelect.addEventListener("change", () => {
-            liveCount = clampLiveForSize(chamberSize, Number(liveSelect.value));
-            render();
-          });
-        }
+          if (liveLabel) liveLabel.textContent = `실탄 개수 (최대 ${playerCount}발)`;
+          if (liveVal) liveVal.textContent = `${liveCount}발`;
+          if (decLive) decLive.disabled = liveCount <= 1;
+          if (incLive) incLive.disabled = liveCount >= playerCount;
+        };
+
+        rootEl.querySelector("#btnDecPlayers").addEventListener("click", () => {
+          playerCount = Math.max(MIN_PLAYERS, playerCount - 1);
+          liveCount = clampLiveForPlayers(playerCount, liveCount);
+          syncStepperControls();
+        });
+
+        rootEl.querySelector("#btnIncPlayers").addEventListener("click", () => {
+          playerCount = Math.min(MAX_PLAYERS, playerCount + 1);
+          liveCount = clampLiveForPlayers(playerCount, liveCount);
+          syncStepperControls();
+        });
+
+        rootEl.querySelector("#btnDecLive").addEventListener("click", () => {
+          liveCount = clampLiveForPlayers(playerCount, liveCount - 1);
+          syncStepperControls();
+        });
+
+        rootEl.querySelector("#btnIncLive").addEventListener("click", () => {
+          liveCount = clampLiveForPlayers(playerCount, liveCount + 1);
+          syncStepperControls();
+        });
 
         rootEl.querySelector("#btnStartRR").addEventListener("click", startGame);
-      };
-
-      const renderPlay = () => {
-        rootEl.innerHTML = `
-          ${renderAmmoIconsOnly()}
-
-          <section class="board-stage">
-            <div class="revolver-wrap">
-              <div class="top-pointer" aria-hidden="true"></div>
-              ${renderFixedSixCylinderSvg(wheelAngleDeg)}
-            </div>
-
-            <button
-              type="button"
-              id="btnPullTrigger"
-              class="pull-btn"
-              ${status !== "playing" || pulling ? "disabled" : ""}
-            >${pulling ? "회전 및 격발 중..." : "방아쇠 당기기"}</button>
-
-            <div class="result-box ${resultTone}">${resultText}</div>
-          </section>
-        `;
-
-        const pullBtn = rootEl.querySelector("#btnPullTrigger");
-        if (pullBtn) {
-          pullBtn.addEventListener("click", pullTrigger);
-        }
-      };
-
-      const render = () => {
-        if (screen === "setup") renderSetup();
-        else renderPlay();
       };
 
       const onPopState = () => {
@@ -832,7 +1157,7 @@
 
       window.addEventListener("popstate", onPopState);
       window.addEventListener("message", onHubMessage);
-      render();
+      renderSetup();
 
       return {
         cleanup: () => {
