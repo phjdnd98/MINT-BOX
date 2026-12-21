@@ -7,37 +7,44 @@
   <style>
     :root {
       --bg: #ffffff;
-      --surface: #f7f8fa;
-      --surface-2: #eef0f4;
-      --text: #111318;
-      --text-secondary: #3b404c;
-      --text-muted: #6b7280;
-      --border: #e5e8ef;
-      --border-strong: #cfd6e2;
-      --accent: #111318;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
       --accent-text: #ffffff;
-      --ok: #067647;
-      --ok-soft: rgba(6, 118, 71, 0.12);
-      --radius-sm: 10px;
-      --radius-md: 14px;
+      --ok: #059669;
+      --ok-soft: rgba(16, 185, 129, 0.16);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
     }
 
     html[data-theme="dark"] {
-      --bg: #121715;
-      --surface: #19211e;
-      --surface-2: #222c28;
-      --text: #f3f7f5;
-      --text-secondary: #c5d1cc;
-      --text-muted: #8a9992;
-      --border: #26332e;
-      --border-strong: #354740;
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
       --accent: #34d399;
-      --accent-text: #0b1713;
-      --ok: #12b76a;
-      --ok-soft: rgba(18, 183, 106, 0.16);
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.18);
     }
 
     *, *::before, *::after {
@@ -88,11 +95,32 @@
       max-width: 520px;
       height: 100dvh;
       margin: 0 auto;
-      padding: calc(10px + var(--safe-top)) 14px calc(12px + var(--safe-bottom));
+      padding: calc(14px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       overflow: hidden;
+      position: relative;
+    }
+
+    .screen-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: screenFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     .setup-scroll {
@@ -105,6 +133,39 @@
       padding-right: 2px;
     }
 
+    .setup-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .setup-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    .title-block {
+      flex-shrink: 0;
+      text-align: center;
+      padding: 4px 0 4px;
+    }
+
+    .title-ko {
+      margin: 0;
+      font-size: clamp(30px, 8vw, 38px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: var(--accent-dark);
+    }
+
+    .title-en {
+      margin: 4px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
     .help-panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -112,11 +173,21 @@
       padding: 12px 14px;
     }
 
-    .help-title {
-      margin: 0 0 6px;
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 7px;
       font-size: 13.5px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text);
+    }
+
+    .section-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      color: var(--accent-dark);
     }
 
     .help-list {
@@ -148,14 +219,14 @@
     .panel-title {
       margin: 0;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .reset-mini-btn {
       min-height: 30px;
       padding: 0 10px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       background: var(--bg);
       border-color: var(--border-strong);
       color: var(--text-secondary);
@@ -170,14 +241,16 @@
     .seg-btn {
       min-height: 40px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
+      background: var(--bg);
     }
 
     .seg-btn.active {
       background: var(--accent);
       color: var(--accent-text);
-      border-color: var(--accent);
-      font-weight: 700;
+      border-color: var(--accent-dark);
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.22);
     }
 
     .stepper-box {
@@ -191,7 +264,7 @@
       width: 42px;
       height: 40px;
       font-size: 17px;
-      font-weight: 700;
+      font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -209,7 +282,7 @@
       border: 1px solid var(--border-strong);
       background: var(--bg);
       font-size: 13.5px;
-      font-weight: 700;
+      font-weight: 800;
       text-align: center;
       outline: none;
       user-select: text;
@@ -223,7 +296,7 @@
     .opt-label {
       display: block;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-muted);
       margin-bottom: 7px;
     }
@@ -247,8 +320,8 @@
 
     .item-idx {
       font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-muted);
+      font-weight: 800;
+      color: var(--accent-dark);
       flex-shrink: 0;
     }
 
@@ -267,16 +340,31 @@
     .start-btn {
       flex-shrink: 0;
       width: 100%;
-      min-height: 46px;
-      border-radius: var(--radius-sm);
+      min-height: 52px;
+      border-radius: var(--radius-md);
       background: var(--accent);
       color: var(--accent-text);
-      border-color: var(--accent);
-      font-size: 15px;
-      font-weight: 700;
+      border-color: var(--accent-dark);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
     }
 
-    /* 중앙 룰렛 스테이지 (한 화면 맞춤) */
+    .start-btn:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
+    .play-icon {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    /* 중앙 룰렛 스테이지 */
     .wheel-stage {
       flex: 1;
       min-height: 0;
@@ -284,14 +372,17 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      padding: 4px 0;
+      gap: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 12px;
     }
 
     .wheel-frame {
       position: relative;
-      width: min(264px, 66vw);
-      max-height: 264px;
+      width: min(268px, 66vw);
+      max-height: 268px;
       aspect-ratio: 1 / 1;
       display: flex;
       align-items: center;
@@ -305,18 +396,18 @@
       transform: translateX(-50%);
       width: 0;
       height: 0;
-      border-left: 11px solid transparent;
-      border-right: 11px solid transparent;
-      border-top: 20px solid var(--accent);
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 22px solid var(--accent-dark);
       z-index: 4;
-      filter: drop-shadow(0 2px 4px rgba(17, 19, 24, 0.22));
+      filter: drop-shadow(0 2px 4px rgba(10, 40, 30, 0.22));
     }
 
     .wheel-canvas {
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      box-shadow: 0 8px 24px rgba(17, 19, 24, 0.1);
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.14);
       display: block;
     }
 
@@ -326,8 +417,8 @@
       height: 40px;
       border-radius: 50%;
       background: var(--bg);
-      border: 2.5px solid var(--accent);
-      box-shadow: 0 2px 8px rgba(17, 19, 24, 0.16);
+      border: 3px solid var(--accent-dark);
+      box-shadow: 0 2px 8px rgba(10, 40, 30, 0.16);
       z-index: 3;
       pointer-events: none;
     }
@@ -335,26 +426,127 @@
     .spin-btn {
       width: 100%;
       max-width: 320px;
-      min-height: 46px;
-      border-radius: var(--radius-sm);
+      min-height: 48px;
+      border-radius: var(--radius-md);
       background: var(--accent);
       color: var(--accent-text);
-      border-color: var(--accent);
-      font-size: 15px;
-      font-weight: 700;
+      border-color: var(--accent-dark);
+      font-size: 15.5px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
     }
 
-    .result-banner {
+    .spin-btn:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
+    /* 종료 팝업 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.42);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: backdropFadeIn 0.22s ease both;
+    }
+
+    @keyframes backdropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
       width: 100%;
       max-width: 320px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--ok-soft);
-      border: 1px solid var(--ok);
-      color: var(--ok);
-      font-size: 13.5px;
-      font-weight: 800;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 20px 20px;
       text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.22);
+      animation: modalPopIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+    }
+
+    @keyframes modalPopIn {
+      from {
+        opacity: 0;
+        transform: scale(0.86) translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .trophy-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.08) 70%, transparent 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .trophy-icon {
+      width: 48px;
+      height: 48px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .modal-win-num {
+      margin: 8px 0 20px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent-dark);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      font-size: 14.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .modal-btn.home {
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .modal-btn.retry {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-dark);
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-svg {
+      width: 16px;
+      height: 16px;
     }
   </style>
 </head>
@@ -371,18 +563,18 @@
     const MAX_SLOTS = 12;
 
     const PALETTE = [
-      "#fde8ec",
-      "#dbeafe",
-      "#dcfce7",
-      "#fef9c3",
-      "#f3e8ff",
-      "#ffedd5",
-      "#e0f2fe",
-      "#fce7f3",
-      "#fef3c7",
-      "#e0e7ff",
-      "#d1fae5",
-      "#fae8ff"
+      "#FF6B6B",
+      "#4ECDC4",
+      "#FFD166",
+      "#5B8DEF",
+      "#A78BFA",
+      "#FF9F43",
+      "#2EC4B6",
+      "#F472B6",
+      "#38BDF8",
+      "#84CC16",
+      "#FB7185",
+      "#C084FC"
     ];
 
     const clampSlots = (val) => {
@@ -409,7 +601,7 @@
 
     function mountRouletteGame(rootEl, hooks = {}) {
       let rafId = null;
-      let screen = "setup";                // "setup" | "play"
+      let screen = "setup";                 // "setup" | "play"
       let slotCount = DEFAULT_CUSTOM_SLOTS; // 기본값 6
 
       let customLabels = buildDefaultList(MAX_SLOTS);
@@ -417,14 +609,29 @@
       let angleRad = 0;
       let spinning = false;
       let spinCount = 0;
+      let lastWinnerIndex = -1;
       let lastWinner = "";
+      let showResultModal = false;
       let roundStartedSent = false;
       let spinStartTime = 0;
+      let pushedPlayState = false;
+      let ignoringPopState = false;
+
+      let playDom = null;
 
       const clearTimers = () => {
         if (rafId !== null) {
           window.cancelAnimationFrame(rafId);
           rafId = null;
+        }
+      };
+
+      const pushPlayHistory = () => {
+        if (!pushedPlayState) {
+          try {
+            window.history.pushState({ gamePlay: true }, "", window.location.href);
+            pushedPlayState = true;
+          } catch {}
         }
       };
 
@@ -449,20 +656,19 @@
         });
       };
 
-      const getWinnerAtAngle = (currentAngle, list) => {
+      const getWinnerIndexAtAngle = (currentAngle, list) => {
         const n = list.length;
         const sliceArc = (Math.PI * 2) / n;
         const pointerLocalAngle = (((-currentAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-        const idx = Math.floor(pointerLocalAngle / sliceArc) % n;
-        return list[idx];
+        return Math.floor(pointerLocalAngle / sliceArc) % n;
       };
 
       const drawWheel = () => {
-        const canvas = rootEl.querySelector("#rouletteCanvas");
+        const canvas = playDom ? playDom.canvas : rootEl.querySelector("#rouletteCanvas");
         if (!canvas) return;
 
         const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-        const cssSize = canvas.clientWidth || 264;
+        const cssSize = canvas.clientWidth || 268;
         const targetPx = Math.round(cssSize * dpr);
         if (canvas.width !== targetPx || canvas.height !== targetPx) {
           canvas.width = targetPx;
@@ -493,8 +699,8 @@
           ctx.fillStyle = PALETTE[i % PALETTE.length];
           ctx.fill();
 
-          ctx.lineWidth = 1.5 * dpr;
-          ctx.strokeStyle = "#cfd6e2";
+          ctx.lineWidth = 2 * dpr;
+          ctx.strokeStyle = "#ffffff";
           ctx.stroke();
 
           ctx.save();
@@ -502,9 +708,11 @@
           ctx.rotate(startAngle + sliceArc / 2);
           ctx.textAlign = "right";
           ctx.textBaseline = "middle";
-          ctx.fillStyle = "#111318";
+          ctx.fillStyle = "#ffffff";
+          ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+          ctx.shadowBlur = 3 * dpr;
           const fontSize = Math.round((n >= 9 ? 11.5 : 13.5) * dpr);
-          ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif`;
+          ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif`;
 
           const label = items[i];
           const displayLabel = label.length > 8 ? `${label.slice(0, 7)}…` : label;
@@ -515,8 +723,95 @@
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.lineWidth = 2.5 * dpr;
-        ctx.strokeStyle = "#111318";
+        ctx.strokeStyle = "#059669";
         ctx.stroke();
+      };
+
+      const syncModalDom = () => {
+        if (!playDom) return;
+        const existing = playDom.modalSlot.querySelector(".modal-backdrop");
+        if (!showResultModal || spinning || lastWinnerIndex < 0) {
+          if (existing) existing.remove();
+          return;
+        }
+        if (existing) return;
+
+        const winNumber = lastWinnerIndex + 1;
+
+        playDom.modalSlot.innerHTML = `
+          <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="winModalTitle">
+            <div class="modal-card">
+              <div class="trophy-wrap" aria-hidden="true">
+                <svg class="trophy-icon" viewBox="0 0 64 64" fill="none">
+                  <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
+                  <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+                  <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
+                  <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+                  <polygon points="32 19 34.4 23.8 39.7 24.6 35.8 28.3 36.7 33.6 32 31.1 27.3 33.6 28.2 28.3 24.3 24.6 29.6 23.8 32 19" fill="#FEF3C7"/>
+                </svg>
+              </div>
+              <h2 id="winModalTitle" class="modal-title">당첨</h2>
+              <p class="modal-win-num">${winNumber}번 당첨!</p>
+
+              <div class="modal-actions">
+                <button type="button" id="btnModalHome" class="modal-btn home">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 3.2 3 10.6v9.9a1.5 1.5 0 0 0 1.5 1.5H9v-6.5h6V22h4.5a1.5 1.5 0 0 0 1.5-1.5v-9.9L12 3.2z"/>
+                  </svg>
+                  홈으로
+                </button>
+                <button type="button" id="btnModalRetry" class="modal-btn retry">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+                    <polyline points="21 3 21 8 16 8"></polyline>
+                  </svg>
+                  다시하기
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        playDom.modalSlot.querySelector("#btnModalHome").addEventListener("click", onGoMainHome);
+        playDom.modalSlot.querySelector("#btnModalRetry").addEventListener("click", () => {
+          showResultModal = false;
+          syncModalDom();
+          spinWheel();
+        });
+      };
+
+      const syncPlayDom = () => {
+        if (!playDom) return;
+        playDom.spinBtn.disabled = spinning;
+        playDom.spinBtn.textContent = spinning ? "회전 중..." : "돌리기";
+        syncModalDom();
+      };
+
+      const mountPlayView = () => {
+        rootEl.innerHTML = `
+          <div class="screen-view">
+            <section class="wheel-stage">
+              <div class="wheel-frame">
+                <div class="pointer-pin" aria-hidden="true"></div>
+                <canvas id="rouletteCanvas" class="wheel-canvas"></canvas>
+                <div class="center-cap" aria-hidden="true"></div>
+              </div>
+
+              <button type="button" id="btnSpinWheel" class="spin-btn">돌리기</button>
+            </section>
+          </div>
+          <div id="rouletteModalSlot"></div>
+        `;
+
+        playDom = {
+          canvas: rootEl.querySelector("#rouletteCanvas"),
+          spinBtn: rootEl.querySelector("#btnSpinWheel"),
+          modalSlot: rootEl.querySelector("#rouletteModalSlot")
+        };
+
+        playDom.spinBtn.addEventListener("click", spinWheel);
+        syncPlayDom();
+        drawWheel();
       };
 
       const initRound = () => {
@@ -525,11 +820,14 @@
         angleRad = 0;
         spinning = false;
         spinCount = 0;
+        lastWinnerIndex = -1;
         lastWinner = "";
+        showResultModal = false;
         roundStartedSent = false;
         screen = "play";
-        render();
-        drawWheel();
+        pushPlayHistory();
+        mountPlayView();
+        sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
       };
 
       const startGame = () => {
@@ -541,13 +839,36 @@
         initRound();
       };
 
-      const backToSetup = () => {
+      const onGoMainHome = () => {
+        clearTimers();
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("HUB_GO_MAIN");
+      };
+
+      const backToSetup = ({ fromPopState = false } = {}) => {
         clearTimers();
         spinning = false;
+        showResultModal = false;
         screen = "setup";
         roundStartedSent = false;
-        render();
-        sendToHub("HUB_GAME_ENDED");
+        playDom = null;
+
+        if (!fromPopState && pushedPlayState) {
+          pushedPlayState = false;
+          ignoringPopState = true;
+          try {
+            window.history.back();
+          } catch {
+            ignoringPopState = false;
+          }
+          window.setTimeout(() => {
+            ignoringPopState = false;
+          }, 120);
+        } else {
+          pushedPlayState = false;
+        }
+        renderSetup();
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
       };
 
       const spinWheel = () => {
@@ -555,12 +876,14 @@
 
         clearTimers();
         spinning = true;
+        showResultModal = false;
+        lastWinnerIndex = -1;
         lastWinner = "";
         if (!roundStartedSent) {
           roundStartedSent = true;
-          sendToHub("HUB_GAME_STARTED");
+          sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
         }
-        render();
+        syncPlayDom();
         drawWheel();
 
         const startAngle = angleRad;
@@ -585,16 +908,18 @@
             rafId = null;
             spinning = false;
             spinCount += 1;
-            lastWinner = getWinnerAtAngle(angleRad, items);
+            lastWinnerIndex = getWinnerIndexAtAngle(angleRad, items);
+            lastWinner = items[lastWinnerIndex];
+            showResultModal = true;
             const durationSec = Math.max(0, Math.round((now - spinStartTime) / 1000));
-            render();
+            syncPlayDom();
             drawWheel();
 
             sendToHub("HUB_GAME_ENDED");
             sendToHub("GAME_RESULT", {
               payload: {
-                summary: `당첨: ${lastWinner}`,
-                detail: `${slotCount}칸 룰렛 · ${lastWinner} 당첨`,
+                summary: `${lastWinnerIndex + 1}번 당첨! (${lastWinner})`,
+                detail: `${slotCount}칸 룰렛 · ${lastWinnerIndex + 1}번 당첨`,
                 durationSec
               }
             });
@@ -602,6 +927,7 @@
             if (typeof hooks.onFinish === "function") {
               hooks.onFinish({
                 spinCount,
+                winnerIndex: lastWinnerIndex,
                 winner: lastWinner,
                 items: items.slice(),
                 durationSec
@@ -614,82 +940,131 @@
       };
 
       const renderSetup = () => {
+        playDom = null;
         ensureLabelsLength(slotCount);
 
         rootEl.innerHTML = `
-          <div class="setup-scroll">
-            <section class="help-panel" aria-label="게임 방법">
-              <h2 class="help-title">게임 방법</h2>
-              <ul class="help-list">
-                <li>2~5칸 기본 옵션이나 직접 입력(2~12칸)으로 룰렛 칸 수를 정하고 항목 이름을 입력합니다.</li>
-                <li>시작 버튼을 누른 뒤 돌리기 버튼을 눌러 당첨 항목을 확인합니다.</li>
-                <li>포인터가 멈춘 칸의 항목 이름이 최종 결과가 됩니다.</li>
-              </ul>
-            </section>
+          <div class="screen-view">
+            <header class="title-block">
+              <h1 class="title-ko">룰렛</h1>
+              <p class="title-en">ROULETTE</p>
+            </header>
 
-            <section class="panel">
-              <div class="panel-header">
-                <h1 class="panel-title">룰렛 설정</h1>
-                <button type="button" id="btnResetLabels" class="reset-mini-btn">이름 초기화</button>
-              </div>
+            <div class="setup-scroll">
+              <section class="help-panel" aria-label="게임 방법">
+                <h2 class="section-head">
+                  <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                  </svg>
+                  게임 방법
+                </h2>
+                <ul class="help-list">
+                  <li>2~5칸 기본 옵션이나 직접 입력(2~12칸)으로 룰렛 칸 수를 정하고 항목 이름을 입력합니다.</li>
+                  <li>시작 버튼을 누른 뒤 돌리기 버튼을 눌러 당첨 항목을 확인합니다.</li>
+                  <li>포인터가 멈춘 칸의 번호가 최종 당첨 결과가 됩니다.</li>
+                </ul>
+              </section>
 
-              <div class="opt-group">
-                <span class="opt-label">항목 수</span>
-                <div class="seg-grid-4">
-                  ${[2, 3, 4, 5].map((cnt) => `
-                    <button
-                      type="button"
-                      class="seg-btn ${slotCount === cnt ? "active" : ""}"
-                      data-slots="${cnt}"
-                    >${cnt}칸</button>
-                  `).join("")}
+              <section class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">룰렛 설정</h2>
+                  <button type="button" id="btnResetLabels" class="reset-mini-btn">이름 초기화</button>
                 </div>
 
-                <div class="stepper-box">
-                  <button type="button" id="btnDecSlots" class="step-btn" aria-label="칸 수 줄이기" ${slotCount <= MIN_SLOTS ? "disabled" : ""}>-</button>
-                  <input
-                    type="number"
-                    id="customSlotCountInput"
-                    class="custom-count-input"
-                    min="${MIN_SLOTS}"
-                    max="${MAX_SLOTS}"
-                    inputmode="numeric"
-                    value="${slotCount}"
-                    aria-label="직접 입력할 항목 수 (2~12)"
-                  />
-                  <button type="button" id="btnIncSlots" class="step-btn" aria-label="칸 수 늘리기" ${slotCount >= MAX_SLOTS ? "disabled" : ""}>+</button>
-                </div>
-              </div>
+                <div class="opt-group">
+                  <span class="opt-label">항목 수</span>
+                  <div class="seg-grid-4">
+                    ${[2, 3, 4, 5].map((cnt) => `
+                      <button
+                        type="button"
+                        class="seg-btn ${slotCount === cnt ? "active" : ""}"
+                        data-slots="${cnt}"
+                      >${cnt}칸</button>
+                    `).join("")}
+                  </div>
 
-              <div class="opt-group">
-                <span class="opt-label">항목 이름 (${slotCount}개)</span>
-                <div class="items-editor">
-                  ${customLabels.slice(0, slotCount).map((val, idx) => `
-                    <div class="item-field">
-                      <span class="item-idx">${idx + 1}</span>
-                      <input
-                        type="text"
-                        class="item-input"
-                        data-item-idx="${idx}"
-                        maxlength="16"
-                        value="${val.replace(/"/g, "&quot;")}"
-                        placeholder="항목 ${idx + 1}"
-                        aria-label="${idx + 1}번 항목 이름"
-                      />
-                    </div>
-                  `).join("")}
+                  <div class="stepper-box">
+                    <button type="button" id="btnDecSlots" class="step-btn" aria-label="칸 수 줄이기" ${slotCount <= MIN_SLOTS ? "disabled" : ""}>-</button>
+                    <input
+                      type="number"
+                      id="customSlotCountInput"
+                      class="custom-count-input"
+                      min="${MIN_SLOTS}"
+                      max="${MAX_SLOTS}"
+                      inputmode="numeric"
+                      value="${slotCount}"
+                      aria-label="직접 입력할 항목 수 (2~12)"
+                    />
+                    <button type="button" id="btnIncSlots" class="step-btn" aria-label="칸 수 늘리기" ${slotCount >= MAX_SLOTS ? "disabled" : ""}>+</button>
+                  </div>
                 </div>
-              </div>
-            </section>
+
+                <div class="opt-group">
+                  <span id="itemsLabel" class="opt-label">항목 이름 (${slotCount}개)</span>
+                  <div id="itemsEditor" class="items-editor"></div>
+                </div>
+              </section>
+            </div>
+
+            <button type="button" id="btnStartRoulette" class="start-btn">
+              <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              시작
+            </button>
           </div>
-
-          <button type="button" id="btnStartRoulette" class="start-btn">시작 (${slotCount}칸 룰렛)</button>
         `;
+
+        const renderItemsEditor = () => {
+          const editor = rootEl.querySelector("#itemsEditor");
+          const labelEl = rootEl.querySelector("#itemsLabel");
+          if (labelEl) labelEl.textContent = `항목 이름 (${slotCount}개)`;
+          if (!editor) return;
+
+          editor.innerHTML = customLabels.slice(0, slotCount).map((val, idx) => `
+            <div class="item-field">
+              <span class="item-idx">${idx + 1}</span>
+              <input
+                type="text"
+                class="item-input"
+                data-item-idx="${idx}"
+                maxlength="16"
+                value="${val.replace(/"/g, "&quot;")}"
+                placeholder="항목 ${idx + 1}"
+                aria-label="${idx + 1}번 항목 이름"
+              />
+            </div>
+          `).join("");
+
+          editor.querySelectorAll("[data-item-idx]").forEach((inp) => {
+            inp.addEventListener("input", () => {
+              const idx = Number(inp.dataset.itemIdx);
+              customLabels[idx] = inp.value;
+            });
+          });
+        };
+
+        const syncSlotControls = () => {
+          rootEl.querySelectorAll("[data-slots]").forEach((el) => {
+            el.classList.toggle("active", Number(el.dataset.slots) === slotCount);
+          });
+          const decBtn = rootEl.querySelector("#btnDecSlots");
+          const incBtn = rootEl.querySelector("#btnIncSlots");
+          const countInput = rootEl.querySelector("#customSlotCountInput");
+          if (decBtn) decBtn.disabled = slotCount <= MIN_SLOTS;
+          if (incBtn) incBtn.disabled = slotCount >= MAX_SLOTS;
+          if (countInput) countInput.value = String(slotCount);
+          renderItemsEditor();
+        };
+
+        renderItemsEditor();
 
         rootEl.querySelectorAll("[data-slots]").forEach((btn) => {
           btn.addEventListener("click", () => {
             setSlotCount(Number(btn.dataset.slots));
-            render();
+            syncSlotControls();
           });
         });
 
@@ -700,74 +1075,48 @@
         if (decBtn) {
           decBtn.addEventListener("click", () => {
             setSlotCount(slotCount - 1);
-            render();
+            syncSlotControls();
           });
         }
 
         if (incBtn) {
           incBtn.addEventListener("click", () => {
             setSlotCount(slotCount + 1);
-            render();
+            syncSlotControls();
           });
         }
 
         if (countInput) {
           countInput.addEventListener("change", () => {
             setSlotCount(countInput.value);
-            render();
+            syncSlotControls();
           });
           countInput.addEventListener("keydown", (e) => {
             if (e.key === "Enter") {
               e.preventDefault();
               setSlotCount(countInput.value);
-              render();
+              syncSlotControls();
             }
           });
         }
 
-        rootEl.querySelectorAll("[data-item-idx]").forEach((inp) => {
-          inp.addEventListener("input", () => {
-            const idx = Number(inp.dataset.itemIdx);
-            customLabels[idx] = inp.value;
-          });
-        });
-
         rootEl.querySelector("#btnResetLabels").addEventListener("click", () => {
           customLabels = buildDefaultList(MAX_SLOTS);
-          render();
+          renderItemsEditor();
         });
 
         rootEl.querySelector("#btnStartRoulette").addEventListener("click", startGame);
       };
 
-      const renderPlay = () => {
-        rootEl.innerHTML = `
-          <section class="wheel-stage">
-            <div class="wheel-frame">
-              <div class="pointer-pin" aria-hidden="true"></div>
-              <canvas id="rouletteCanvas" class="wheel-canvas"></canvas>
-              <div class="center-cap" aria-hidden="true"></div>
-            </div>
-
-            <button
-              type="button"
-              id="btnSpinWheel"
-              class="spin-btn"
-              ${spinning ? "disabled" : ""}
-            >${spinning ? "회전 중..." : "돌리기"}</button>
-
-            ${lastWinner && !spinning ? `
-              <div class="result-banner">당첨: ${lastWinner}</div>
-            ` : ""}
-          </section>
-        `;
-
-        rootEl.querySelector("#btnSpinWheel").addEventListener("click", spinWheel);
-      };
-
-      const render = () => {
-        if (screen === "setup") renderSetup();
-        else renderPlay();
+      const onPopState = () => {
+        if (ignoringPopState) {
+          ignoringPopState = false;
+          return;
+        }
+        if (pushedPlayState) {
+          pushedPlayState = false;
+          backToSetup({ fromPopState: true });
+        }
       };
 
       const onHubMessage = (event) => {
@@ -776,19 +1125,26 @@
 
         if (msg.type === "HUB_RESTART") {
           restartRound();
-        } else if (msg.type === "HUB_BACK_TO_INTRO") {
-          backToSetup();
+        } else if (
+          msg.type === "HUB_BACK_TO_INTRO" ||
+          msg.type === "HUB_BACK" ||
+          msg.type === "HUB_PREV" ||
+          msg.type === "HUB_BACK_TO_SETUP"
+        ) {
+          backToSetup({ fromPopState: false });
         } else if (msg.type === "HUB_THEME") {
           document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
         }
       };
 
+      window.addEventListener("popstate", onPopState);
       window.addEventListener("message", onHubMessage);
-      render();
+      renderSetup();
 
       return {
         cleanup: () => {
           clearTimers();
+          window.removeEventListener("popstate", onPopState);
           window.removeEventListener("message", onHubMessage);
         }
       };
