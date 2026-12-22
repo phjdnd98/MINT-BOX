@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>마천루</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
+      --accent-text: #ffffff;
+      --ok: #059669;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
+      --accent: #34d399;
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    .sc-page {
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .sc-header {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 2px 4px;
+    }
+
+    .sc-time-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .sc-time-label {
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .sc-time-inline {
+      color: var(--accent-dark);
+    }
+
+    .sc-setup {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      animation: scFadeIn 0.22s ease both;
+    }
+
+    @keyframes scFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sc-hero-block {
+      text-align: center;
+      padding: 2px 0 6px;
+    }
+
+    .sc-hero-title {
+      margin: 0;
+      font-size: clamp(32px, 8.5vw, 42px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: var(--accent-dark);
+    }
+
+    .sc-hero-sub {
+      margin: 5px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .sc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .sc-section-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .sc-section-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      color: var(--accent-dark);
+    }
+
+    .sc-seg-track {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .sc-opt-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      min-height: 40px;
+      padding: 8px 6px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+
+    .sc-opt-btn:active { transform: scale(0.97); }
+    .sc-opt-btn[data-active="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-dark);
+      color: var(--accent-dark);
+      font-weight: 800;
+    }
+
+    .sc-guide-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .sc-guide-list strong {
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .sc-start-btn {
+      appearance: none;
+      width: 100%;
+      min-height: 52px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-dark);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+      transition: transform 0.1s ease, background 0.14s ease;
+    }
+
+    .sc-start-btn:hover { background: var(--accent-dark); }
+    .sc-start-btn:active { transform: scale(0.98); }
+
+    .sc-play-icon {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .sc-play {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      animation: scFadeIn 0.22s ease both;
+    }
+
+    .sc-banner {
+      background: transparent;
+      border: none;
+      padding: 4px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sc-banner.is-ok {
+      color: var(--ok);
+      font-weight: 800;
+    }
+
+    .sc-banner.is-danger {
+      color: var(--danger);
+      font-weight: 800;
+    }
+
+    .sc-board-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .sc-grid {
+      width: 100%;
+      max-width: min(390px, 100%);
+      aspect-ratio: 1 / 1;
+      max-height: 100%;
+      display: grid;
+      gap: 3px;
+    }
+
+    .sc-clue {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .sc-clue.is-bad {
+      color: var(--danger);
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .sc-clue.is-corner {
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .sc-cell {
+      appearance: none;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .sc-cell.is-selected {
+      border-color: var(--accent-dark);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .sc-cell.is-dup {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .sc-keypad {
+      display: grid;
+      gap: 6px;
+    }
+
+    .sc-key {
+      appearance: none;
+      min-height: 42px;
+      border-radius: var(--radius-sm);
+      padding: 10px 4px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.14s ease;
+    }
+
+    .sc-key:active { transform: scale(0.95); background: var(--accent-soft); }
+
+    .sc-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 8px;
+    }
+
+    .sc-btn {
+      appearance: none;
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background 0.14s ease;
+    }
+
+    .sc-btn:active { transform: scale(0.97); }
+    .sc-btn.is-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-dark);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+    }
+
+    .sc-btn.is-primary:hover { background: var(--accent-dark); }
+
+    .sc-btn-svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .sc-hidden { display: none !important; }
+
+    .sc-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 50;
+    }
+
+    .sc-flash.is-ok {
+      background: var(--ok-soft);
+      animation: scFlash 0.36s ease-out forwards;
+    }
+
+    @keyframes scFlash {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .sc-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.45);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: scBackdropIn 0.2s ease both;
+    }
+
+    @keyframes scBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .sc-modal-card {
+      width: 100%;
+      max-width: 336px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px 18px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.24);
+      animation: scModalIn 0.26s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @keyframes scModalIn {
+      from { opacity: 0; transform: scale(0.88) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .sc-result-icon-wrap {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.1) 72%, transparent 100%);
+    }
+
+    .sc-modal-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .sc-modal-sub {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .sc-modal-row {
+      padding: 4px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .sc-modal-row strong {
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .sc-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main id="skyscrapersRoot" class="sc-page"></main>
+  <div id="skyscrapersFlash" class="sc-flash"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "skyscrapers";
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type, gameId: HUB_GAME_ID, ...extra }, "*");
+        }
+      } catch {}
+    }
+
+    function countVisible(line) {
+      let maxH = 0;
+      let visible = 0;
+      for (const h of line) {
+        if (h > maxH) {
+          maxH = h;
+          visible += 1;
+        }
+      }
+      return visible;
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function generateLatinSquare(n) {
+      const grid = Array.from({ length: n }, () => Array(n).fill(0));
+      const baseNums = Array.from({ length: n }, (_, i) => i + 1);
+
+      function solve(r, c) {
+        if (r === n) return true;
+        const nr = c === n - 1 ? r + 1 : r;
+        const nc = c === n - 1 ? 0 : c + 1;
+        const candidates = shuffle(baseNums);
+
+        for (const val of candidates) {
+          let ok = true;
+          for (let i = 0; i < c; i += 1) {
+            if (grid[r][i] === val) { ok = false; break; }
+          }
+          if (!ok) continue;
+          for (let i = 0; i < r; i += 1) {
+            if (grid[i][c] === val) { ok = false; break; }
+          }
+          if (!ok) continue;
+
+          grid[r][c] = val;
+          if (solve(nr, nc)) return true;
+          grid[r][c] = 0;
+        }
+        return false;
+      }
+
+      solve(0, 0);
+      return grid;
+    }
+
+    function computeCluesFromSolution(solution) {
+      const n = solution.length;
+      const top = Array(n).fill(0);
+      const bottom = Array(n).fill(0);
+      const left = Array(n).fill(0);
+      const right = Array(n).fill(0);
+
+      for (let i = 0; i < n; i += 1) {
+        const row = solution[i];
+        left[i] = countVisible(row);
+        right[i] = countVisible(row.slice().reverse());
+
+        const col = [];
+        for (let r = 0; r < n; r += 1) col.push(solution[r][i]);
+        top[i] = countVisible(col);
+        bottom[i] = countVisible(col.slice().reverse());
+      }
+      return { top, bottom, left, right };
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function mountSkyscrapersGame(rootEl, hooks = {}) {
+      const flashEl = document.getElementById("skyscrapersFlash");
+
+      let size = 4; // 4 | 5 | 6
+      let solution = [];
+      let clues = { top: [], bottom: [], left: [], right: [] };
+      let board = [];
+      let selected = { r: 0, c: 0 };
+      let inputCount = 0;
+      let elapsedSec = 0;
+      let timerId = null;
+      let ended = false;
+      let showHints = false;
+      let sessionStartTime = 0;
+      let pushedPlayState = false;
+      let ignoringPopState = false;
+      let timers = new Set();
+
+      const schedule = (fn, ms) => {
+        const id = window.setTimeout(() => {
+          timers.delete(id);
+          fn();
+        }, ms);
+        timers.add(id);
+        return id;
+      };
+
+      const stopClock = () => {
+        if (timerId !== null) {
+          window.clearInterval(timerId);
+          timerId = null;
+        }
+      };
+
+      const clearTimers = () => {
+        stopClock();
+        timers.forEach((id) => window.clearTimeout(id));
+        timers.clear();
+      };
+
+      const triggerFlash = () => {
+        if (!flashEl) return;
+        flashEl.classList.remove("is-ok");
+        void flashEl.offsetWidth;
+        flashEl.classList.add("is-ok");
+      };
+
+      const pushPlayHistory = () => {
+        if (!pushedPlayState) {
+          try {
+            window.history.pushState({ skyscrapersPlay: true }, "", window.location.href);
+            pushedPlayState = true;
+          } catch {}
+        }
+      };
+
+      rootEl.innerHTML = `
+        <header class="sc-header sc-hidden" id="scHeader">
+          <div class="sc-time-wrap">
+            <span class="sc-time-label">경과시간</span>
+            <span class="sc-time-inline" id="scTimeVal">00:00</span>
+          </div>
+        </header>
+
+        <section class="sc-setup" id="scSetupView">
+          <div class="sc-hero-block">
+            <h1 class="sc-hero-title">마천루</h1>
+            <p class="sc-hero-sub">SKYSCRAPERS</p>
+          </div>
+
+          <section class="sc-card" aria-label="게임 방법">
+            <h2 class="sc-section-head">
+              <svg class="sc-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              게임 방법
+            </h2>
+            <ul class="sc-guide-list">
+              <li>행과 열에 <strong>1부터 N까지 중복 없이</strong> 건물 높이를 배치합니다.</li>
+              <li>바깥 숫자는 앞의 높은 건물에 가려지지 않고 <strong>보이는 건물 수</strong>입니다.</li>
+              <li>칸을 탭해 순환하거나 하단 숫자 패드로 입력한 뒤 <strong>정답 확인</strong>을 누르세요.</li>
+            </ul>
+          </section>
+
+          <section class="sc-card" aria-label="보드 크기 선택">
+            <h2 class="sc-section-head">
+              <svg class="sc-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+              보드 크기
+            </h2>
+            <div class="sc-seg-track" id="scSizeGrid">
+              <button type="button" class="sc-opt-btn" data-size="4" data-active="true">4×4</button>
+              <button type="button" class="sc-opt-btn" data-size="5">5×5</button>
+              <button type="button" class="sc-opt-btn" data-size="6">6×6</button>
+            </div>
+          </section>
+
+          <button type="button" class="sc-start-btn" id="scStartBtn">
+            <svg class="sc-play-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            시작
+          </button>
+        </section>
+
+        <section class="sc-play sc-hidden" id="scPlayView">
+          <div class="sc-banner" id="scBanner">빈칸을 선택하고 높이를 입력하세요</div>
+
+          <div class="sc-board-wrap">
+            <div class="sc-grid" id="scGrid"></div>
+          </div>
+
+          <div class="sc-keypad" id="scKeypad"></div>
+
+          <div class="sc-actions">
+            <button type="button" class="sc-btn" id="scHintBtn">힌트보기</button>
+            <button type="button" class="sc-btn is-primary" id="scCheckBtn">정답 확인</button>
+          </div>
+        </section>
+
+        <div id="scModalSlot"></div>
+      `;
+
+      const headerEl = rootEl.querySelector("#scHeader");
+      const timeValEl = rootEl.querySelector("#scTimeVal");
+      const setupView = rootEl.querySelector("#scSetupView");
+      const playView = rootEl.querySelector("#scPlayView");
+      const sizeBtns = Array.from(rootEl.querySelectorAll("#scSizeGrid .sc-opt-btn"));
+      const startBtn = rootEl.querySelector("#scStartBtn");
+      const bannerEl = rootEl.querySelector("#scBanner");
+      const gridEl = rootEl.querySelector("#scGrid");
+      const keypadEl = rootEl.querySelector("#scKeypad");
+      const hintBtn = rootEl.querySelector("#scHintBtn");
+      const checkBtn = rootEl.querySelector("#scCheckBtn");
+      const modalSlot = rootEl.querySelector("#scModalSlot");
+
+      const closeModal = () => {
+        modalSlot.innerHTML = "";
+      };
+
+      const setBanner = (text, tone = "") => {
+        bannerEl.textContent = text;
+        bannerEl.classList.remove("is-ok", "is-danger");
+        if (tone === "ok") bannerEl.classList.add("is-ok");
+        if (tone === "danger") bannerEl.classList.add("is-danger");
+      };
+
+      const syncSetupUI = () => {
+        sizeBtns.forEach((b) => b.setAttribute("data-active", Number(b.dataset.size) === size ? "true" : "false"));
+      };
+
+      const buildKeypad = () => {
+        keypadEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+        keypadEl.innerHTML = "";
+        for (let v = 1; v <= size; v += 1) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "sc-key";
+          btn.textContent = String(v);
+          btn.addEventListener("click", () => setCellValue(selected.r, selected.c, v));
+          keypadEl.appendChild(btn);
+        }
+      };
+
+      const analyzeConflicts = () => {
+        const dupCells = new Set();
+        const badTop = new Set();
+        const badBottom = new Set();
+        const badLeft = new Set();
+        const badRight = new Set();
+
+        for (let r = 0; r < size; r += 1) {
+          const seen = new Map();
+          for (let c = 0; c < size; c += 1) {
+            const v = board[r][c];
+            if (!v) continue;
+            if (seen.has(v)) {
+              dupCells.add(`${r},${c}`);
+              dupCells.add(`${r},${seen.get(v)}`);
+            } else {
+              seen.set(v, c);
+            }
+          }
+          if (board[r].every((v) => v > 0)) {
+            if (countVisible(board[r]) !== clues.left[r]) badLeft.add(r);
+            if (countVisible(board[r].slice().reverse()) !== clues.right[r]) badRight.add(r);
+          }
+        }
+
+        for (let c = 0; c < size; c += 1) {
+          const seen = new Map();
+          const col = [];
+          for (let r = 0; r < size; r += 1) {
+            const v = board[r][c];
+            col.push(v);
+            if (!v) continue;
+            if (seen.has(v)) {
+              dupCells.add(`${r},${c}`);
+              dupCells.add(`${seen.get(v)},${c}`);
+            } else {
+              seen.set(v, r);
+            }
+          }
+          if (col.every((v) => v > 0)) {
+            if (countVisible(col) !== clues.top[c]) badTop.add(c);
+            if (countVisible(col.slice().reverse()) !== clues.bottom[c]) badBottom.add(c);
+          }
+        }
+
+        return { dupCells, badTop, badBottom, badLeft, badRight };
+      };
+
+      const renderBoard = () => {
+        const totalCells = size + 2;
+        gridEl.style.gridTemplateColumns = `repeat(${totalCells}, 1fr)`;
+        gridEl.style.gridTemplateRows = `repeat(${totalCells}, 1fr)`;
+        timeValEl.textContent = formatTime(elapsedSec);
+
+        const { dupCells, badTop, badBottom, badLeft, badRight } = showHints
+          ? analyzeConflicts()
+          : {
+              dupCells: new Set(),
+              badTop: new Set(),
+              badBottom: new Set(),
+              badLeft: new Set(),
+              badRight: new Set()
+            };
+        gridEl.innerHTML = "";
+
+        for (let gr = 0; gr < totalCells; gr += 1) {
+          for (let gc = 0; gc < totalCells; gc += 1) {
+            const isTopClue = gr === 0 && gc > 0 && gc <= size;
+            const isBottomClue = gr === totalCells - 1 && gc > 0 && gc <= size;
+            const isLeftClue = gc === 0 && gr > 0 && gr <= size;
+            const isRightClue = gc === totalCells - 1 && gr > 0 && gr <= size;
+
+            if (isTopClue || isBottomClue || isLeftClue || isRightClue) {
+              const clue = document.createElement("div");
+              clue.className = "sc-clue";
+              if (isTopClue) {
+                const c = gc - 1;
+                clue.textContent = String(clues.top[c]);
+                if (badTop.has(c)) clue.classList.add("is-bad");
+              } else if (isBottomClue) {
+                const c = gc - 1;
+                clue.textContent = String(clues.bottom[c]);
+                if (badBottom.has(c)) clue.classList.add("is-bad");
+              } else if (isLeftClue) {
+                const r = gr - 1;
+                clue.textContent = String(clues.left[r]);
+                if (badLeft.has(r)) clue.classList.add("is-bad");
+              } else {
+                const r = gr - 1;
+                clue.textContent = String(clues.right[r]);
+                if (badRight.has(r)) clue.classList.add("is-bad");
+              }
+              gridEl.appendChild(clue);
+              continue;
+            }
+
+            if (gr === 0 || gr === totalCells - 1 || gc === 0 || gc === totalCells - 1) {
+              const corner = document.createElement("div");
+              corner.className = "sc-clue is-corner";
+              gridEl.appendChild(corner);
+              continue;
+            }
+
+            const r = gr - 1;
+            const c = gc - 1;
+            const cell = document.createElement("button");
+            cell.type = "button";
+            cell.className = "sc-cell";
+            const val = board[r][c];
+            cell.textContent = val ? String(val) : "";
+            if (selected.r === r && selected.c === c) cell.classList.add("is-selected");
+            if (dupCells.has(`${r},${c}`)) cell.classList.add("is-dup");
+
+            cell.addEventListener("click", () => {
+              if (ended) return;
+              if (selected.r === r && selected.c === c) {
+                setCellValue(r, c, (val + 1) % (size + 1));
+              } else {
+                selected = { r, c };
+                renderBoard();
+              }
+            });
+            gridEl.appendChild(cell);
+          }
+        }
+      };
+
+      const setCellValue = (r, c, val) => {
+        if (ended) return;
+        selected = { r, c };
+        board[r][c] = val;
+        inputCount += 1;
+        showHints = false;
+        setBanner("빈칸을 선택하고 높이를 입력하세요");
+        renderBoard();
+      };
+
+      const revealHints = () => {
+        if (ended) return;
+        showHints = true;
+        const { dupCells, badTop, badBottom, badLeft, badRight } = analyzeConflicts();
+        const hasConflict = dupCells.size > 0 || badTop.size > 0 || badBottom.size > 0 || badLeft.size > 0 || badRight.size > 0;
+        if (hasConflict) {
+          setBanner("중복 또는 단서 불일치 항목을 빨간색으로 표시했습니다", "danger");
+        } else {
+          setBanner("현재 충돌하는 칸이나 단서가 없습니다");
+        }
+        renderBoard();
+      };
+
+      const openResultModal = () => {
+        closeModal();
+        modalSlot.innerHTML = `
+          <div class="sc-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="scModalTitle">
+            <div class="sc-modal-card">
+              <div class="sc-result-icon-wrap">
+                <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
+                  <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+                  <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
+                  <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+                </svg>
+              </div>
+              <h2 id="scModalTitle" class="sc-modal-title">클리어!</h2>
+              <p class="sc-modal-sub">${size}×${size} 시야 단서를 모두 맞혔습니다</p>
+              <div class="sc-modal-row"><span>입력 횟수</span><strong>${inputCount}회</strong></div>
+              <div class="sc-modal-row"><span>소요 시간</span><strong>${formatTime(elapsedSec)}</strong></div>
+              <div class="sc-modal-actions">
+                <button type="button" class="sc-btn" id="scModalPrev">
+                  <svg class="sc-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5"></path>
+                    <path d="M12 19l-7-7 7-7"></path>
+                  </svg>
+                  이전으로
+                </button>
+                <button type="button" class="sc-btn is-primary" id="scModalRetry">
+                  <svg class="sc-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+                    <polyline points="21 3 21 8 16 8"></polyline>
+                  </svg>
+                  다시하기
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        modalSlot.querySelector("#scModalPrev").addEventListener("click", () => {
+          closeModal();
+          showSetup({ fromPopState: false });
+        });
+        modalSlot.querySelector("#scModalRetry").addEventListener("click", () => {
+          closeModal();
+          startPuzzle({ isRestartFromHub: true });
+        });
+      };
+
+      const verifyPuzzle = () => {
+        const { dupCells, badTop, badBottom, badLeft, badRight } = analyzeConflicts();
+        const hasEmpty = board.some((row) => row.some((v) => !v));
+
+        if (dupCells.size > 0 || badTop.size > 0 || badBottom.size > 0 || badLeft.size > 0 || badRight.size > 0) {
+          setBanner("중복 또는 시야 단서 불일치가 있습니다");
+          return;
+        }
+        if (hasEmpty) {
+          setBanner("아직 채우지 않은 칸이 있습니다");
+          return;
+        }
+
+        ended = true;
+        showHints = false;
+        stopClock();
+        setBanner(`클리어! ${formatTime(elapsedSec)} 소요`, "ok");
+        triggerFlash();
+
+        const durationSec = Math.max(0, Math.round((performance.now() - sessionStartTime) / 1000));
+        const summary = `클리어 (${size}×${size})`;
+        const detail = `${formatTime(elapsedSec)} 소요`;
+        pushPlayHistory();
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("GAME_RESULT", { payload: { summary, detail, durationSec } });
+        if (typeof hooks.onFinish === "function") {
+          hooks.onFinish({ summary, detail, durationSec });
+        }
+
+        schedule(() => {
+          if (ended) {
+            openResultModal();
+          }
+        }, 320);
+      };
+
+      const startPuzzle = ({ isRestartFromHub = false } = {}) => {
+        closeModal();
+        clearTimers();
+        solution = generateLatinSquare(size);
+        clues = computeCluesFromSolution(solution);
+        board = Array.from({ length: size }, () => Array(size).fill(0));
+        selected = { r: 0, c: 0 };
+        inputCount = 0;
+        elapsedSec = 0;
+        ended = false;
+        showHints = false;
+        sessionStartTime = performance.now();
+        setupView.classList.add("sc-hidden");
+        headerEl.classList.remove("sc-hidden");
+        playView.classList.remove("sc-hidden");
+        setBanner("빈칸을 선택하고 높이를 입력하세요");
+        buildKeypad();
+        renderBoard();
+        pushPlayHistory();
+        if (!isRestartFromHub) {
+          sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
+        }
+
+        timerId = window.setInterval(() => {
+          if (ended) return;
+          elapsedSec += 1;
+          timeValEl.textContent = formatTime(elapsedSec);
+        }, 1000);
+      };
+
+      const showSetup = ({ fromPopState = false } = {}) => {
+        closeModal();
+        clearTimers();
+        ended = false;
+        showHints = false;
+        setupView.classList.remove("sc-hidden");
+        headerEl.classList.add("sc-hidden");
+        playView.classList.add("sc-hidden");
+        syncSetupUI();
+        if (!fromPopState && pushedPlayState) {
+          pushedPlayState = false;
+          ignoringPopState = true;
+          try { window.history.back(); } catch { ignoringPopState = false; }
+          schedule(() => { ignoringPopState = false; }, 120);
+        } else {
+          pushedPlayState = false;
+        }
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+      };
+
+      sizeBtns.forEach((b) => b.addEventListener("click", () => {
+        size = Number(b.dataset.size);
+        syncSetupUI();
+      }));
+      startBtn.addEventListener("click", () => startPuzzle());
+      hintBtn.addEventListener("click", revealHints);
+      checkBtn.addEventListener("click", verifyPuzzle);
+
+      const onPopState = () => {
+        if (ignoringPopState) {
+          ignoringPopState = false;
+          return;
+        }
+        if (pushedPlayState) {
+          pushedPlayState = false;
+          showSetup({ fromPopState: true });
+        }
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "HUB_RESTART") {
+          startPuzzle({ isRestartFromHub: true });
+        } else if (
+          msg.type === "HUB_BACK_TO_INTRO" ||
+          msg.type === "HUB_BACK" ||
+          msg.type === "HUB_PREV" ||
+          msg.type === "HUB_BACK_TO_SETUP"
+        ) {
+          showSetup({ fromPopState: false });
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      window.addEventListener("popstate", onPopState);
+      window.addEventListener("message", onHubMessage);
+
+      syncSetupUI();
+
+      return {
+        cleanup: () => {
+          closeModal();
+          clearTimers();
+          window.removeEventListener("popstate", onPopState);
+          window.removeEventListener("message", onHubMessage);
+        }
+      };
+    }
+
+    const rootEl = document.getElementById("skyscrapersRoot");
+    const instance = mountSkyscrapersGame(rootEl);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

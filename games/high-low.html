@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>하이-로우</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
+      --accent-text: #ffffff;
+      --ok: #059669;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
+      --accent: #34d399;
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    .hl-page {
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hl-setup {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      animation: hlFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes hlFadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .hl-hero-block {
+      text-align: center;
+      padding: 4px 0 6px;
+    }
+
+    .hl-hero-title {
+      margin: 0;
+      font-size: clamp(30px, 8vw, 38px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: var(--accent-dark);
+    }
+
+    .hl-hero-sub {
+      margin: 4px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .hl-guide-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 16px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .hl-section-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .hl-section-icon {
+      width: 17px;
+      height: 17px;
+      color: var(--accent-dark);
+      flex-shrink: 0;
+    }
+
+    .hl-guide-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .hl-guide-list strong {
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .hl-play {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      animation: hlFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .hl-hud-row {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 2px 4px;
+      white-space: nowrap;
+    }
+
+    .hl-hud-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .hl-hud-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .hl-hud-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .hl-hud-val.is-ok { color: var(--ok); }
+    .hl-hud-val.is-danger { color: var(--danger); }
+
+    .hl-goal-line {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 0 2px;
+    }
+
+    .hl-goal-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .hl-goal-track {
+      height: 5px;
+      width: 100%;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .hl-goal-fill {
+      height: 100%;
+      width: 40%;
+      background: var(--accent-dark);
+      transition: width 0.22s ease;
+    }
+
+    .hl-stage {
+      flex: 1;
+      min-height: 0;
+      padding: 6px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hl-cards-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 4vw, 24px);
+      width: 100%;
+    }
+
+    .hl-vs {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .hl-card-scene {
+      aspect-ratio: 5 / 7;
+      height: clamp(154px, 23dvh, 206px);
+      width: auto;
+      perspective: 720px;
+      flex-shrink: 0;
+    }
+
+    .hl-card-flipper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hl-card-flipper.is-revealed {
+      transform: rotateY(180deg);
+    }
+
+    .hl-card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg);
+      box-shadow: 0 6px 16px rgba(20, 54, 44, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      padding: 10px 12px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .hl-card-back {
+      align-items: center;
+      justify-content: center;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          var(--surface-soft) 0px,
+          var(--surface-soft) 6px,
+          var(--surface) 6px,
+          var(--surface) 12px
+        );
+    }
+
+    .hl-card-back-label {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: var(--accent-dark);
+    }
+
+    .hl-card-front {
+      transform: rotateY(180deg);
+    }
+
+    .hl-card-front.is-ok {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .hl-card-front.is-danger {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .hl-card-corner {
+      width: 100%;
+      display: flex;
+      justify-content: flex-start;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--text-secondary);
+    }
+
+    .hl-card-corner.is-bottom {
+      justify-content: flex-end;
+    }
+
+    .hl-card-corner.is-bottom > span {
+      transform: rotate(180deg);
+      display: inline-block;
+    }
+
+    .hl-card-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .hl-rank {
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .hl-suit {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text-secondary);
+    }
+
+    .hl-suit.is-red,
+    .hl-card-corner.is-red {
+      color: var(--danger);
+    }
+
+    .hl-banner {
+      flex-shrink: 0;
+      padding: 2px 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      min-height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hl-banner.is-ok { color: var(--ok); }
+    .hl-banner.is-danger { color: var(--danger); }
+
+    .hl-bet-track {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+    }
+
+    .hl-chip-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 9px 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+
+    .hl-chip-btn:active:not(:disabled) { transform: scale(0.97); }
+    .hl-chip-btn[data-active="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-dark);
+      color: var(--accent-dark);
+    }
+    .hl-chip-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .hl-actions {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .hl-btn {
+      appearance: none;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      padding: 12px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.14s ease, background 0.14s ease;
+    }
+
+    .hl-btn:active:not(:disabled) { transform: scale(0.97); }
+    .hl-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .hl-btn.is-high {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent-dark);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .hl-btn.is-high:hover:not(:disabled) { background: var(--accent-dark); }
+
+    .hl-btn.is-low {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
+    }
+
+    .hl-start-btn {
+      width: 100%;
+      min-height: 52px;
+      border-radius: var(--radius-md);
+      font-size: 16px;
+    }
+
+    .hl-play-icon {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .hl-btn-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .hl-hidden { display: none !important; }
+
+    .hl-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 50;
+    }
+
+    .hl-flash.is-ok {
+      background: var(--ok-soft);
+      animation: hlFlash 0.36s ease-out forwards;
+    }
+
+    .hl-flash.is-danger {
+      background: var(--danger-soft);
+      animation: hlFlash 0.36s ease-out forwards;
+    }
+
+    @keyframes hlFlash {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .hl-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.45);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: hlBackdropIn 0.2s ease both;
+    }
+
+    @keyframes hlBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .hl-modal-card {
+      width: 100%;
+      max-width: 336px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px 18px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.24);
+      animation: hlModalIn 0.26s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @keyframes hlModalIn {
+      from { opacity: 0; transform: scale(0.88) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .hl-result-icon-wrap {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hl-result-icon-wrap.is-win {
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.1) 72%, transparent 100%);
+    }
+
+    .hl-result-icon-wrap.is-lose {
+      background: radial-gradient(circle, rgba(220, 38, 38, 0.18) 0%, rgba(220, 38, 38, 0.04) 72%, transparent 100%);
+    }
+
+    .hl-modal-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .hl-modal-sub {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .hl-modal-row {
+      padding: 4px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .hl-modal-row strong {
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .hl-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main id="hiLoRoot" class="hl-page"></main>
+  <div id="hiLoFlash" class="hl-flash"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "hi-lo";
+    const START_CREDITS = 200;
+    const GOAL_CREDITS = 500;
+    const BET_OPTIONS = [10, 25, 50];
+    const STREAK_MULTS = [1.5, 2.0, 2.5, 3.0];
+    const SUITS = ["♠", "♥", "♦", "♣"];
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type, gameId: HUB_GAME_ID, ...extra }, "*");
+        }
+      } catch {}
+    }
+
+    function rankLabel(rank) {
+      if (rank === 1) return "A";
+      if (rank === 11) return "J";
+      if (rank === 12) return "Q";
+      if (rank === 13) return "K";
+      return String(rank);
+    }
+
+    function isRedSuit(suit) {
+      return suit === "♥" || suit === "♦";
+    }
+
+    function createDeck() {
+      const cards = [];
+      for (let r = 1; r <= 13; r += 1) {
+        for (let s = 0; s < 4; s += 1) {
+          cards.push({ rank: r, suit: SUITS[s] });
+        }
+      }
+      for (let i = cards.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      return cards;
+    }
+
+    function mountHiLoGame(rootEl, hooks = {}) {
+      const flashEl = document.getElementById("hiLoFlash");
+
+      let bet = 25;
+      let credits = START_CREDITS;
+      let streak = 0;
+      let rounds = 0;
+      let wins = 0;
+      let deck = [];
+      let currentCard = null;
+      let nextCard = null;
+      let busy = false;
+      let ended = false;
+      let sessionStartTime = 0;
+      let pushedPlayState = false;
+      let ignoringPopState = false;
+      let timers = new Set();
+
+      const schedule = (fn, ms) => {
+        const id = window.setTimeout(() => {
+          timers.delete(id);
+          fn();
+        }, ms);
+        timers.add(id);
+        return id;
+      };
+
+      const clearTimers = () => {
+        timers.forEach((id) => window.clearTimeout(id));
+        timers.clear();
+      };
+
+      const triggerFlash = (tone) => {
+        if (!flashEl || !tone) return;
+        flashEl.classList.remove("is-ok", "is-danger");
+        void flashEl.offsetWidth;
+        flashEl.classList.add(tone === "ok" ? "is-ok" : "is-danger");
+      };
+
+      const pushPlayHistory = () => {
+        if (!pushedPlayState) {
+          try {
+            window.history.pushState({ hiLoPlay: true }, "", window.location.href);
+            pushedPlayState = true;
+          } catch {}
+        }
+      };
+
+      rootEl.innerHTML = `
+        <section class="hl-setup" id="hlSetupView">
+          <div class="hl-hero-block">
+            <h1 class="hl-hero-title">하이-로우</h1>
+            <p class="hl-hero-sub">HI-LOW</p>
+          </div>
+
+          <section class="hl-guide-card" aria-label="게임 방법">
+            <h2 class="hl-section-head">
+              <svg class="hl-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              게임 방법
+            </h2>
+            <ul class="hl-guide-list">
+              <li>현재 카드보다 다음 카드가 높을지 낮을지 <strong>HIGH / LOW</strong>를 선택합니다.</li>
+              <li>연승할수록 배수가 <strong>1.5x → 2.0x → 2.5x → 3.0x</strong>로 올라가며, 동점은 베팅이 반환됩니다.</li>
+              <li><strong>${GOAL_CREDITS}칩</strong> 달성 시 클리어하고, 베팅 불가 상태가 되면 런이 종료됩니다.</li>
+            </ul>
+          </section>
+
+          <button type="button" class="hl-btn is-high hl-start-btn" id="hlStartBtn">
+            <svg class="hl-play-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            시작
+          </button>
+        </section>
+
+        <section class="hl-play hl-hidden" id="hlPlayView">
+          <header class="hl-hud-row" aria-label="현황">
+            <div class="hl-hud-item">
+              <span class="hl-hud-label">보유칩</span>
+              <span class="hl-hud-val" id="hlCreditsVal">${START_CREDITS}칩</span>
+            </div>
+            <div class="hl-hud-item">
+              <span class="hl-hud-label">연승</span>
+              <span class="hl-hud-val" id="hlStreakVal">0</span>
+            </div>
+            <div class="hl-hud-item">
+              <span class="hl-hud-label">배수</span>
+              <span class="hl-hud-val" id="hlMultVal">1.5x</span>
+            </div>
+          </header>
+
+          <div class="hl-goal-line">
+            <div class="hl-goal-meta">
+              <span id="hlGoalText">목표 ${GOAL_CREDITS}칩까지 ${GOAL_CREDITS - START_CREDITS}칩 남음</span>
+              <span id="hlGoalPct">40%</span>
+            </div>
+            <div class="hl-goal-track">
+              <div class="hl-goal-fill" id="hlGoalFill" style="width:40%"></div>
+            </div>
+          </div>
+
+          <div class="hl-stage">
+            <div class="hl-cards-row">
+              <div class="hl-card-scene">
+                <div class="hl-card-flipper is-revealed" id="hlCurrFlipper">
+                  <div class="hl-card-face hl-card-back">
+                    <span class="hl-card-back-label">NEXT</span>
+                  </div>
+                  <div class="hl-card-face hl-card-front" id="hlCurrFront">
+                    <div class="hl-card-corner" id="hlCurrTop"><span>-</span></div>
+                    <div class="hl-card-center">
+                      <span class="hl-rank" id="hlCurrRank">-</span>
+                      <span class="hl-suit" id="hlCurrSuit">-</span>
+                    </div>
+                    <div class="hl-card-corner is-bottom" id="hlCurrBottom"><span>-</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <span class="hl-vs">VS</span>
+
+              <div class="hl-card-scene">
+                <div class="hl-card-flipper" id="hlNextFlipper">
+                  <div class="hl-card-face hl-card-back">
+                    <span class="hl-card-back-label">NEXT</span>
+                  </div>
+                  <div class="hl-card-face hl-card-front" id="hlNextFront">
+                    <div class="hl-card-corner" id="hlNextTop"><span>-</span></div>
+                    <div class="hl-card-center">
+                      <span class="hl-rank" id="hlNextRank">-</span>
+                      <span class="hl-suit" id="hlNextSuit">-</span>
+                    </div>
+                    <div class="hl-card-corner is-bottom" id="hlNextBottom"><span>-</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hl-banner" id="hlBanner">다음 카드가 높을지 낮을지 선택하세요</div>
+
+          <div class="hl-bet-track" id="hlPlayBetBar" role="group" aria-label="베팅 칩 선택">
+            <button type="button" class="hl-chip-btn" data-bet="10">베팅 10</button>
+            <button type="button" class="hl-chip-btn" data-bet="25" data-active="true">베팅 25</button>
+            <button type="button" class="hl-chip-btn" data-bet="50">베팅 50</button>
+          </div>
+
+          <div class="hl-actions">
+            <button type="button" class="hl-btn is-low" id="hlLowBtn">LOW</button>
+            <button type="button" class="hl-btn is-high" id="hlHighBtn">HIGH</button>
+          </div>
+        </section>
+
+        <div id="hlModalSlot"></div>
+      `;
+
+      const creditsValEl = rootEl.querySelector("#hlCreditsVal");
+      const streakValEl = rootEl.querySelector("#hlStreakVal");
+      const multValEl = rootEl.querySelector("#hlMultVal");
+      const goalTextEl = rootEl.querySelector("#hlGoalText");
+      const goalPctEl = rootEl.querySelector("#hlGoalPct");
+      const goalFillEl = rootEl.querySelector("#hlGoalFill");
+      const setupView = rootEl.querySelector("#hlSetupView");
+      const playView = rootEl.querySelector("#hlPlayView");
+      const playBetBtns = Array.from(rootEl.querySelectorAll("#hlPlayBetBar .hl-chip-btn"));
+      const startBtn = rootEl.querySelector("#hlStartBtn");
+      const bannerEl = rootEl.querySelector("#hlBanner");
+      const currFront = rootEl.querySelector("#hlCurrFront");
+      const currTopEl = rootEl.querySelector("#hlCurrTop");
+      const currBottomEl = rootEl.querySelector("#hlCurrBottom");
+      const currRankEl = rootEl.querySelector("#hlCurrRank");
+      const currSuitEl = rootEl.querySelector("#hlCurrSuit");
+      const nextFlipper = rootEl.querySelector("#hlNextFlipper");
+      const nextFront = rootEl.querySelector("#hlNextFront");
+      const nextTopEl = rootEl.querySelector("#hlNextTop");
+      const nextBottomEl = rootEl.querySelector("#hlNextBottom");
+      const nextRankEl = rootEl.querySelector("#hlNextRank");
+      const nextSuitEl = rootEl.querySelector("#hlNextSuit");
+      const lowBtn = rootEl.querySelector("#hlLowBtn");
+      const highBtn = rootEl.querySelector("#hlHighBtn");
+      const modalSlot = rootEl.querySelector("#hlModalSlot");
+
+      const closeModal = () => {
+        modalSlot.innerHTML = "";
+      };
+
+      const currentMult = () => STREAK_MULTS[Math.min(streak, STREAK_MULTS.length - 1)];
+
+      const setBanner = (text, tone = "") => {
+        bannerEl.textContent = text;
+        bannerEl.classList.remove("is-ok", "is-danger");
+        if (tone === "ok") bannerEl.classList.add("is-ok");
+        if (tone === "danger") bannerEl.classList.add("is-danger");
+      };
+
+      const drawCard = () => {
+        if (deck.length === 0) deck = createDeck();
+        return deck.pop();
+      };
+
+      const openResultModal = ({ isGoal, summary, detail }) => {
+        closeModal();
+        const wrapClass = isGoal ? "is-win" : "is-lose";
+        const titleText = isGoal ? "목표 달성!" : "런 종료";
+        const iconSvg = isGoal
+          ? `
+            <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
+              <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+              <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
+              <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+            </svg>
+          `
+          : `
+            <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <circle cx="32" cy="32" r="22" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.5"/>
+              <path d="M23 23l18 18M41 23L23 41" stroke="#DC2626" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+          `;
+
+        modalSlot.innerHTML = `
+          <div class="hl-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hlModalTitle">
+            <div class="hl-modal-card">
+              <div class="hl-result-icon-wrap ${wrapClass}">${iconSvg}</div>
+              <h2 id="hlModalTitle" class="hl-modal-title">${titleText}</h2>
+              <p class="hl-modal-sub">${summary}</p>
+              <div class="hl-modal-row"><span>최종 보유칩</span><strong>${credits}칩</strong></div>
+              <div class="hl-modal-row"><span>진행 라운드</span><strong>${rounds}회</strong></div>
+              <div class="hl-modal-row"><span>적중 / 기록</span><strong>${wins}회 · ${detail}</strong></div>
+              <div class="hl-modal-actions">
+                <button type="button" class="hl-btn" id="hlModalPrev">
+                  <svg class="hl-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5"></path>
+                    <path d="M12 19l-7-7 7-7"></path>
+                  </svg>
+                  이전으로
+                </button>
+                <button type="button" class="hl-btn is-high" id="hlModalRetry">
+                  <svg class="hl-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+                    <polyline points="21 3 21 8 16 8"></polyline>
+                  </svg>
+                  다시하기
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        modalSlot.querySelector("#hlModalPrev").addEventListener("click", () => {
+          closeModal();
+          showSetup({ fromPopState: false });
+        });
+        modalSlot.querySelector("#hlModalRetry").addEventListener("click", () => {
+          closeModal();
+          openRun({ isRestartFromHub: true });
+        });
+      };
+
+      const renderCardFace = (card, topEl, bottomEl, rankEl, suitEl) => {
+        if (!card) return;
+        const label = rankLabel(card.rank);
+        const corner = `${label}${card.suit}`;
+        const red = isRedSuit(card.suit);
+        topEl.firstElementChild.textContent = corner;
+        bottomEl.firstElementChild.textContent = corner;
+        topEl.classList.toggle("is-red", red);
+        bottomEl.classList.toggle("is-red", red);
+        rankEl.textContent = label;
+        suitEl.textContent = card.suit;
+        suitEl.classList.toggle("is-red", red);
+      };
+
+      const syncUI = (outcomeTone = "") => {
+        creditsValEl.textContent = `${credits}칩`;
+        streakValEl.textContent = String(streak);
+        multValEl.textContent = `${currentMult().toFixed(1)}x`;
+        creditsValEl.classList.toggle("is-ok", credits >= GOAL_CREDITS);
+
+        const pct = Math.max(0, Math.min(100, Math.round((credits / GOAL_CREDITS) * 100)));
+        goalPctEl.textContent = `${pct}%`;
+        goalFillEl.style.width = `${pct}%`;
+        goalTextEl.textContent = credits >= GOAL_CREDITS
+          ? `목표 ${GOAL_CREDITS}칩 달성!`
+          : `목표 ${GOAL_CREDITS}칩까지 ${Math.max(0, GOAL_CREDITS - credits)}칩 남음`;
+
+        playBetBtns.forEach((b) => {
+          const val = Number(b.dataset.bet);
+          b.setAttribute("data-active", val === bet ? "true" : "false");
+          b.disabled = busy || ended || credits < val;
+        });
+
+        renderCardFace(currentCard, currTopEl, currBottomEl, currRankEl, currSuitEl);
+        renderCardFace(nextCard, nextTopEl, nextBottomEl, nextRankEl, nextSuitEl);
+
+        currFront.classList.remove("is-ok", "is-danger");
+        nextFront.classList.remove("is-ok", "is-danger");
+        if (outcomeTone === "ok") nextFront.classList.add("is-ok");
+        if (outcomeTone === "danger") nextFront.classList.add("is-danger");
+
+        const canGuess = !busy && !ended && credits >= bet;
+        lowBtn.disabled = !canGuess;
+        highBtn.disabled = !canGuess;
+      };
+
+      const finishRun = (isGoal, summary, detail) => {
+        ended = true;
+        syncUI(isGoal ? "ok" : "danger");
+        const durationSec = Math.max(0, Math.round((performance.now() - sessionStartTime) / 1000));
+        pushPlayHistory();
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("GAME_RESULT", { payload: { summary, detail, durationSec } });
+        if (typeof hooks.onFinish === "function") {
+          hooks.onFinish({ summary, detail, durationSec, isGoal });
+        }
+
+        schedule(() => {
+          if (ended) {
+            openResultModal({ isGoal, summary, detail });
+          }
+        }, 320);
+      };
+
+      const makeGuess = (choice) => {
+        if (busy || ended || !currentCard) return;
+        if (credits < bet) {
+          bet = BET_OPTIONS.slice().reverse().find((v) => credits >= v) || 10;
+        }
+        if (credits < bet) {
+          finishRun(false, `파산 (${rounds}라운드)`, `적중 ${wins}회`);
+          return;
+        }
+
+        busy = true;
+        rounds += 1;
+        credits -= bet;
+        nextCard = drawCard();
+        renderCardFace(nextCard, nextTopEl, nextBottomEl, nextRankEl, nextSuitEl);
+        nextFlipper.classList.add("is-revealed");
+        setBanner("다음 카드 공개 중...");
+        syncUI("");
+
+        schedule(() => {
+          const diff = nextCard.rank - currentCard.rank;
+          const isPush = diff === 0;
+          const isCorrect = (choice === "high" && diff > 0) || (choice === "low" && diff < 0);
+
+          if (isPush) {
+            credits += bet;
+            setBanner(`동점 (${rankLabel(nextCard.rank)}) · 베팅 ${bet}칩 반환`);
+            syncUI("");
+          } else if (isCorrect) {
+            const reward = Math.round(bet * currentMult());
+            credits += reward;
+            wins += 1;
+            streak += 1;
+            setBanner(`적중! +${reward}칩 (연승 ${streak})`, "ok");
+            triggerFlash("ok");
+            syncUI("ok");
+          } else {
+            streak = 0;
+            setBanner(`오답 · -${bet}칩 (연승 초기화)`, "danger");
+            triggerFlash("danger");
+            syncUI("danger");
+          }
+
+          schedule(() => {
+            if (credits >= GOAL_CREDITS) {
+              setBanner(`목표 ${GOAL_CREDITS}칩 달성! 최종 ${credits}칩`, "ok");
+              triggerFlash("ok");
+              busy = false;
+              finishRun(true, `${GOAL_CREDITS}칩 달성 (${credits}칩)`, `${rounds}라운드 · 적중 ${wins}회`);
+              return;
+            }
+            if (credits < Math.min(...BET_OPTIONS)) {
+              setBanner("보유칩 소진 · 런 종료", "danger");
+              busy = false;
+              finishRun(false, `파산 (${rounds}라운드)`, `적중 ${wins}회`);
+              return;
+            }
+
+            currentCard = nextCard;
+            nextCard = null;
+            nextFlipper.classList.remove("is-revealed");
+            busy = false;
+            setBanner("다음 카드가 높을지 낮을지 선택하세요");
+            syncUI("");
+          }, 950);
+        }, 420);
+      };
+
+      const openRun = ({ isRestartFromHub = false } = {}) => {
+        closeModal();
+        clearTimers();
+        deck = createDeck();
+        currentCard = drawCard();
+        nextCard = null;
+        credits = START_CREDITS;
+        streak = 0;
+        rounds = 0;
+        wins = 0;
+        busy = false;
+        ended = false;
+        sessionStartTime = performance.now();
+        nextFlipper.classList.remove("is-revealed");
+        setupView.classList.add("hl-hidden");
+        playView.classList.remove("hl-hidden");
+        setBanner("다음 카드가 높을지 낮을지 선택하세요");
+        pushPlayHistory();
+        if (!isRestartFromHub) {
+          sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
+        }
+        syncUI("");
+      };
+
+      const showSetup = ({ fromPopState = false } = {}) => {
+        closeModal();
+        clearTimers();
+        busy = false;
+        setupView.classList.remove("hl-hidden");
+        playView.classList.add("hl-hidden");
+        if (!fromPopState && pushedPlayState) {
+          pushedPlayState = false;
+          ignoringPopState = true;
+          try { window.history.back(); } catch { ignoringPopState = false; }
+          schedule(() => { ignoringPopState = false; }, 120);
+        } else {
+          pushedPlayState = false;
+        }
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+      };
+
+      playBetBtns.forEach((b) => b.addEventListener("click", () => {
+        bet = Number(b.dataset.bet);
+        syncUI("");
+      }));
+      startBtn.addEventListener("click", () => openRun());
+      lowBtn.addEventListener("click", () => makeGuess("low"));
+      highBtn.addEventListener("click", () => makeGuess("high"));
+
+      const onPopState = () => {
+        if (ignoringPopState) {
+          ignoringPopState = false;
+          return;
+        }
+        if (pushedPlayState) {
+          pushedPlayState = false;
+          showSetup({ fromPopState: true });
+        }
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "HUB_RESTART") {
+          openRun({ isRestartFromHub: true });
+        } else if (
+          msg.type === "HUB_BACK_TO_INTRO" ||
+          msg.type === "HUB_BACK" ||
+          msg.type === "HUB_PREV" ||
+          msg.type === "HUB_BACK_TO_SETUP"
+        ) {
+          showSetup({ fromPopState: false });
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      window.addEventListener("popstate", onPopState);
+      window.addEventListener("message", onHubMessage);
+
+      syncUI("");
+
+      return {
+        cleanup: () => {
+          closeModal();
+          clearTimers();
+          window.removeEventListener("popstate", onPopState);
+          window.removeEventListener("message", onHubMessage);
+        }
+      };
+    }
+
+    const rootEl = document.getElementById("hiLoRoot");
+    const instance = mountHiLoGame(rootEl);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

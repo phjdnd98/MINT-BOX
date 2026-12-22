@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>글자색 맞추기</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
+      --accent-text: #ffffff;
+      --ok: #059669;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
+      --accent: #34d399;
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      touch-action: manipulation;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    .page {
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: screenFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Setup Screen */
+    .setup-view {
+      justify-content: center;
+      gap: 12px;
+      padding-top: 4px;
+      padding-bottom: 4px;
+    }
+
+    .title-block {
+      flex-shrink: 0;
+      text-align: center;
+      padding: 2px 0 4px;
+    }
+
+    .title-ko {
+      margin: 0;
+      font-size: clamp(28px, 7.5vw, 36px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: var(--accent-dark);
+    }
+
+    .title-en {
+      margin: 4px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .help-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-icon {
+      width: 17px;
+      height: 17px;
+      color: var(--accent-dark);
+      flex-shrink: 0;
+    }
+
+    .help-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      line-height: 1.42;
+      color: var(--text-secondary);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .mode-track {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      width: 100%;
+      min-height: 58px;
+      padding: 8px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      color: var(--text-muted);
+    }
+
+    .mode-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    .mode-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: inherit;
+    }
+
+    .mode-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      opacity: 0.9;
+      line-height: 1.25;
+    }
+
+    .start-btn {
+      flex-shrink: 0;
+      width: 100%;
+      min-height: 52px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent-dark);
+      font-size: 16px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+    }
+
+    .start-btn:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
+    .play-icon {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    /* 상단 점수(0/0), 제한시간 바 & 오른쪽 초 표시 */
+    .play-top {
+      flex-shrink: 0;
+      padding: 4px 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .score-readout {
+      flex-shrink: 0;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .time-readout {
+      flex-shrink: 0;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      line-height: 1;
+    }
+
+    /* 문제 및 선택 버튼 중앙 배치 */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 2px 0;
+    }
+
+    .prompt-card {
+      width: 100%;
+      min-height: 140px;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .rule-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      line-height: 1.25;
+    }
+
+    .stroop-word {
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .feedback-line {
+      min-height: 18px;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text-muted);
+    }
+
+    .feedback-line.ok {
+      color: var(--ok);
+    }
+
+    .feedback-line.bad {
+      color: var(--danger);
+    }
+
+    .choice-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .choice-btn {
+      min-height: 48px;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+    }
+
+    .choice-btn:active:not(:disabled) {
+      background: var(--surface-soft);
+    }
+
+    .color-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(17, 19, 24, 0.18);
+    }
+
+    /* 종료 팝업 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.42);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: backdropFadeIn 0.22s ease both;
+    }
+
+    @keyframes backdropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 20px 20px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.22);
+      animation: modalPopIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+    }
+
+    @keyframes modalPopIn {
+      from {
+        opacity: 0;
+        transform: scale(0.86) translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .trophy-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.08) 70%, transparent 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .trophy-icon {
+      width: 48px;
+      height: 48px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .modal-subtitle {
+      margin: 6px 0 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .modal-stats {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .modal-stats::after {
+      content: "";
+      position: absolute;
+      top: 16%;
+      bottom: 16%;
+      left: 50%;
+      width: 1px;
+      background: var(--border-strong);
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .stat-icon {
+      width: 14px;
+      height: 14px;
+      color: var(--accent-dark);
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      font-size: 14.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .modal-btn.prev {
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .modal-btn.retry {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-dark);
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-svg {
+      width: 16px;
+      height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main id="stroopApp" class="page"></main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "stroop";
+    const TIME_LIMIT_MS = 20000;
+
+    const COLORS = [
+      { id: "red",    label: "빨강", hex: "#e11d48" },
+      { id: "blue",   label: "파랑", hex: "#2563eb" },
+      { id: "green",  label: "초록", hex: "#059669" },
+      { id: "yellow", label: "노랑", hex: "#eab308" },
+      { id: "purple", label: "보라", hex: "#7c3aed" },
+      { id: "orange", label: "주황", hex: "#ea580c" }
+    ];
+
+    const MODES = [
+      {
+        id: "ink",
+        title: "글자 색",
+        desc: "글자가 칠해진 색깔"
+      },
+      {
+        id: "word",
+        title: "글자 읽기",
+        desc: "화면에 적힌 단어"
+      },
+      {
+        id: "mixed",
+        title: "혼합",
+        desc: "색·읽기 랜덤 출제"
+      }
+    ];
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type,
+            gameId: HUB_GAME_ID,
+            ...extra
+          }, "*");
+        }
+      } catch {}
+    }
+
+    function mountColorStroopGame(rootEl, hooks = {}) {
+      let nextTimerId = null;
+      let clockId = null;
+
+      let screen = "setup";        // "setup" | "play"
+      let mode = "ink";            // "ink" | "word" | "mixed"
+
+      let answeredCount = 0;
+      let correctCount = 0;
+      let currentQ = null;         // { askType: "ink" | "word", wordColor, inkColor, answerId }
+      let feedback = null;         // { ok: boolean, text: string } | null
+      let locked = false;
+      let finished = false;
+      let startTime = 0;
+      let remainingMs = TIME_LIMIT_MS;
+      let pushedPlayState = false;
+      let ignoringPopState = false;
+      let playDom = null;
+
+      const clearPendingTimer = () => {
+        if (nextTimerId !== null) {
+          window.clearTimeout(nextTimerId);
+          nextTimerId = null;
+        }
+      };
+
+      const clearClock = () => {
+        if (clockId !== null) {
+          window.clearInterval(clockId);
+          clockId = null;
+        }
+      };
+
+      const clearAllTimers = () => {
+        clearPendingTimer();
+        clearClock();
+      };
+
+      const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+      const pushPlayHistory = () => {
+        if (!pushedPlayState) {
+          try {
+            window.history.pushState({ stroopPlay: true }, "", window.location.href);
+            pushedPlayState = true;
+          } catch {}
+        }
+      };
+
+      const makeQuestion = () => {
+        const askType = mode === "mixed"
+          ? (Math.random() < 0.5 ? "ink" : "word")
+          : mode;
+
+        const wordColor = pickRandom(COLORS);
+        let inkColor = pickRandom(COLORS);
+        if (Math.random() < 0.8) {
+          const others = COLORS.filter((c) => c.id !== wordColor.id);
+          inkColor = pickRandom(others);
+        }
+
+        const answerId = askType === "ink" ? inkColor.id : wordColor.id;
+        return { askType, wordColor, inkColor, answerId };
+      };
+
+      const getModeLabel = (id) => {
+        const found = MODES.find((m) => m.id === id);
+        return found ? found.title : "";
+      };
+
+      const finishGame = () => {
+        if (finished) return;
+        finished = true;
+        locked = false;
+        remainingMs = 0;
+        clearAllTimers();
+        syncPlayDom();
+
+        const durationSec = Math.max(0, Math.round((performance.now() - startTime) / 1000));
+        const modeLabel = getModeLabel(mode);
+
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("GAME_RESULT", {
+          payload: {
+            summary: `${modeLabel} · ${correctCount}/${answeredCount} 정답`,
+            detail: `20초 동안 ${answeredCount}문제 중 ${correctCount}개 정답 (${modeLabel})`,
+            durationSec
+          }
+        });
+
+        if (typeof hooks.onFinish === "function") {
+          hooks.onFinish({
+            mode,
+            answeredCount,
+            correctCount,
+            durationSec
+          });
+        }
+      };
+
+      const updateTimerHud = () => {
+        if (!playDom) return;
+        const remSec = Math.max(0, remainingMs / 1000);
+        const pct = Math.max(0, Math.min(100, (remSec / (TIME_LIMIT_MS / 1000)) * 100));
+        playDom.scoreVal.textContent = `${correctCount}/${answeredCount}`;
+        playDom.timeVal.textContent = `${remSec.toFixed(1)}s`;
+        playDom.timeBar.style.width = `${pct}%`;
+      };
+
+      const syncModalDom = () => {
+        if (!playDom) return;
+        const existing = playDom.modalSlot.querySelector(".modal-backdrop");
+        if (!finished) {
+          if (existing) existing.remove();
+          return;
+        }
+        if (existing) return;
+
+        const accuracy = answeredCount > 0
+          ? `${Math.round((correctCount / answeredCount) * 100)}%`
+          : "0%";
+
+        playDom.modalSlot.innerHTML = `
+          <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="endModalTitle">
+            <div class="modal-card">
+              <div class="trophy-wrap" aria-hidden="true">
+                <svg class="trophy-icon" viewBox="0 0 64 64" fill="none">
+                  <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
+                  <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+                  <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
+                  <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+                  <polygon points="32 19 34.4 23.8 39.7 24.6 35.8 28.3 36.7 33.6 32 31.1 27.3 33.6 28.2 28.3 24.3 24.6 29.6 23.8 32 19" fill="#FEF3C7"/>
+                </svg>
+              </div>
+              <h2 id="endModalTitle" class="modal-title">정답 ${correctCount}개!</h2>
+              <p class="modal-subtitle">시도 ${answeredCount}문제 · ${getModeLabel(mode)} · 제한시간 20초</p>
+
+              <div class="modal-stats">
+                <div class="stat-item">
+                  <span class="stat-label">
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    정답 / 시도
+                  </span>
+                  <span class="stat-value">${correctCount}/${answeredCount}</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    정답률
+                  </span>
+                  <span class="stat-value">${accuracy}</span>
+                </div>
+              </div>
+
+              <div class="modal-actions">
+                <button type="button" id="btnModalPrev" class="modal-btn prev">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5"></path>
+                    <path d="M12 19l-7-7 7-7"></path>
+                  </svg>
+                  이전으로
+                </button>
+                <button type="button" id="btnModalRetry" class="modal-btn retry">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+                    <polyline points="21 3 21 8 16 8"></polyline>
+                  </svg>
+                  다시하기
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        playDom.modalSlot.querySelector("#btnModalPrev").addEventListener("click", () => backToSetup({ fromPopState: false }));
+        playDom.modalSlot.querySelector("#btnModalRetry").addEventListener("click", () => restartRound());
+      };
+
+      const syncQuestionDom = () => {
+        if (!playDom || !currentQ) return;
+        playDom.scoreVal.textContent = `${correctCount}/${answeredCount}`;
+        playDom.ruleLabel.textContent = currentQ.askType === "ink"
+          ? "글자 색을 맞추세요!"
+          : "글자를 읽으세요!";
+        playDom.wordEl.textContent = currentQ.wordColor.label;
+        playDom.wordEl.style.color = currentQ.inkColor.hex;
+
+        playDom.feedbackEl.className = `feedback-line ${feedback ? (feedback.ok ? "ok" : "bad") : ""}`.trim();
+        playDom.feedbackEl.textContent = feedback ? feedback.text : "";
+
+        const disabled = locked || finished;
+        playDom.choiceButtons.forEach((btn) => {
+          btn.disabled = disabled;
+        });
+      };
+
+      const syncPlayDom = () => {
+        updateTimerHud();
+        syncQuestionDom();
+        syncModalDom();
+      };
+
+      const initRound = ({ isRestart = false } = {}) => {
+        clearAllTimers();
+        answeredCount = 0;
+        correctCount = 0;
+        feedback = null;
+        locked = false;
+        finished = false;
+        remainingMs = TIME_LIMIT_MS;
+        currentQ = makeQuestion();
+        screen = "play";
+        startTime = performance.now();
+
+        if (!isRestart) {
+          pushPlayHistory();
+        }
+        mountPlayView();
+        sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
+
+        clockId = window.setInterval(() => {
+          if (finished || screen !== "play") return;
+          const elapsed = performance.now() - startTime;
+          remainingMs = Math.max(0, TIME_LIMIT_MS - elapsed);
+          if (remainingMs <= 0) {
+            finishGame();
+          } else {
+            updateTimerHud();
+          }
+        }, 80);
+      };
+
+      const startGame = () => {
+        initRound({ isRestart: false });
+      };
+
+      const restartRound = () => {
+        if (screen !== "play") return;
+        initRound({ isRestart: true });
+      };
+
+      const backToSetup = ({ fromPopState = false } = {}) => {
+        clearAllTimers();
+        screen = "setup";
+        finished = false;
+        locked = false;
+        feedback = null;
+        playDom = null;
+
+        if (!fromPopState && pushedPlayState) {
+          pushedPlayState = false;
+          ignoringPopState = true;
+          try {
+            window.history.back();
+          } catch {
+            ignoringPopState = false;
+          }
+          nextTimerId = window.setTimeout(() => {
+            nextTimerId = null;
+            ignoringPopState = false;
+          }, 120);
+        } else {
+          pushedPlayState = false;
+        }
+
+        renderSetup();
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+      };
+
+      const advanceQuestion = () => {
+        if (finished || screen !== "play") return;
+        feedback = null;
+        locked = false;
+        currentQ = makeQuestion();
+        syncQuestionDom();
+      };
+
+      const handleChoice = (pickedId) => {
+        if (locked || finished || !currentQ || screen !== "play") return;
+        locked = true;
+        answeredCount += 1;
+
+        const isCorrect = pickedId === currentQ.answerId;
+        if (isCorrect) {
+          correctCount += 1;
+          feedback = { ok: true, text: "정답" };
+        } else {
+          const answerObj = COLORS.find((c) => c.id === currentQ.answerId);
+          feedback = { ok: false, text: `오답 · 정답: ${answerObj ? answerObj.label : ""}` };
+        }
+
+        syncQuestionDom();
+        clearPendingTimer();
+        nextTimerId = window.setTimeout(() => {
+          nextTimerId = null;
+          advanceQuestion();
+        }, 360);
+      };
+
+      const syncSetupModeUi = () => {
+        const modeButtons = rootEl.querySelectorAll("[data-mode]");
+        modeButtons.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.mode === mode);
+        });
+        const startBtn = rootEl.querySelector("#btnStartStroop");
+        if (startBtn) {
+          startBtn.innerHTML = `
+            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            시작 (${getModeLabel(mode)})
+          `;
+        }
+      };
+
+      const renderSetup = () => {
+        playDom = null;
+        rootEl.innerHTML = `
+          <div class="screen-view setup-view">
+            <header class="title-block">
+              <h1 class="title-ko">글자색 맞추기</h1>
+              <p class="title-en">STROOP COLOR</p>
+            </header>
+
+            <section class="help-panel" aria-label="게임 방법">
+              <h2 class="section-head">
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                게임 방법
+              </h2>
+              <ul class="help-list">
+                <li>제한시간 20초 동안 규칙에 맞게 글자 색깔 또는 적힌 단어를 고릅니다.</li>
+                <li><strong>글자 색</strong>은 단어 뜻이 아닌 글자 색을, <strong>글자 읽기</strong>는 색이 아닌 적힌 글자를 선택합니다.</li>
+                <li><strong>혼합</strong>은 문제마다 글자 색과 글자 읽기 규칙이 섞여서 출제됩니다.</li>
+              </ul>
+            </section>
+
+            <section class="panel" aria-label="옵션 선택">
+              <h2 class="section-head">
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                옵션 선택
+              </h2>
+              <div class="mode-track">
+                ${MODES.map((m) => `
+                  <button
+                    type="button"
+                    class="mode-btn ${mode === m.id ? "active" : ""}"
+                    data-mode="${m.id}"
+                  >
+                    <span class="mode-name">${m.title}</span>
+                    <span class="mode-sub">${m.desc}</span>
+                  </button>
+                `).join("")}
+              </div>
+            </section>
+
+            <button type="button" id="btnStartStroop" class="start-btn">
+              <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              시작 (${getModeLabel(mode)})
+            </button>
+          </div>
+        `;
+
+        rootEl.querySelectorAll("[data-mode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (mode === btn.dataset.mode) return;
+            mode = btn.dataset.mode;
+            syncSetupModeUi();
+          });
+        });
+
+        rootEl.querySelector("#btnStartStroop").addEventListener("click", startGame);
+      };
+
+      const mountPlayView = () => {
+        const remSec = Math.max(0, remainingMs / 1000);
+        const pct = Math.max(0, Math.min(100, (remSec / (TIME_LIMIT_MS / 1000)) * 100));
+
+        rootEl.innerHTML = `
+          <div class="screen-view">
+            <section class="play-top">
+              <span id="stroopScoreVal" class="score-readout">${correctCount}/${answeredCount}</span>
+              <div class="progress-track" aria-hidden="true">
+                <div id="stroopTimeBar" class="progress-fill" style="width:${pct}%;"></div>
+              </div>
+              <span id="stroopTimeVal" class="time-readout">${remSec.toFixed(1)}s</span>
+            </section>
+
+            <section class="stage">
+              <div class="prompt-card">
+                <div id="stroopRule" class="rule-label"></div>
+                <div id="stroopWord" class="stroop-word"></div>
+                <div id="stroopFeedback" class="feedback-line"></div>
+              </div>
+
+              <div class="choice-grid">
+                ${COLORS.map((c) => `
+                  <button
+                    type="button"
+                    class="choice-btn"
+                    data-pick="${c.id}"
+                  >
+                    <span class="color-dot" style="background:${c.hex};"></span>
+                    <span>${c.label}</span>
+                  </button>
+                `).join("")}
+              </div>
+            </section>
+          </div>
+          <div id="stroopModalSlot"></div>
+        `;
+
+        playDom = {
+          scoreVal: rootEl.querySelector("#stroopScoreVal"),
+          timeBar: rootEl.querySelector("#stroopTimeBar"),
+          timeVal: rootEl.querySelector("#stroopTimeVal"),
+          ruleLabel: rootEl.querySelector("#stroopRule"),
+          wordEl: rootEl.querySelector("#stroopWord"),
+          feedbackEl: rootEl.querySelector("#stroopFeedback"),
+          choiceButtons: Array.from(rootEl.querySelectorAll("[data-pick]")),
+          modalSlot: rootEl.querySelector("#stroopModalSlot")
+        };
+
+        playDom.choiceButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            handleChoice(btn.dataset.pick);
+          });
+        });
+
+        syncPlayDom();
+      };
+
+      const onPopState = () => {
+        if (ignoringPopState) {
+          ignoringPopState = false;
+          return;
+        }
+        if (pushedPlayState) {
+          pushedPlayState = false;
+          backToSetup({ fromPopState: true });
+        }
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+
+        if (msg.type === "HUB_RESTART") {
+          restartRound();
+        } else if (
+          msg.type === "HUB_BACK_TO_INTRO" ||
+          msg.type === "HUB_BACK" ||
+          msg.type === "HUB_PREV" ||
+          msg.type === "HUB_BACK_TO_SETUP"
+        ) {
+          if (screen === "play") {
+            backToSetup({ fromPopState: false });
+          } else {
+            sendToHub("HUB_RETURN_HOME");
+          }
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      window.addEventListener("popstate", onPopState);
+      window.addEventListener("message", onHubMessage);
+      renderSetup();
+
+      return {
+        cleanup: () => {
+          clearAllTimers();
+          window.removeEventListener("popstate", onPopState);
+          window.removeEventListener("message", onHubMessage);
+        }
+      };
+    }
+
+    const appRoot = document.getElementById("stroopApp");
+    const instance = mountColorStroopGame(appRoot);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

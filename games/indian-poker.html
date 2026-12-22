@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>인디언 포커</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
+      --accent-text: #ffffff;
+      --ok: #059669;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+      --allin-bg: #fef9c3;
+      --allin-border: #eab308;
+      --allin-text: #854d0e;
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
+      --accent: #34d399;
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+      --allin-bg: rgba(250, 204, 21, 0.18);
+      --allin-border: #ca8a04;
+      --allin-text: #fde047;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    .ip-page {
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Setup */
+    .ip-setup {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      animation: ipFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes ipFadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .ip-hero-block {
+      text-align: center;
+      padding: 2px 0 4px;
+    }
+
+    .ip-hero-title {
+      margin: 0;
+      font-size: clamp(30px, 8vw, 38px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: var(--accent-dark);
+    }
+
+    .ip-hero-sub {
+      margin: 4px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .ip-guide-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ip-section-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .ip-section-icon {
+      width: 17px;
+      height: 17px;
+      color: var(--accent-dark);
+      flex-shrink: 0;
+    }
+
+    .ip-guide-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .ip-guide-list strong {
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    /* Play */
+    .ip-play {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-height: 0;
+      animation: ipFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* HUD (프레임 없는 1행) */
+    .ip-hud-row {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 4px;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .ip-hud-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .ip-hud-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .ip-hud-val {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .ip-hud-val.is-ok { color: var(--ok); }
+    .ip-hud-val.is-danger { color: var(--danger); }
+
+    /* Table Area (외부 프레임 제거 + 카드 중앙 정렬) */
+    .ip-table {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+      padding: 4px 0;
+    }
+
+    .ip-cards-center {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: clamp(18px, 6vw, 34px);
+    }
+
+    .ip-card-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 102px;
+    }
+
+    .ip-card-heading {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .ip-turn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent-dark);
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .ip-card-col.is-active .ip-turn-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .ip-card-chips {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .ip-card-bet {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      text-align: center;
+    }
+
+    /* 3D Flip Card */
+    .ip-card-scene {
+      width: 96px;
+      aspect-ratio: 3 / 4;
+      perspective: 640px;
+    }
+
+    .ip-card-scene.is-dealt {
+      animation: ipDealIn 0.38s cubic-bezier(0.2, 0.85, 0.3, 1);
+    }
+
+    @keyframes ipDealIn {
+      0% { transform: translateY(-16px) scale(0.94); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .ip-card-flipper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ip-card-flipper.is-revealed {
+      transform: rotateY(180deg);
+    }
+
+    .ip-card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg);
+      box-shadow: 0 6px 16px rgba(20, 54, 44, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .ip-card-back {
+      background:
+        repeating-linear-gradient(
+          45deg,
+          var(--surface-soft) 0px,
+          var(--surface-soft) 6px,
+          var(--surface) 6px,
+          var(--surface) 12px
+        );
+    }
+
+    .ip-card-front {
+      transform: rotateY(180deg);
+    }
+
+    .ip-card-front.is-win {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      animation: ipWinPulse 0.55s ease-out;
+    }
+
+    .ip-card-front.is-lose {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    @keyframes ipWinPulse {
+      0% { transform: rotateY(180deg) scale(1); }
+      45% { transform: rotateY(180deg) scale(1.06); }
+      100% { transform: rotateY(180deg) scale(1); }
+    }
+
+    .ip-card-rank {
+      font-size: 34px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    /* 중앙 게임정보 (바깥 프레임 제거, | 구분선, 중앙 정렬) */
+    .ip-info-center {
+      flex-shrink: 0;
+      padding: 2px 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      transition: transform 0.2s ease;
+    }
+
+    .ip-info-center.is-pulse {
+      animation: ipPotPulse 0.3s ease-out;
+    }
+
+    @keyframes ipPotPulse {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    .ip-info-status {
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .ip-info-sep {
+      color: var(--border-strong);
+      font-weight: 600;
+    }
+
+    .ip-info-metrics {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .ip-info-metrics strong {
+      color: var(--accent-dark);
+      font-weight: 900;
+    }
+
+    /* 진행 로그 (칩 개수 조절 바로 위, 프레임 제거) */
+    .ip-log-strip {
+      flex-shrink: 0;
+      padding: 0 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      min-height: 26px;
+    }
+
+    .ip-log-strip::-webkit-scrollbar { display: none; }
+
+    .ip-log-chip {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .ip-log-chip.is-ok {
+      border-color: var(--ok);
+      color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .ip-log-chip.is-danger {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    /* 베팅 컨트롤 */
+    .ip-bet-row {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1fr 78px;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .ip-stepper-seg {
+      display: grid;
+      grid-template-columns: 46px 1fr 46px;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      gap: 5px;
+    }
+
+    .ip-seg-btn {
+      appearance: none;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+    }
+
+    .ip-seg-btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+    .ip-seg-btn:active:not(:disabled) { transform: scale(0.95); }
+    .ip-seg-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    .ip-seg-value {
+      height: 38px;
+      border-radius: 9px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .ip-allin-btn {
+      appearance: none;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--allin-border);
+      background: var(--allin-bg);
+      color: var(--allin-text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.14s ease;
+    }
+
+    .ip-allin-btn:active:not(:disabled) { transform: scale(0.97); }
+    .ip-allin-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* 하단 액션 버튼 */
+    .ip-actions {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .ip-btn {
+      appearance: none;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      padding: 11px 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.14s ease, background 0.14s ease;
+    }
+
+    .ip-btn:active:not(:disabled) { transform: scale(0.97); }
+    .ip-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .ip-btn.is-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent-dark);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+    }
+
+    .ip-btn.is-primary:hover:not(:disabled) { background: var(--accent-dark); }
+
+    .ip-btn.is-fold {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+    }
+
+    .ip-start-btn {
+      width: 100%;
+      min-height: 52px;
+      border-radius: var(--radius-md);
+      font-size: 16px;
+    }
+
+    .ip-play-icon {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .ip-btn-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .ip-hidden { display: none !important; }
+
+    .ip-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 50;
+    }
+
+    .ip-flash.is-ok {
+      background: var(--ok-soft);
+      animation: ipFlash 0.36s ease-out forwards;
+    }
+
+    .ip-flash.is-danger {
+      background: var(--danger-soft);
+      animation: ipFlash 0.36s ease-out forwards;
+    }
+
+    @keyframes ipFlash {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .ip-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.45);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: ipBackdropIn 0.2s ease both;
+    }
+
+    @keyframes ipBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .ip-modal-card {
+      width: 100%;
+      max-width: 336px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px 18px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.24);
+      animation: ipModalIn 0.26s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @keyframes ipModalIn {
+      from { opacity: 0; transform: scale(0.88) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .ip-result-icon-wrap {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ip-result-icon-wrap.is-win {
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.1) 72%, transparent 100%);
+    }
+
+    .ip-result-icon-wrap.is-lose {
+      background: radial-gradient(circle, rgba(220, 38, 38, 0.18) 0%, rgba(220, 38, 38, 0.04) 72%, transparent 100%);
+    }
+
+    .ip-modal-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .ip-modal-sub {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .ip-modal-row {
+      padding: 4px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .ip-modal-row strong {
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .ip-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main id="indianPokerRoot" class="ip-page"></main>
+  <div id="indianPokerFlash" class="ip-flash"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "indian-poker";
+    const START_CHIPS = 150;
+    const ANTE = 10;
+    const MAX_ROUNDS = 10;
+    const MIN_RAISE = 5;
+    const RAISE_STEP = 5;
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type, gameId: HUB_GAME_ID, ...extra }, "*");
+        }
+      } catch {}
+    }
+
+    function createDeck() {
+      const deck = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      for (let i = deck.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    function mountIndianPokerGame(rootEl, hooks = {}) {
+      const flashEl = document.getElementById("indianPokerFlash");
+
+      let deck = [];
+      let round = 0;
+      let wins = 0;
+      let losses = 0;
+      let playerChips = START_CHIPS;
+      let cpuChips = START_CHIPS;
+      let pot = 0;
+      let playerBetInRound = 0;
+      let cpuBetInRound = 0;
+      let playerCard = 0;
+      let cpuCard = 0;
+      let raiseAmount = 15;
+      let raiseCountInRound = 0;
+      let turnLabel = "대기";
+      let logs = [];
+      let phase = "setup"; // setup | playerTurn | cpuTurn | resolving | ended
+      let sessionStartTime = 0;
+      let pushedPlayState = false;
+      let ignoringPopState = false;
+      let timers = new Set();
+
+      const schedule = (fn, ms) => {
+        const id = window.setTimeout(() => {
+          timers.delete(id);
+          fn();
+        }, ms);
+        timers.add(id);
+        return id;
+      };
+
+      const clearTimers = () => {
+        timers.forEach((id) => window.clearTimeout(id));
+        timers.clear();
+      };
+
+      const triggerFlash = (tone) => {
+        if (!flashEl || !tone) return;
+        flashEl.classList.remove("is-ok", "is-danger");
+        void flashEl.offsetWidth;
+        flashEl.classList.add(tone === "ok" ? "is-ok" : "is-danger");
+      };
+
+      const pushPlayHistory = () => {
+        if (!pushedPlayState) {
+          try {
+            window.history.pushState({ indianPokerPlay: true }, "", window.location.href);
+            pushedPlayState = true;
+          } catch {}
+        }
+      };
+
+      const pushLog = (text, tone = "") => {
+        logs.push({ text, tone });
+        if (logs.length > 12) logs.shift();
+      };
+
+      rootEl.innerHTML = `
+        <section class="ip-setup" id="ipSetupView">
+          <div class="ip-hero-block">
+            <h1 class="ip-hero-title">인디언 포커</h1>
+            <p class="ip-hero-sub">INDIAN POKER</p>
+          </div>
+
+          <section class="ip-guide-card" aria-label="게임 방법">
+            <h2 class="ip-section-head">
+              <svg class="ip-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              게임 방법
+            </h2>
+            <ul class="ip-guide-list">
+              <li><strong>1 ~ 10</strong> 숫자 카드 중 높은 쪽이 승리하며, 내 카드는 끝까지 비공개입니다.</li>
+              <li>상대 카드를 보고 <strong>폴드 / 콜 / 레이즈</strong>를 선택하며 역레이즈 핑퐁이 이어집니다.</li>
+              <li>라운드마다 참가비 <strong>${ANTE}칩</strong>이 걸리고, <strong>${MAX_ROUNDS}라운드</strong> 종료 시 칩 우세로 승패가 결정됩니다.</li>
+            </ul>
+          </section>
+
+          <button type="button" class="ip-btn is-primary ip-start-btn" id="ipStartBtn">
+            <svg class="ip-play-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            매치 시작
+          </button>
+        </section>
+
+        <section class="ip-play ip-hidden" id="ipPlayView">
+          <header class="ip-hud-row" aria-label="현황">
+            <div class="ip-hud-item">
+              <span class="ip-hud-val" id="ipRoundVal">0라운드</span>
+            </div>
+            <div class="ip-hud-item">
+              <span class="ip-hud-label">승리</span>
+              <span class="ip-hud-val is-ok" id="ipWinsVal">0회</span>
+            </div>
+            <div class="ip-hud-item">
+              <span class="ip-hud-label">패배</span>
+              <span class="ip-hud-val is-danger" id="ipLossesVal">0회</span>
+            </div>
+          </header>
+
+          <div class="ip-table">
+            <div class="ip-cards-center">
+              <div class="ip-card-col" id="ipPlayerCol">
+                <div class="ip-card-heading">내 카드</div>
+                <div class="ip-card-scene" id="ipPlayerScene">
+                  <div class="ip-card-flipper" id="ipPlayerFlipper">
+                    <div class="ip-card-face ip-card-back">
+                      <span class="ip-card-rank">?</span>
+                    </div>
+                    <div class="ip-card-face ip-card-front" id="ipPlayerFront">
+                      <span class="ip-card-rank" id="ipPlayerRank">-</span>
+                    </div>
+                  </div>
+                </div>
+                <span class="ip-card-chips" id="ipPlayerChips">${START_CHIPS}칩</span>
+                <span class="ip-card-bet" id="ipPlayerBet">베팅 0</span>
+              </div>
+
+              <div class="ip-card-col" id="ipCpuCol">
+                <div class="ip-card-heading">
+                  <span class="ip-turn-dot"></span>
+                  <span>상대 카드</span>
+                </div>
+                <div class="ip-card-scene" id="ipCpuScene">
+                  <div class="ip-card-flipper is-revealed" id="ipCpuFlipper">
+                    <div class="ip-card-face ip-card-back">
+                      <span class="ip-card-rank">?</span>
+                    </div>
+                    <div class="ip-card-face ip-card-front" id="ipCpuFront">
+                      <span class="ip-card-rank" id="ipCpuRank">-</span>
+                    </div>
+                  </div>
+                </div>
+                <span class="ip-card-chips" id="ipCpuChips">${START_CHIPS}칩</span>
+                <span class="ip-card-bet" id="ipCpuBet">베팅 0</span>
+              </div>
+            </div>
+
+            <div class="ip-info-center" id="ipInfoBar">
+              <span class="ip-info-status" id="ipStatusText">0라운드 · 대기</span>
+              <span class="ip-info-sep">|</span>
+              <div class="ip-info-metrics">
+                <span>팟 <strong id="ipPotVal">0칩</strong></span>
+                <span class="ip-info-sep">|</span>
+                <span>콜 <strong id="ipGapVal">0</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="ip-log-strip" id="ipLogList" aria-label="진행 로그"></aside>
+
+          <div class="ip-bet-row">
+            <div class="ip-stepper-seg" role="group" aria-label="레이즈 칩 조절">
+              <button type="button" class="ip-seg-btn" id="ipRaiseMinus" aria-label="레이즈 감소">−</button>
+              <div class="ip-seg-value" id="ipRaiseReadout">+15칩</div>
+              <button type="button" class="ip-seg-btn" id="ipRaisePlus" aria-label="레이즈 증가">+</button>
+            </div>
+            <button type="button" class="ip-allin-btn" id="ipAllInBtn">올인</button>
+          </div>
+
+          <div class="ip-actions">
+            <button type="button" class="ip-btn is-fold" id="ipFoldBtn">폴드</button>
+            <button type="button" class="ip-btn" id="ipCallBtn">콜</button>
+            <button type="button" class="ip-btn is-primary" id="ipRaiseBtn">레이즈</button>
+          </div>
+        </section>
+
+        <div id="ipModalSlot"></div>
+      `;
+
+      const roundValEl = rootEl.querySelector("#ipRoundVal");
+      const winsValEl = rootEl.querySelector("#ipWinsVal");
+      const lossesValEl = rootEl.querySelector("#ipLossesVal");
+      const setupView = rootEl.querySelector("#ipSetupView");
+      const playView = rootEl.querySelector("#ipPlayView");
+      const startBtn = rootEl.querySelector("#ipStartBtn");
+      const modalSlot = rootEl.querySelector("#ipModalSlot");
+
+      const playerCol = rootEl.querySelector("#ipPlayerCol");
+      const playerScene = rootEl.querySelector("#ipPlayerScene");
+      const playerFlipper = rootEl.querySelector("#ipPlayerFlipper");
+      const playerFront = rootEl.querySelector("#ipPlayerFront");
+      const playerRankEl = rootEl.querySelector("#ipPlayerRank");
+      const playerChipsEl = rootEl.querySelector("#ipPlayerChips");
+      const playerBetEl = rootEl.querySelector("#ipPlayerBet");
+
+      const cpuCol = rootEl.querySelector("#ipCpuCol");
+      const cpuScene = rootEl.querySelector("#ipCpuScene");
+      const cpuFront = rootEl.querySelector("#ipCpuFront");
+      const cpuRankEl = rootEl.querySelector("#ipCpuRank");
+      const cpuChipsEl = rootEl.querySelector("#ipCpuChips");
+      const cpuBetEl = rootEl.querySelector("#ipCpuBet");
+
+      const logListEl = rootEl.querySelector("#ipLogList");
+      const infoBar = rootEl.querySelector("#ipInfoBar");
+      const statusTextEl = rootEl.querySelector("#ipStatusText");
+      const potValEl = rootEl.querySelector("#ipPotVal");
+      const gapValEl = rootEl.querySelector("#ipGapVal");
+
+      const raiseMinusBtn = rootEl.querySelector("#ipRaiseMinus");
+      const raisePlusBtn = rootEl.querySelector("#ipRaisePlus");
+      const raiseReadout = rootEl.querySelector("#ipRaiseReadout");
+      const allInBtn = rootEl.querySelector("#ipAllInBtn");
+
+      const foldBtn = rootEl.querySelector("#ipFoldBtn");
+      const callBtn = rootEl.querySelector("#ipCallBtn");
+      const raiseBtn = rootEl.querySelector("#ipRaiseBtn");
+
+      const closeModal = () => {
+        modalSlot.innerHTML = "";
+      };
+
+      const pulseInfo = () => {
+        infoBar.classList.remove("is-pulse");
+        void infoBar.offsetWidth;
+        infoBar.classList.add("is-pulse");
+      };
+
+      const playDealAnim = () => {
+        [playerScene, cpuScene].forEach((el) => {
+          el.classList.remove("is-dealt");
+          void el.offsetWidth;
+          el.classList.add("is-dealt");
+        });
+      };
+
+      const getMaxRaise = () => {
+        const gap = Math.max(0, cpuBetInRound - playerBetInRound);
+        return Math.max(0, Math.min(playerChips - gap, cpuChips + gap));
+      };
+
+      const clampRaise = (val) => {
+        const maxR = getMaxRaise();
+        if (maxR <= 0) return 0;
+        const n = Math.round(val / RAISE_STEP) * RAISE_STEP;
+        return Math.max(Math.min(MIN_RAISE, maxR), Math.min(maxR, n));
+      };
+
+      const renderLogs = () => {
+        if (logs.length === 0) {
+          logListEl.innerHTML = `<span class="ip-log-chip">진행 대기 중</span>`;
+          return;
+        }
+        logListEl.innerHTML = logs
+          .map((item) => `<span class="ip-log-chip${item.tone ? ` is-${item.tone}` : ""}">${item.text}</span>`)
+          .join("");
+        logListEl.scrollLeft = logListEl.scrollWidth;
+      };
+
+      const openResultModal = ({ won, draw, reasonText }) => {
+        closeModal();
+        const wrapClass = won ? "is-win" : "is-lose";
+        const titleText = won ? "승리!" : (draw ? "무승부" : "패배");
+        const iconSvg = won
+          ? `
+            <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
+              <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+              <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
+              <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+            </svg>
+          `
+          : `
+            <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <circle cx="32" cy="32" r="22" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.5"/>
+              <path d="M23 23l18 18M41 23L23 41" stroke="#DC2626" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+          `;
+
+        modalSlot.innerHTML = `
+          <div class="ip-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ipModalTitle">
+            <div class="ip-modal-card">
+              <div class="ip-result-icon-wrap ${wrapClass}">${iconSvg}</div>
+              <h2 id="ipModalTitle" class="ip-modal-title">${titleText}</h2>
+              <p class="ip-modal-sub">${reasonText}</p>
+              <div class="ip-modal-row"><span>전적</span><strong>${wins}승 ${losses}패</strong></div>
+              <div class="ip-modal-row"><span>내 칩</span><strong>${playerChips}칩</strong></div>
+              <div class="ip-modal-row"><span>상대 칩</span><strong>${cpuChips}칩</strong></div>
+              <div class="ip-modal-actions">
+                <button type="button" class="ip-btn" id="ipModalPrev">
+                  <svg class="ip-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5"></path>
+                    <path d="M12 19l-7-7 7-7"></path>
+                  </svg>
+                  이전으로
+                </button>
+                <button type="button" class="ip-btn is-primary" id="ipModalRetry">
+                  <svg class="ip-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+                    <polyline points="21 3 21 8 16 8"></polyline>
+                  </svg>
+                  다시하기
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        modalSlot.querySelector("#ipModalPrev").addEventListener("click", () => {
+          closeModal();
+          showSetup({ fromPopState: false });
+        });
+        modalSlot.querySelector("#ipModalRetry").addEventListener("click", () => {
+          closeModal();
+          openMatch({ isRestartFromHub: true });
+        });
+      };
+
+      const syncUI = (revealPlayer = false, winner = "") => {
+        const displayRound = Math.min(round, MAX_ROUNDS);
+        roundValEl.textContent = `${displayRound}라운드`;
+        winsValEl.textContent = `${wins}회`;
+        lossesValEl.textContent = `${losses}회`;
+
+        const gap = Math.max(0, cpuBetInRound - playerBetInRound);
+        gapValEl.textContent = String(gap);
+        potValEl.textContent = `${pot}칩`;
+        statusTextEl.textContent = `${displayRound}라운드 · ${turnLabel}`;
+
+        playerChipsEl.textContent = `${playerChips}칩`;
+        cpuChipsEl.textContent = `${cpuChips}칩`;
+        playerBetEl.textContent = `베팅 ${playerBetInRound}`;
+        cpuBetEl.textContent = `베팅 ${cpuBetInRound}`;
+
+        playerCol.classList.remove("is-active");
+        cpuCol.classList.toggle("is-active", phase === "cpuTurn");
+
+        cpuRankEl.textContent = cpuCard ? String(cpuCard) : "-";
+        cpuFront.classList.toggle("is-win", winner === "cpu");
+        cpuFront.classList.toggle("is-lose", winner === "player");
+
+        playerRankEl.textContent = playerCard ? String(playerCard) : "-";
+        playerFlipper.classList.toggle("is-revealed", revealPlayer);
+        playerFront.classList.toggle("is-win", winner === "player");
+        playerFront.classList.toggle("is-lose", winner === "cpu");
+
+        const maxR = getMaxRaise();
+        if (raiseAmount > maxR) raiseAmount = maxR;
+        if (raiseAmount < Math.min(MIN_RAISE, maxR) && maxR > 0) raiseAmount = Math.min(MIN_RAISE, maxR);
+
+        const canAct = phase === "playerTurn";
+        const canRaise = canAct && maxR > 0 && playerChips > gap && cpuChips > 0;
+
+        raiseMinusBtn.disabled = !canRaise || raiseAmount <= Math.min(MIN_RAISE, maxR);
+        raisePlusBtn.disabled = !canRaise || raiseAmount >= maxR;
+        allInBtn.disabled = !canRaise || raiseAmount >= maxR;
+        raiseReadout.textContent = maxR > 0 ? `+${raiseAmount}칩` : "불가";
+
+        foldBtn.disabled = !canAct;
+        callBtn.disabled = !canAct;
+        callBtn.textContent = gap > 0 ? `콜 (${Math.min(gap, playerChips)})` : "체크";
+        raiseBtn.disabled = !canRaise;
+        raiseBtn.textContent = "레이즈";
+
+        if (phase === "ended") {
+          foldBtn.disabled = true;
+          raiseBtn.disabled = true;
+          callBtn.disabled = false;
+          callBtn.textContent = "새 매치";
+        }
+
+        renderLogs();
+      };
+
+      const finishMatch = (reasonText) => {
+        phase = "ended";
+        const won = playerChips > cpuChips;
+        const draw = playerChips === cpuChips;
+        const summary = won ? `승리 (${playerChips}칩)` : (draw ? `무승부 (${playerChips}칩)` : `패배 (${playerChips}칩)`);
+        const detail = `${reasonText} · 내 칩 ${playerChips} vs 상대 ${cpuChips}`;
+        turnLabel = won ? "매치 승리" : (draw ? "매치 무승부" : "매치 패배");
+        triggerFlash(won ? "ok" : (draw ? "" : "danger"));
+        syncUI(true, won ? "player" : (draw ? "" : "cpu"));
+
+        const durationSec = Math.max(0, Math.round((performance.now() - sessionStartTime) / 1000));
+        pushPlayHistory();
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("GAME_RESULT", { payload: { summary, detail, durationSec } });
+        if (typeof hooks.onFinish === "function") {
+          hooks.onFinish({ summary, detail, durationSec });
+        }
+
+        schedule(() => {
+          if (phase === "ended") {
+            openResultModal({ won, draw, reasonText });
+          }
+        }, 700);
+      };
+
+      const startRound = () => {
+        clearTimers();
+        if (round >= MAX_ROUNDS || playerChips <= 0 || cpuChips <= 0) {
+          finishMatch(round >= MAX_ROUNDS ? `${MAX_ROUNDS}라운드 종료` : "칩 소진");
+          return;
+        }
+        if (deck.length < 2) deck = createDeck();
+
+        round += 1;
+        logs = [];
+        raiseCountInRound = 0;
+        playerCard = deck.pop();
+        cpuCard = deck.pop();
+
+        const pAnte = Math.min(ANTE, playerChips);
+        const cAnte = Math.min(ANTE, cpuChips);
+        playerChips -= pAnte;
+        cpuChips -= cAnte;
+        playerBetInRound = pAnte;
+        cpuBetInRound = cAnte;
+        pot = pAnte + cAnte;
+        raiseAmount = 15;
+
+        phase = "playerTurn";
+        turnLabel = "내 턴";
+        pushLog(`참가비 ${pAnte}칩`, "");
+        playDealAnim();
+        pulseInfo();
+        syncUI(false, "");
+      };
+
+      const settleShowdown = (reason = "쇼다운") => {
+        phase = "resolving";
+        turnLabel = "카드 공개";
+        pushLog("쇼다운", "");
+        syncUI(true, "");
+
+        schedule(() => {
+          let winner = "";
+          const prize = pot;
+          if (playerCard > cpuCard) {
+            playerChips += prize;
+            wins += 1;
+            winner = "player";
+            turnLabel = `승리 +${prize}칩`;
+            pushLog(`승리 +${prize}칩`, "ok");
+            triggerFlash("ok");
+          } else if (cpuCard > playerCard) {
+            cpuChips += prize;
+            losses += 1;
+            winner = "cpu";
+            turnLabel = `패배 +${prize}칩`;
+            pushLog(`패배 (상대 +${prize})`, "danger");
+            triggerFlash("danger");
+          } else {
+            const half = Math.floor(prize / 2);
+            playerChips += half;
+            cpuChips += prize - half;
+            turnLabel = "무승부";
+            pushLog("무승부", "");
+          }
+          pot = 0;
+          syncUI(true, winner);
+
+          schedule(() => {
+            if (round >= MAX_ROUNDS || playerChips <= 0 || cpuChips <= 0) {
+              finishMatch(reason);
+            } else {
+              startRound();
+            }
+          }, 2400);
+        }, 900);
+      };
+
+      const cpuRespond = () => {
+        phase = "cpuTurn";
+        turnLabel = "상대 턴";
+        syncUI(false, "");
+
+        schedule(() => {
+          const raiseGap = Math.max(0, playerBetInRound - cpuBetInRound);
+          const canCpuRaise = cpuChips > raiseGap && playerChips > 0 && raiseCountInRound < 4;
+
+          const pVal = playerCard;
+          const foldProb = pVal >= 8 ? 0.52 : (pVal >= 6 ? 0.25 : 0.08);
+          const reRaiseProb = pVal <= 3 ? 0.58 : (pVal <= 5 ? 0.34 : 0.14);
+
+          const roll = Math.random();
+          if (raiseGap > 0 && roll < foldProb) {
+            const prize = pot;
+            playerChips += prize;
+            wins += 1;
+            pot = 0;
+            phase = "resolving";
+            turnLabel = `상대 폴드 +${prize}칩`;
+            pushLog(`상대 폴드 +${prize}칩`, "ok");
+            triggerFlash("ok");
+            syncUI(true, "player");
+            schedule(() => {
+              if (round >= MAX_ROUNDS || playerChips <= 0 || cpuChips <= 0) {
+                finishMatch("상대 폴드");
+              } else {
+                startRound();
+              }
+            }, 2200);
+            return;
+          }
+
+          if (canCpuRaise && roll > 1 - reRaiseProb) {
+            const maxAdd = Math.min(cpuChips - raiseGap, playerChips);
+            const stepAdd = pVal <= 3 ? 25 : 15;
+            const add = Math.max(MIN_RAISE, Math.min(maxAdd, Math.round(stepAdd / RAISE_STEP) * RAISE_STEP));
+            const totalPay = raiseGap + add;
+            cpuChips -= totalPay;
+            cpuBetInRound += totalPay;
+            pot += totalPay;
+            raiseCountInRound += 1;
+
+            pulseInfo();
+            turnLabel = "내 턴";
+            pushLog(`상대 역레이즈 +${add}`, "danger");
+            phase = "playerTurn";
+            syncUI(false, "");
+            return;
+          }
+
+          const cPay = Math.min(raiseGap, cpuChips);
+          cpuChips -= cPay;
+          cpuBetInRound += cPay;
+          pot += cPay;
+          pulseInfo();
+          pushLog(cPay > 0 ? `상대 콜 (${cPay})` : "상대 체크", "");
+          settleShowdown("쇼다운");
+        }, 1350);
+      };
+
+      const onFold = () => {
+        if (phase !== "playerTurn") return;
+        phase = "resolving";
+        const prize = pot;
+        cpuChips += prize;
+        losses += 1;
+        pot = 0;
+        turnLabel = "폴드";
+        pushLog("내 폴드", "danger");
+        triggerFlash("danger");
+        syncUI(true, "cpu");
+
+        schedule(() => {
+          if (round >= MAX_ROUNDS || playerChips <= 0 || cpuChips <= 0) {
+            finishMatch("폴드 종료");
+          } else {
+            startRound();
+          }
+        }, 2100);
+      };
+
+      const onCall = () => {
+        if (phase === "ended") {
+          openMatch({ isRestartFromHub: false });
+          return;
+        }
+        if (phase !== "playerTurn") return;
+        const gap = Math.max(0, cpuBetInRound - playerBetInRound);
+        const pay = Math.min(gap, playerChips);
+        playerChips -= pay;
+        playerBetInRound += pay;
+        pot += pay;
+        pulseInfo();
+        pushLog(pay > 0 ? `내 콜 (${pay})` : "내 체크", "ok");
+        settleShowdown("콜 쇼다운");
+      };
+
+      const onRaise = () => {
+        if (phase !== "playerTurn") return;
+        const gap = Math.max(0, cpuBetInRound - playerBetInRound);
+        const maxR = getMaxRaise();
+        if (maxR <= 0) return;
+
+        const addRaise = Math.min(raiseAmount, maxR);
+        const pay = gap + addRaise;
+        playerChips -= pay;
+        playerBetInRound += pay;
+        pot += pay;
+        raiseCountInRound += 1;
+
+        pulseInfo();
+        pushLog(`내 레이즈 +${addRaise}`, "ok");
+        cpuRespond();
+      };
+
+      const openMatch = ({ isRestartFromHub = false } = {}) => {
+        closeModal();
+        clearTimers();
+        deck = createDeck();
+        round = 0;
+        wins = 0;
+        losses = 0;
+        playerChips = START_CHIPS;
+        cpuChips = START_CHIPS;
+        pot = 0;
+        logs = [];
+        sessionStartTime = performance.now();
+        setupView.classList.add("ip-hidden");
+        playView.classList.remove("ip-hidden");
+        pushPlayHistory();
+        if (!isRestartFromHub) {
+          sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
+        }
+        startRound();
+      };
+
+      const showSetup = ({ fromPopState = false } = {}) => {
+        closeModal();
+        clearTimers();
+        phase = "setup";
+        setupView.classList.remove("ip-hidden");
+        playView.classList.add("ip-hidden");
+        if (!fromPopState && pushedPlayState) {
+          pushedPlayState = false;
+          ignoringPopState = true;
+          try { window.history.back(); } catch { ignoringPopState = false; }
+          schedule(() => { ignoringPopState = false; }, 120);
+        } else {
+          pushedPlayState = false;
+        }
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+      };
+
+      raiseMinusBtn.addEventListener("click", () => {
+        raiseAmount = clampRaise(raiseAmount - RAISE_STEP);
+        syncUI(false, "");
+      });
+      raisePlusBtn.addEventListener("click", () => {
+        raiseAmount = clampRaise(raiseAmount + RAISE_STEP);
+        syncUI(false, "");
+      });
+      allInBtn.addEventListener("click", () => {
+        raiseAmount = getMaxRaise();
+        syncUI(false, "");
+      });
+
+      startBtn.addEventListener("click", () => openMatch());
+      foldBtn.addEventListener("click", onFold);
+      callBtn.addEventListener("click", onCall);
+      raiseBtn.addEventListener("click", onRaise);
+
+      const onPopState = () => {
+        if (ignoringPopState) {
+          ignoringPopState = false;
+          return;
+        }
+        if (pushedPlayState) {
+          pushedPlayState = false;
+          showSetup({ fromPopState: true });
+        }
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "HUB_RESTART") {
+          openMatch({ isRestartFromHub: true });
+        } else if (
+          msg.type === "HUB_BACK_TO_INTRO" ||
+          msg.type === "HUB_BACK" ||
+          msg.type === "HUB_PREV" ||
+          msg.type === "HUB_BACK_TO_SETUP"
+        ) {
+          showSetup({ fromPopState: false });
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      window.addEventListener("popstate", onPopState);
+      window.addEventListener("message", onHubMessage);
+
+      syncUI(false, "");
+
+      return {
+        cleanup: () => {
+          closeModal();
+          clearTimers();
+          window.removeEventListener("popstate", onPopState);
+          window.removeEventListener("message", onHubMessage);
+        }
+      };
+    }
+
+    const rootEl = document.getElementById("indianPokerRoot");
+    const instance = mountIndianPokerGame(rootEl);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

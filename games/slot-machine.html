@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>슬롯머신</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
+      --accent-text: #ffffff;
+      --ok: #059669;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
+      --accent: #34d399;
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    .sm-page {
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(12px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .sm-goal-bar {
+      flex-shrink: 0;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sm-goal-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    .sm-goal-track {
+      height: 6px;
+      width: 100%;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .sm-goal-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.24s ease;
+    }
+
+    .sm-setup {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      animation: smFadeIn 0.22s ease both;
+    }
+
+    @keyframes smFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sm-title-block {
+      text-align: center;
+      padding: 2px 0;
+    }
+
+    .sm-hero-title {
+      margin: 0;
+      font-size: clamp(32px, 8.5vw, 40px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: var(--accent-dark);
+    }
+
+    .sm-hero-sub {
+      margin: 5px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    .sm-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sm-section-head {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .sm-rule-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .sm-payout-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .sm-payout-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sm-payout-row strong {
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .sm-play {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      animation: smFadeIn 0.22s ease both;
+    }
+
+    .sm-status-line {
+      flex-shrink: 0;
+      padding: 2px 4px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      min-height: 20px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sm-status-line.is-ok,
+    .sm-status-line.is-jackpot { color: var(--ok); }
+    .sm-status-line.is-danger { color: var(--danger); }
+
+    .sm-machine {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      min-height: 0;
+      position: relative;
+    }
+
+    .sm-machine.is-jackpot {
+      border-color: var(--ok);
+      animation: smMachinePulse 0.6s ease-out;
+    }
+
+    @keyframes smMachinePulse {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+
+    .sm-reels {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      background: var(--bg);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .sm-payline {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 50%;
+      height: 2px;
+      transform: translateY(-50%);
+      background: var(--border);
+      pointer-events: none;
+      z-index: 4;
+      transition: background 0.15s ease, height 0.15s ease;
+    }
+
+    .sm-payline.is-ok,
+    .sm-payline.is-jackpot {
+      background: var(--ok);
+      height: 3px;
+    }
+
+    .sm-reel-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      z-index: 2;
+      min-width: 0;
+    }
+
+    .sm-reel {
+      position: relative;
+      height: 148px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.85) 20%,
+        #000000 42%,
+        #000000 58%,
+        rgba(0, 0, 0, 0.85) 80%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.85) 20%,
+        #000000 42%,
+        #000000 58%,
+        rgba(0, 0, 0, 0.85) 80%,
+        transparent 100%
+      );
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .sm-reel.is-spinning { border-color: var(--accent-dark); }
+    .sm-reel.is-held {
+      border-color: var(--accent-dark);
+      background: var(--accent-soft);
+    }
+    .sm-reel.is-win,
+    .sm-reel.is-jackpot {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .sm-reel-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      will-change: transform, filter;
+    }
+
+    .sm-reel-cell {
+      height: 52px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .sm-reel-cell.is-accent { color: var(--danger); }
+
+    .sm-hold-btn {
+      appearance: none;
+      width: 100%;
+      padding: 7px 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+
+    .sm-hold-btn:active:not(:disabled) { transform: scale(0.96); }
+    .sm-hold-btn.is-active {
+      border-color: var(--accent-dark);
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+    .sm-hold-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .sm-sparks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 6;
+    }
+
+    .sm-spark {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--ok);
+      opacity: 0;
+      animation: smSparkFly 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes smSparkFly {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(0.2) rotate(var(--rot));
+      }
+    }
+
+    .sm-bet-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .sm-chip-btn {
+      appearance: none;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .sm-chip-btn:active:not(:disabled) { transform: scale(0.97); }
+    .sm-chip-btn[data-active="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-dark);
+      color: var(--accent-dark);
+    }
+    .sm-chip-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .sm-btn {
+      appearance: none;
+      min-height: 46px;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.14s ease, background 0.14s ease;
+    }
+
+    .sm-btn:active:not(:disabled) { transform: scale(0.97); }
+    .sm-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .sm-btn.is-primary {
+      width: 100%;
+      min-height: 50px;
+      font-size: 14.5px;
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent-dark);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .sm-btn.is-primary:hover:not(:disabled) { background: var(--accent-dark); }
+
+    .sm-hidden { display: none !important; }
+
+    .sm-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 50;
+    }
+
+    .sm-flash.is-ok {
+      background: var(--ok-soft);
+      animation: smFlash 0.36s ease-out forwards;
+    }
+
+    .sm-flash.is-jackpot {
+      background: var(--ok-soft);
+      animation: smJackpotFlash 0.72s ease-out forwards;
+    }
+
+    .sm-flash.is-danger {
+      background: var(--danger-soft);
+      animation: smFlash 0.36s ease-out forwards;
+    }
+
+    @keyframes smFlash {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes smJackpotFlash {
+      0% { opacity: 1; }
+      45% { opacity: 0.25; }
+      75% { opacity: 0.9; }
+      100% { opacity: 0; }
+    }
+
+    .sm-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.45);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: smBackdropIn 0.2s ease both;
+    }
+
+    @keyframes smBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .sm-modal-card {
+      width: 100%;
+      max-width: 336px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px 18px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.24);
+      animation: smModalIn 0.26s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @keyframes smModalIn {
+      from { opacity: 0; transform: scale(0.88) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .sm-result-icon-wrap {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sm-result-icon-wrap.is-win {
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.1) 72%, transparent 100%);
+    }
+
+    .sm-result-icon-wrap.is-lose {
+      background: radial-gradient(circle, rgba(220, 38, 38, 0.18) 0%, rgba(220, 38, 38, 0.04) 72%, transparent 100%);
+    }
+
+    .sm-modal-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .sm-modal-sub {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .sm-modal-row {
+      padding: 4px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .sm-modal-row strong {
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .sm-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main id="slotMachineRoot" class="sm-page"></main>
+  <div id="slotMachineFlash" class="sm-flash"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "slot-machine";
+    const STARTING_CHIPS = 200;
+    const GOAL_CHIPS = 500;
+    const BET_OPTIONS = [10, 25, 50];
+    const CELL_H = 52;
+    const CENTER_OFFSET = 48;
+
+    const SYMBOLS = [
+      { id: "seven", label: "7",  weight: 2,  accent: true },
+      { id: "dia",   label: "◆",  weight: 5,  accent: true },
+      { id: "bell",  label: "▣",  weight: 8,  accent: false },
+      { id: "bar",   label: "▬",  weight: 11, accent: false },
+      { id: "coin",  label: "●",  weight: 14, accent: false }
+    ];
+
+    const STRIP_REPEAT = 8;
+    const REEL_STRIP = Array.from({ length: SYMBOLS.length * STRIP_REPEAT }, (_, i) => SYMBOLS[i % SYMBOLS.length]);
+    const CYCLE_H = SYMBOLS.length * CELL_H;
+
+    function formatSigned(n) {
+      return n > 0 ? `+${n}` : String(n);
+    }
+
+    function pickWeightedSymbolIndex() {
+      const total = SYMBOLS.reduce((acc, s) => acc + s.weight, 0);
+      let r = Math.random() * total;
+      for (let i = 0; i < SYMBOLS.length; i += 1) {
+        r -= SYMBOLS[i].weight;
+        if (r <= 0) return i;
+      }
+      return SYMBOLS.length - 1;
+    }
+
+    function evaluatePayout(indices, bet) {
+      const [a, b, c] = indices.map((idx) => SYMBOLS[idx]);
+      let baseMult = 0;
+      let label = "미당첨";
+      let isTriple = false;
+
+      if (a.id === "seven" && b.id === "seven" && c.id === "seven") {
+        baseMult = 25;
+        label = "잭팟 777";
+        isTriple = true;
+      } else if (a.id === b.id && b.id === c.id) {
+        baseMult = a.id === "dia" ? 12 : 8;
+        label = `트리플 ${a.label}`;
+        isTriple = true;
+      } else if (a.id === b.id || b.id === c.id || a.id === c.id) {
+        baseMult = 2;
+        label = "원페어";
+      }
+
+      if (baseMult === 0) {
+        return { payout: 0, label, isWin: false, isTriple: false };
+      }
+      return { payout: bet * baseMult, label, isWin: true, isTriple };
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type, gameId: HUB_GAME_ID, ...extra }, "*");
+        }
+      } catch {}
+    }
+
+    function mountSlotMachineGame(rootEl, hooks = {}) {
+      const flashEl = document.getElementById("slotMachineFlash");
+
+      let bet = 10;
+      let chips = STARTING_CHIPS;
+      let holdCharges = 1;
+      let spinsSinceCharge = 0;
+      let heldReel = -1;
+      let spinCount = 0;
+      let winCount = 0;
+      let spinning = false;
+      let runEnded = false;
+      let sessionStartTime = 0;
+      let pushedPlayState = false;
+      let ignoringPopState = false;
+
+      let reelIndices = [4, 4, 4];
+      let reelOffsets = [4 * CELL_H, 4 * CELL_H, 4 * CELL_H];
+      let rafId = null;
+      let timers = new Set();
+
+      const schedule = (fn, ms) => {
+        const id = window.setTimeout(() => {
+          timers.delete(id);
+          fn();
+        }, ms);
+        timers.add(id);
+        return id;
+      };
+
+      const clearTimers = () => {
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        timers.forEach((id) => window.clearTimeout(id));
+        timers.clear();
+      };
+
+      const triggerFlash = (mode) => {
+        if (!flashEl) return;
+        flashEl.classList.remove("is-ok", "is-jackpot", "is-danger");
+        void flashEl.offsetWidth;
+        if (mode === "jackpot") flashEl.classList.add("is-jackpot");
+        else if (mode === "ok") flashEl.classList.add("is-ok");
+        else flashEl.classList.add("is-danger");
+      };
+
+      const pushPlayHistory = () => {
+        if (!pushedPlayState) {
+          try {
+            window.history.pushState({ slotMachinePlay: true }, "", window.location.href);
+            pushedPlayState = true;
+          } catch {}
+        }
+      };
+
+      rootEl.innerHTML = `
+        <div class="sm-goal-bar sm-hidden" id="smGoalBar">
+          <div class="sm-goal-meta">
+            <span id="smGoalText">200/500</span>
+            <span id="smGoalRem">300칩 남음</span>
+          </div>
+          <div class="sm-goal-track">
+            <div class="sm-goal-fill" id="smGoalFill" style="width:40%"></div>
+          </div>
+        </div>
+
+        <section class="sm-setup" id="smSetupView">
+          <header class="sm-title-block">
+            <h2 class="sm-hero-title">슬롯머신</h2>
+            <p class="sm-hero-sub">SLOT MACHINE</p>
+          </header>
+
+          <section class="sm-card" aria-label="게임 방법">
+            <h3 class="sm-section-head">게임 방법</h3>
+            <ul class="sm-rule-list">
+              <li>200칩으로 시작해 500칩에 도달하면 목표 달성입니다.</li>
+              <li>원하는 릴을 HOLD로 고정할 수 있으며, 2스핀 또는 트리플 당첨 시 충전됩니다.</li>
+            </ul>
+            <div class="sm-payout-box">
+              <div class="sm-payout-row"><span>원페어</span><strong>2배</strong></div>
+              <div class="sm-payout-row"><span>트리플 일치</span><strong>777 25배 · ◆ 12배 · 기타 8배</strong></div>
+            </div>
+          </section>
+
+          <button type="button" class="sm-btn is-primary" id="smStartBtn">시작</button>
+        </section>
+
+        <section class="sm-play sm-hidden" id="smPlayView">
+          <div class="sm-status-line" id="smStatusLine"></div>
+
+          <div class="sm-machine" id="smMachine">
+            <div class="sm-sparks" id="smSparks"></div>
+            <div class="sm-reels">
+              <div class="sm-payline" id="smPayline"></div>
+              ${[0, 1, 2].map((i) => `
+                <div class="sm-reel-col">
+                  <div class="sm-reel" data-reel="${i}">
+                    <div class="sm-reel-track" data-track="${i}">
+                      ${REEL_STRIP.map((sym) => `
+                        <div class="sm-reel-cell${sym.accent ? " is-accent" : ""}">${sym.label}</div>
+                      `).join("")}
+                    </div>
+                  </div>
+                  <button type="button" class="sm-hold-btn" data-hold="${i}">HOLD</button>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="sm-bet-bar" id="smPlayBetBar">
+              <button type="button" class="sm-chip-btn" data-bet="10" data-active="true">베팅 10</button>
+              <button type="button" class="sm-chip-btn" data-bet="25">베팅 25</button>
+              <button type="button" class="sm-chip-btn" data-bet="50">베팅 50</button>
+            </div>
+          </div>
+
+          <button type="button" class="sm-btn is-primary" id="smSpinBtn">스핀 (-10)</button>
+        </section>
+
+        <div id="smModalSlot"></div>
+      `;
+
+      const goalBarEl = rootEl.querySelector("#smGoalBar");
+      const goalTextEl = rootEl.querySelector("#smGoalText");
+      const goalRemEl = rootEl.querySelector("#smGoalRem");
+      const goalFillEl = rootEl.querySelector("#smGoalFill");
+      const setupView = rootEl.querySelector("#smSetupView");
+      const playView = rootEl.querySelector("#smPlayView");
+      const modalSlot = rootEl.querySelector("#smModalSlot");
+      const playBetBtns = Array.from(rootEl.querySelectorAll("#smPlayBetBar .sm-chip-btn"));
+      const startBtn = rootEl.querySelector("#smStartBtn");
+      const spinBtn = rootEl.querySelector("#smSpinBtn");
+      const statusLineEl = rootEl.querySelector("#smStatusLine");
+      const machineEl = rootEl.querySelector("#smMachine");
+      const sparksEl = rootEl.querySelector("#smSparks");
+      const paylineEl = rootEl.querySelector("#smPayline");
+      const reelEls = Array.from(rootEl.querySelectorAll(".sm-reel"));
+      const holdBtns = Array.from(rootEl.querySelectorAll(".sm-hold-btn"));
+      const trackEls = Array.from(rootEl.querySelectorAll(".sm-reel-track"));
+
+      const closeModal = () => {
+        modalSlot.innerHTML = "";
+      };
+
+      const openResultModal = ({ isGoal, title, summary, detail }) => {
+        closeModal();
+        const winRate = Math.round((winCount / Math.max(1, spinCount)) * 100);
+        const net = chips - STARTING_CHIPS;
+        const wrapClass = isGoal ? "is-win" : "is-lose";
+        const iconSvg = isGoal
+          ? `
+            <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
+              <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+              <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
+              <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+            </svg>
+          `
+          : `
+            <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <circle cx="32" cy="32" r="22" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.5"/>
+              <path d="M23 23l18 18M41 23L23 41" stroke="#DC2626" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+          `;
+
+        modalSlot.innerHTML = `
+          <div class="sm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="smModalTitle">
+            <div class="sm-modal-card">
+              <div class="sm-result-icon-wrap ${wrapClass}">${iconSvg}</div>
+              <h2 id="smModalTitle" class="sm-modal-title">${title}</h2>
+              <p class="sm-modal-sub">${summary}</p>
+              <div class="sm-modal-row"><span>최종 칩</span><strong>${chips}칩 (${formatSigned(net)})</strong></div>
+              <div class="sm-modal-row"><span>스핀 / 당첨률</span><strong>${spinCount}회 / ${winRate}%</strong></div>
+              <div class="sm-modal-row"><span>기록</span><strong>${detail}</strong></div>
+              <div class="sm-modal-actions">
+                <button type="button" class="sm-btn" id="smModalHome">홈으로</button>
+                <button type="button" class="sm-btn is-primary" id="smModalRetry">다시하기</button>
+              </div>
+            </div>
+          </div>
+        `;
+        modalSlot.querySelector("#smModalHome").addEventListener("click", () => {
+          closeModal();
+          onBackToSetup({ fromPopState: false });
+        });
+        modalSlot.querySelector("#smModalRetry").addEventListener("click", () => {
+          closeModal();
+          openPlay({ resetRun: true });
+        });
+      };
+
+      const setStatusLine = (text, tone = "") => {
+        statusLineEl.textContent = text;
+        statusLineEl.classList.remove("is-ok", "is-jackpot", "is-danger");
+        if (tone === "jackpot") statusLineEl.classList.add("is-jackpot");
+        else if (tone === "ok") statusLineEl.classList.add("is-ok");
+        else if (tone === "danger") statusLineEl.classList.add("is-danger");
+      };
+
+      const spawnSparks = (count = 24) => {
+        if (!sparksEl) return;
+        sparksEl.innerHTML = "";
+        for (let i = 0; i < count; i += 1) {
+          const el = document.createElement("span");
+          el.className = "sm-spark";
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const dist = 55 + Math.random() * 95;
+          const tx = Math.cos(angle) * dist;
+          const ty = Math.sin(angle) * dist;
+          const rot = Math.round((Math.random() - 0.5) * 540);
+          el.style.left = "50%";
+          el.style.top = "50%";
+          el.style.setProperty("--tx", `${tx.toFixed(1)}px`);
+          el.style.setProperty("--ty", `${ty.toFixed(1)}px`);
+          el.style.setProperty("--rot", `${rot}deg`);
+          if (i % 3 === 0) el.style.background = "var(--accent-dark)";
+          if (i % 5 === 0) el.style.background = "var(--danger)";
+          sparksEl.appendChild(el);
+        }
+      };
+
+      const applyTrackTransform = (reelIdx, offset, blurPx = 0) => {
+        const track = trackEls[reelIdx];
+        if (!track) return;
+        const wrapped = ((offset % CYCLE_H) + CYCLE_H) % CYCLE_H;
+        const baseOffset = CYCLE_H * 2 + wrapped;
+        const translateY = CENTER_OFFSET - baseOffset;
+        track.style.transform = `translate3d(0, ${translateY}px, 0)`;
+        track.style.filter = blurPx > 0 ? `blur(${blurPx.toFixed(1)}px)` : "none";
+      };
+
+      const syncAllTracks = () => {
+        for (let i = 0; i < 3; i += 1) {
+          applyTrackTransform(i, reelOffsets[i], 0);
+        }
+      };
+
+      const syncUI = () => {
+        const pct = Math.max(0, Math.min(100, Math.round((chips / GOAL_CHIPS) * 100)));
+        const rem = Math.max(0, GOAL_CHIPS - chips);
+        goalTextEl.textContent = `${chips}/${GOAL_CHIPS}`;
+        goalRemEl.textContent = chips >= GOAL_CHIPS ? "목표 달성" : `${rem}칩 남음`;
+        goalFillEl.style.width = `${pct}%`;
+
+        playBetBtns.forEach((b) => {
+          const bVal = Number(b.dataset.bet);
+          b.setAttribute("data-active", bVal === bet ? "true" : "false");
+          b.disabled = spinning || runEnded || chips < bVal;
+        });
+
+        holdBtns.forEach((btn, idx) => {
+          const isHeld = heldReel === idx;
+          btn.classList.toggle("is-active", isHeld);
+          btn.textContent = isHeld ? "HELD" : "HOLD";
+          btn.disabled = spinning || runEnded || (!isHeld && holdCharges <= 0);
+        });
+
+        reelEls.forEach((reel, idx) => {
+          reel.classList.toggle("is-held", heldReel === idx);
+        });
+
+        if (runEnded) {
+          spinBtn.disabled = false;
+          spinBtn.textContent = `다시하기 (${STARTING_CHIPS}칩)`;
+        } else if (chips < Math.min(...BET_OPTIONS)) {
+          spinBtn.disabled = false;
+          spinBtn.textContent = "칩 부족 · 재시작";
+        } else {
+          spinBtn.disabled = spinning;
+          spinBtn.textContent = `스핀 (-${bet})`;
+        }
+      };
+
+      const setBet = (val) => {
+        if (!BET_OPTIONS.includes(val)) return;
+        bet = val;
+        syncUI();
+      };
+
+      const toggleHold = (idx) => {
+        if (spinning || runEnded) return;
+        if (heldReel === idx) {
+          heldReel = -1;
+          holdCharges = Math.min(1, holdCharges + 1);
+          setStatusLine(`${idx + 1}번 릴 홀드 해제`);
+        } else {
+          if (holdCharges <= 0) return;
+          heldReel = idx;
+          holdCharges -= 1;
+          setStatusLine(`${idx + 1}번 릴 고정`);
+        }
+        syncUI();
+      };
+
+      const finishRun = (isGoal, title, summary, detail) => {
+        runEnded = true;
+        const durationSec = Math.max(0, Math.round((performance.now() - sessionStartTime) / 1000));
+        pushPlayHistory();
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("GAME_RESULT", { payload: { summary, detail, durationSec } });
+        if (typeof hooks.onFinish === "function") {
+          hooks.onFinish({ summary, detail, durationSec, isGoal });
+        }
+        schedule(() => {
+          if (runEnded) {
+            openResultModal({ isGoal, title, summary, detail });
+          }
+        }, 320);
+      };
+
+      const finishSpin = () => {
+        spinning = false;
+        heldReel = -1;
+        paylineEl.classList.remove("is-ok", "is-jackpot");
+        machineEl.classList.remove("is-jackpot");
+
+        const result = evaluatePayout(reelIndices, bet);
+
+        if (result.isWin) {
+          chips += result.payout;
+          winCount += 1;
+          if (result.isTriple) {
+            holdCharges = 1;
+            paylineEl.classList.add("is-jackpot");
+            machineEl.classList.add("is-jackpot");
+            reelEls.forEach((r) => r.classList.add("is-jackpot"));
+            spawnSparks(28);
+            triggerFlash("jackpot");
+            setStatusLine(`${result.label} · +${result.payout}칩 (홀드 충전)`, "jackpot");
+          } else {
+            paylineEl.classList.add("is-ok");
+            reelEls.forEach((r) => r.classList.add("is-win"));
+            triggerFlash("ok");
+            setStatusLine(`${result.label} · +${result.payout}칩`, "ok");
+          }
+        } else {
+          triggerFlash("danger");
+          setStatusLine(`${result.label} · -${bet}칩`, "danger");
+        }
+
+        if (chips >= GOAL_CHIPS) {
+          setStatusLine(`목표 500칩 달성 · ${chips}칩`, "jackpot");
+          spawnSparks(32);
+          triggerFlash("jackpot");
+          syncUI();
+          finishRun(
+            true,
+            "목표 달성!",
+            `500칩 달성 (${chips}칩)`,
+            `스핀 ${spinCount}회 · 당첨 ${winCount}회`
+          );
+          return;
+        }
+
+        if (chips < Math.min(...BET_OPTIONS)) {
+          setStatusLine("칩 소진 · 게임 종료", "danger");
+          syncUI();
+          finishRun(
+            false,
+            "게임 종료",
+            `칩 소진 (${spinCount}스핀)`,
+            `최종 ${chips}칩 · 당첨 ${winCount}회`
+          );
+          return;
+        }
+
+        syncUI();
+      };
+
+      const startSpin = () => {
+        if (spinning) return;
+        if (runEnded || chips < Math.min(...BET_OPTIONS)) {
+          openPlay({ resetRun: true });
+          return;
+        }
+        if (chips < bet) {
+          bet = BET_OPTIONS.slice().reverse().find((v) => chips >= v) || 10;
+        }
+
+        clearTimers();
+        closeModal();
+        spinning = true;
+        spinCount += 1;
+        spinsSinceCharge += 1;
+        if (spinsSinceCharge >= 2 && holdCharges < 1 && heldReel === -1) {
+          holdCharges = 1;
+          spinsSinceCharge = 0;
+        }
+
+        chips -= bet;
+        paylineEl.classList.remove("is-ok", "is-jackpot");
+        machineEl.classList.remove("is-jackpot");
+        reelEls.forEach((r, idx) => {
+          r.classList.remove("is-win", "is-jackpot");
+          if (idx !== heldReel) r.classList.add("is-spinning");
+        });
+        setStatusLine(heldReel >= 0 ? `${heldReel + 1}번 홀드 유지 · 회전 중` : `스핀 #${spinCount} 회전 중`);
+        syncUI();
+
+        const targets = [0, 1, 2].map((i) => (i === heldReel ? reelIndices[i] : pickWeightedSymbolIndex()));
+        reelIndices = targets;
+
+        const now0 = performance.now();
+        const reelConfigs = [0, 1, 2].map((i) => {
+          if (i === heldReel) {
+            return { startOffset: reelOffsets[i], totalTravel: 0, duration: 0, settled: true, held: true };
+          }
+          const startOffset = reelOffsets[i];
+          const targetBase = targets[i] * CELL_H;
+          const wrappedStart = ((startOffset % CYCLE_H) + CYCLE_H) % CYCLE_H;
+          let delta = targetBase - wrappedStart;
+          if (delta <= 0) delta += CYCLE_H;
+          const extraCycles = 4 + i * 2;
+          return {
+            startOffset,
+            totalTravel: delta + extraCycles * CYCLE_H,
+            duration: 920 + i * 340,
+            settled: false,
+            held: false
+          };
+        });
+
+        const stepFrame = (now) => {
+          let allSettled = true;
+          for (let i = 0; i < 3; i += 1) {
+            const cfg = reelConfigs[i];
+            if (cfg.held) continue;
+            const elapsed = Math.max(0, now - now0);
+            const rawT = Math.min(1, elapsed / cfg.duration);
+            const eased = easeOutCubic(rawT);
+            const currentOffset = cfg.startOffset + cfg.totalTravel * eased;
+            reelOffsets[i] = currentOffset;
+
+            const speedFactor = Math.max(0, 1 - rawT);
+            const blurPx = rawT < 0.85 ? speedFactor * 1.8 : 0;
+            applyTrackTransform(i, currentOffset, blurPx);
+
+            if (rawT >= 1) {
+              if (!cfg.settled) {
+                cfg.settled = true;
+                reelOffsets[i] = targets[i] * CELL_H;
+                applyTrackTransform(i, reelOffsets[i], 0);
+                reelEls[i].classList.remove("is-spinning");
+              }
+            } else {
+              allSettled = false;
+            }
+          }
+
+          if (!allSettled) {
+            rafId = window.requestAnimationFrame(stepFrame);
+          } else {
+            rafId = null;
+            finishSpin();
+          }
+        };
+
+        rafId = window.requestAnimationFrame(stepFrame);
+      };
+
+      const openPlay = ({ resetRun = false, isRestartFromHub = false } = {}) => {
+        closeModal();
+        clearTimers();
+        spinning = false;
+        if (resetRun || runEnded) {
+          bet = 10;
+          chips = STARTING_CHIPS;
+          holdCharges = 1;
+          spinsSinceCharge = 0;
+          heldReel = -1;
+          spinCount = 0;
+          winCount = 0;
+          runEnded = false;
+          setStatusLine("");
+        }
+        goalBarEl.classList.remove("sm-hidden");
+        setupView.classList.add("sm-hidden");
+        playView.classList.remove("sm-hidden");
+        sessionStartTime = performance.now();
+        pushPlayHistory();
+        if (!isRestartFromHub) {
+          sendToHub("HUB_GAME_STARTED", { hasOptions: false, backToOptions: false });
+        }
+        syncAllTracks();
+        syncUI();
+      };
+
+      const showSetup = () => {
+        closeModal();
+        clearTimers();
+        spinning = false;
+        goalBarEl.classList.add("sm-hidden");
+        setupView.classList.remove("sm-hidden");
+        playView.classList.add("sm-hidden");
+        syncUI();
+      };
+
+      const onBackToSetup = ({ fromPopState = false } = {}) => {
+        clearTimers();
+        if (!fromPopState && pushedPlayState) {
+          pushedPlayState = false;
+          ignoringPopState = true;
+          try { window.history.back(); } catch { ignoringPopState = false; }
+          schedule(() => { ignoringPopState = false; }, 120);
+        } else {
+          pushedPlayState = false;
+        }
+        showSetup();
+        sendToHub("HUB_GAME_ENDED", { hasOptions: false, backToOptions: false });
+      };
+
+      playBetBtns.forEach((b) => b.addEventListener("click", () => setBet(Number(b.dataset.bet))));
+      holdBtns.forEach((b) => b.addEventListener("click", () => toggleHold(Number(b.dataset.hold))));
+      startBtn.addEventListener("click", () => openPlay({ resetRun: true }));
+      spinBtn.addEventListener("click", startSpin);
+
+      const onPopState = () => {
+        if (ignoringPopState) {
+          ignoringPopState = false;
+          return;
+        }
+        if (pushedPlayState) {
+          pushedPlayState = false;
+          onBackToSetup({ fromPopState: true });
+        }
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "HUB_RESTART") {
+          openPlay({ resetRun: true, isRestartFromHub: true });
+        } else if (
+          msg.type === "HUB_BACK_TO_INTRO" ||
+          msg.type === "HUB_BACK" ||
+          msg.type === "HUB_PREV" ||
+          msg.type === "HUB_BACK_TO_SETUP"
+        ) {
+          onBackToSetup({ fromPopState: false });
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      window.addEventListener("popstate", onPopState);
+      window.addEventListener("message", onHubMessage);
+
+      syncAllTracks();
+      syncUI();
+
+      return {
+        cleanup: () => {
+          closeModal();
+          clearTimers();
+          window.removeEventListener("popstate", onPopState);
+          window.removeEventListener("message", onHubMessage);
+        }
+      };
+    }
+
+    const rootEl = document.getElementById("slotMachineRoot");
+    const instance = mountSlotMachineGame(rootEl);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>숫자코드</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
+      --accent-text: #ffffff;
+      --ok: #059669;
+      --ok-soft: rgba(16, 185, 129, 0.16);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.16);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
+      --accent: #34d399;
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    .nlog-page {
+      max-width: 520px;
+      width: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      animation: screenFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Setup Screen */
+    .nlog-setup {
+      justify-content: center;
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+
+    .title-block {
+      flex-shrink: 0;
+      text-align: center;
+      padding: 4px 0 8px;
+    }
+
+    .title-ko {
+      margin: 0;
+      font-size: clamp(30px, 8vw, 40px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: var(--accent-dark);
+    }
+
+    .title-en {
+      margin: 5px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .help-panel {
+      flex: 0 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      overflow: hidden;
+    }
+
+    .section-head {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      color: var(--accent-dark);
+    }
+
+    .help-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .option-card {
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .option-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    .seg-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      min-height: 40px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.08s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
+    }
+
+    .nlog-cta-btn {
+      flex-shrink: 0;
+      width: 100%;
+      min-height: 50px;
+      border: 1px solid var(--accent-dark);
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+      transition: transform 0.08s ease, background-color 0.14s ease;
+    }
+
+    .nlog-cta-btn:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
+    .nlog-cta-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .play-icon {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    /* Play Screen */
+    .nlog-play {
+      gap: 10px;
+    }
+
+    .nlog-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 2px;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .nlog-top-stat strong {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      margin-left: 4px;
+    }
+
+    .nlog-top-stat.is-danger strong {
+      color: var(--danger);
+    }
+
+    /* 프레임 없는 기억 안내 문구 */
+    .nlog-guide-text {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      min-height: 20px;
+      line-height: 1.35;
+      padding: 0 4px;
+      flex-shrink: 0;
+      transition: color 0.14s ease;
+    }
+
+    .nlog-guide-text.is-ok {
+      color: var(--ok);
+    }
+
+    .nlog-guide-text.is-danger {
+      color: var(--danger);
+    }
+
+    /* Grid (바깥 프레임 제거) */
+    .nlog-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      gap: 7px;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 2px 0;
+    }
+
+    .nlog-grid.grid-3 {
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+    }
+
+    .nlog-grid.grid-4 {
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+    }
+
+    .nlog-grid.is-error-blink .nlog-cell {
+      animation: nlogCellBlink 0.45s ease-out;
+    }
+
+    @keyframes nlogCellBlink {
+      0%, 50% {
+        background: var(--danger-soft);
+        border-color: var(--danger);
+      }
+      100% {
+        background: var(--bg);
+        border-color: var(--border-strong);
+      }
+    }
+
+    .nlog-cell {
+      position: relative;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1.5px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      padding: 0;
+      cursor: default;
+      transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .nlog-cell.is-flipped {
+      background: var(--bg);
+      cursor: pointer;
+    }
+
+    .nlog-cell.is-flipped:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .nlog-cell.is-picked {
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+    }
+
+    .nlog-cell-order {
+      position: absolute;
+      top: 5px;
+      left: 6px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent-dark);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 17px;
+      text-align: center;
+    }
+
+    .nlog-cell-num {
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--text);
+    }
+
+    .nlog-cell-alpha {
+      font-size: 25px;
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--text);
+    }
+
+    .nlog-cell.is-picked .nlog-cell-alpha {
+      color: var(--accent-dark);
+    }
+
+    /* 통합 반분 패널: 왼쪽(찾아야 할 숫자) / 오른쪽(선택한 카드) */
+    .nlog-split-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .nlog-split-panel.is-ok {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+    }
+
+    .nlog-split-panel.is-danger {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    .nlog-split-half {
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .nlog-split-half + .nlog-split-half {
+      border-left: 1px solid var(--border);
+    }
+
+    .nlog-split-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .nlog-slots {
+      display: grid;
+      gap: 4px;
+    }
+
+    .nlog-slots.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nlog-slots.cols-5 {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .nlog-slot {
+      height: 32px;
+      border-radius: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .nlog-slot.is-hidden {
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    .nlog-slot.is-filled {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    /* 하단 버튼 2개(보조 액션 + 확인/바로 시작) */
+    .nlog-ctrl-row {
+      display: grid;
+      grid-template-columns: 1fr 1.45fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nlog-ctrl-btn {
+      height: 48px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.12s ease, background-color 0.12s ease;
+    }
+
+    .nlog-ctrl-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .nlog-ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .nlog-sub-btn {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .nlog-main-btn {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent-dark);
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.22);
+    }
+
+    .nlog-flash-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 50;
+    }
+
+    .nlog-flash-overlay.is-ok {
+      background: var(--ok-soft);
+    }
+
+    .nlog-flash-overlay.is-danger {
+      background: var(--danger-soft);
+    }
+
+    .nlog-flash-overlay.is-active {
+      animation: nlogOverlayBlink 0.52s ease-out forwards;
+    }
+
+    @keyframes nlogOverlayBlink {
+      0% { opacity: 1; }
+      35% { opacity: 0.25; }
+      68% { opacity: 0.9; }
+      100% { opacity: 0; }
+    }
+
+    /* 종료 팝업 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.42);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: backdropFadeIn 0.22s ease both;
+    }
+
+    @keyframes backdropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 20px 20px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.22);
+      animation: modalPopIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+    }
+
+    @keyframes modalPopIn {
+      from {
+        opacity: 0;
+        transform: scale(0.86) translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .trophy-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.08) 70%, transparent 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .trophy-icon {
+      width: 48px;
+      height: 48px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .modal-subtitle {
+      margin: 6px 0 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .modal-stats {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .modal-stats::after {
+      content: "";
+      position: absolute;
+      top: 16%;
+      bottom: 16%;
+      left: 50%;
+      width: 1px;
+      background: var(--border-strong);
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .stat-icon {
+      width: 14px;
+      height: 14px;
+      color: var(--accent-dark);
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      font-size: 14.5px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .modal-btn.prev {
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .modal-btn.retry {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-dark);
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-svg {
+      width: 16px;
+      height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main id="gameRoot" class="nlog-page"></main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "number-log";
+    const MEMORIZE_SEC = 10;
+    const ANSWER_LIMIT_SEC = 10;
+    const ALPHABETS = "ABCDEFGHIJKLMNOP".split("");
+    const DEFAULT_ANSWER_PROMPT = "표시된 숫자가 있던 카드를 순서대로 누르세요";
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type,
+            gameId: HUB_GAME_ID,
+            ...extra
+          }, "*");
+        }
+      } catch {}
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateBoardNumbers(cellCount) {
+      const pool = Array.from({ length: cellCount }, (_, i) => i + 1);
+      return shuffleArray(pool);
+    }
+
+    function mountNumberLogGame(rootEl, hooks = {}) {
+      let sessionStartTime = 0;
+      let phaseStartTime = 0;
+      let lastElapsedSec = 0;
+      let pushedPlayState = false;
+      let ignoringPopState = false;
+
+      let screen = "setup"; // "setup" | "play"
+      let phase = "idle"; // "idle" | "memorize" | "answering" | "solved" | "timeout"
+
+      let gridDim = 3; // 3 (9칸) | 4 (16칸)
+      let targetCount = 3; // 3 | 5
+
+      let memorizeLeftSec = MEMORIZE_SEC;
+      let answerLeftSec = ANSWER_LIMIT_SEC;
+      let boardNumbers = [];
+      let targetIndices = [];
+      let pickedIndices = [];
+      let attemptCount = 0;
+      let replayCount = 0;
+      let statusTone = ""; // "" | "ok" | "danger"
+      let statusText = "";
+      let errorBlinkActive = false;
+
+      let playDom = null;
+      let countdownIntervalId = null;
+      const timers = new Set();
+
+      const getCellCount = () => gridDim * gridDim;
+
+      const scheduleTimer = (fn, delay) => {
+        const id = window.setTimeout(() => {
+          timers.delete(id);
+          fn();
+        }, delay);
+        timers.add(id);
+        return id;
+      };
+
+      const clearTimers = () => {
+        timers.forEach((id) => window.clearTimeout(id));
+        timers.clear();
+        if (countdownIntervalId !== null) {
+          window.clearInterval(countdownIntervalId);
+          countdownIntervalId = null;
+        }
+      };
+
+      const pushPlayHistory = () => {
+        if (!pushedPlayState) {
+          try {
+            window.history.pushState({ gamePlay: true }, "", window.location.href);
+            pushedPlayState = true;
+          } catch {}
+        }
+      };
+
+      const triggerFlash = (tone) => {
+        const overlay = rootEl.querySelector("#nlogFlashOverlay");
+        if (!overlay) return;
+        overlay.classList.remove("is-ok", "is-danger", "is-active");
+        overlay.classList.add(tone === "danger" ? "is-danger" : "is-ok");
+        void overlay.offsetWidth;
+        overlay.classList.add("is-active");
+      };
+
+      const syncModalDom = () => {
+        if (!playDom) return;
+        const existing = playDom.modalSlot.querySelector(".modal-backdrop");
+        if (phase !== "solved" && phase !== "timeout") {
+          if (existing) existing.remove();
+          return;
+        }
+        if (existing) return;
+
+        const isTimeout = phase === "timeout";
+        const expectedAlphas = targetIndices.map((idx) => ALPHABETS[idx]);
+        const titleText = isTimeout ? "시간 초과!" : "정답입니다!";
+        const subtitleText = isTimeout
+          ? `10초 안에 완료하지 못했어요. 정답: ${expectedAlphas.join(" → ")}`
+          : `순서: ${expectedAlphas.join(" → ")}`;
+
+        playDom.modalSlot.innerHTML = `
+          <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="endModalTitle">
+            <div class="modal-card">
+              <div class="trophy-wrap" aria-hidden="true">
+                ${isTimeout ? `
+                  <svg class="trophy-icon" viewBox="0 0 64 64" fill="none">
+                    <circle cx="32" cy="32" r="22" fill="#FEE2E2" stroke="#DC2626" stroke-width="3"/>
+                    <path d="M32 20v14l9 6" stroke="#DC2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                ` : `
+                  <svg class="trophy-icon" viewBox="0 0 64 64" fill="none">
+                    <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
+                    <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+                    <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
+                    <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+                    <polygon points="32 19 34.4 23.8 39.7 24.6 35.8 28.3 36.7 33.6 32 31.1 27.3 33.6 28.2 28.3 24.3 24.6 29.6 23.8 32 19" fill="#FEF3C7"/>
+                  </svg>
+                `}
+              </div>
+              <h2 id="endModalTitle" class="modal-title">${titleText}</h2>
+              <p class="modal-subtitle">${subtitleText}</p>
+
+              <div class="modal-stats">
+                <div class="stat-item">
+                  <span class="stat-label">
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <path d="m9 12 2 2 4-4"></path>
+                    </svg>
+                    시도 횟수
+                  </span>
+                  <span class="stat-value">${attemptCount}회</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    소요 시간
+                  </span>
+                  <span class="stat-value">${lastElapsedSec}초</span>
+                </div>
+              </div>
+
+              <div class="modal-actions">
+                <button type="button" id="btnModalPrev" class="modal-btn prev">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5"></path>
+                    <path d="M12 19l-7-7 7-7"></path>
+                  </svg>
+                  이전으로
+                </button>
+                <button type="button" id="btnModalRetry" class="modal-btn retry">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+                    <polyline points="21 3 21 8 16 8"></polyline>
+                  </svg>
+                  다시시작
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        playDom.modalSlot.querySelector("#btnModalPrev").addEventListener("click", () => {
+          onBackToSetup({ fromPopState: false });
+        });
+        playDom.modalSlot.querySelector("#btnModalRetry").addEventListener("click", onGameStart);
+      };
+
+      const updateTimerHud = () => {
+        if (!playDom) return;
+        const isMemorize = phase === "memorize";
+        playDom.rightStat.classList.toggle("is-danger", !isMemorize && answerLeftSec <= 3);
+        if (isMemorize) {
+          playDom.rightStat.innerHTML = `기억 시간<strong id="nlogRemainSec">${memorizeLeftSec}초</strong>`;
+        } else {
+          playDom.rightStat.innerHTML = `남은 시간<strong id="nlogRemainSec">${answerLeftSec}초</strong>`;
+        }
+      };
+
+      const syncPlayDom = () => {
+        if (!playDom) return;
+        const isMemorize = phase === "memorize";
+        const isAnswering = phase === "answering";
+        const isSolved = phase === "solved";
+        const isFlipped = !isMemorize;
+
+        playDom.attemptVal.textContent = `${attemptCount}회`;
+        updateTimerHud();
+
+        playDom.guideText.classList.remove("is-ok", "is-danger");
+        if (statusTone === "ok") playDom.guideText.classList.add("is-ok");
+        else if (statusTone === "danger") playDom.guideText.classList.add("is-danger");
+        playDom.guideText.textContent = statusText;
+
+        playDom.splitPanel.classList.remove("is-ok", "is-danger");
+        if (statusTone === "ok") playDom.splitPanel.classList.add("is-ok");
+        else if (statusTone === "danger") playDom.splitPanel.classList.add("is-danger");
+
+        const targetNumbers = targetIndices.map((idx) => boardNumbers[idx]);
+        playDom.targetSlots.forEach((slot, idx) => {
+          if (isMemorize) {
+            slot.classList.add("is-hidden");
+            slot.classList.remove("is-filled");
+            slot.textContent = "?";
+          } else {
+            slot.classList.remove("is-hidden");
+            slot.classList.add("is-filled");
+            const num = targetNumbers[idx];
+            slot.textContent = num !== undefined ? String(num) : "";
+          }
+        });
+
+        playDom.pickedSlots.forEach((slot, idx) => {
+          const chosenIdx = pickedIndices[idx];
+          const val = chosenIdx !== undefined ? ALPHABETS[chosenIdx] : "";
+          slot.textContent = val;
+          slot.classList.toggle("is-filled", Boolean(val));
+        });
+
+        playDom.grid.classList.toggle("is-error-blink", errorBlinkActive);
+
+        playDom.cells.forEach((btn, idx) => {
+          const alpha = ALPHABETS[idx];
+          const num = boardNumbers[idx];
+          const pickedPos = pickedIndices.indexOf(idx);
+          const isPicked = isFlipped && pickedPos !== -1;
+
+          btn.disabled = !isAnswering;
+          btn.classList.toggle("is-flipped", isFlipped);
+          btn.classList.toggle("is-picked", isPicked);
+
+          if (isPicked) {
+            btn.innerHTML = `
+              <span class="nlog-cell-order">${pickedPos + 1}</span>
+              <span class="nlog-cell-alpha">${alpha}</span>
+            `;
+          } else if (isMemorize) {
+            btn.innerHTML = `<span class="nlog-cell-num">${num}</span>`;
+          } else {
+            btn.innerHTML = `<span class="nlog-cell-alpha">${alpha}</span>`;
+          }
+        });
+
+        if (isMemorize) {
+          playDom.subBtn.textContent = "다시보기";
+          playDom.subBtn.disabled = true;
+          playDom.mainBtn.textContent = "바로 시작";
+          playDom.mainBtn.disabled = false;
+        } else if (isAnswering) {
+          playDom.subBtn.textContent = pickedIndices.length > 0 ? "지우기" : "다시보기";
+          playDom.subBtn.disabled = false;
+          playDom.mainBtn.textContent = "확인";
+          playDom.mainBtn.disabled = pickedIndices.length < targetCount;
+        } else {
+          playDom.subBtn.textContent = "지우기";
+          playDom.subBtn.disabled = true;
+          playDom.mainBtn.textContent = isSolved ? "완료" : "종료";
+          playDom.mainBtn.disabled = true;
+        }
+
+        syncModalDom();
+      };
+
+      const mountPlayView = () => {
+        const cellCount = getCellCount();
+        rootEl.innerHTML = `
+          <section class="screen-view nlog-play" aria-label="숫자코드 플레이">
+            <header class="nlog-topbar">
+              <span class="nlog-top-stat">시도<strong id="nlogAttemptVal">0회</strong></span>
+              <span id="nlogRightStat" class="nlog-top-stat">기억 시간<strong id="nlogRemainSec">${MEMORIZE_SEC}초</strong></span>
+            </header>
+
+            <div id="nlogGuideText" class="nlog-guide-text">${statusText}</div>
+
+            <div id="nlogGrid" class="nlog-grid grid-${gridDim}" aria-label="${gridDim}x${gridDim} 카드 배열">
+              ${Array.from({ length: cellCount }, (_, idx) => `
+                <button type="button" class="nlog-cell" data-card-idx="${idx}"></button>
+              `).join("")}
+            </div>
+
+            <div id="nlogSplitPanel" class="nlog-split-panel">
+              <div class="nlog-split-half">
+                <div class="nlog-split-label">찾아야 할 숫자</div>
+                <div class="nlog-slots cols-${targetCount}" aria-label="찾아야 할 숫자">
+                  ${Array.from({ length: targetCount }, () => `<div class="nlog-slot is-hidden">?</div>`).join("")}
+                </div>
+              </div>
+              <div class="nlog-split-half">
+                <div class="nlog-split-label">선택한 카드</div>
+                <div class="nlog-slots cols-${targetCount}" aria-label="선택한 카드 순서">
+                  ${Array.from({ length: targetCount }, () => `<div class="nlog-slot"></div>`).join("")}
+                </div>
+              </div>
+            </div>
+
+            <div class="nlog-ctrl-row">
+              <button type="button" id="nlogSubBtn" class="nlog-ctrl-btn nlog-sub-btn" disabled>다시보기</button>
+              <button type="button" id="nlogMainBtn" class="nlog-ctrl-btn nlog-main-btn">바로 시작</button>
+            </div>
+          </section>
+          <div id="nlogModalSlot"></div>
+          <div id="nlogFlashOverlay" class="nlog-flash-overlay" aria-hidden="true"></div>
+        `;
+
+        const halves = rootEl.querySelectorAll(".nlog-split-half");
+        playDom = {
+          attemptVal: rootEl.querySelector("#nlogAttemptVal"),
+          rightStat: rootEl.querySelector("#nlogRightStat"),
+          guideText: rootEl.querySelector("#nlogGuideText"),
+          grid: rootEl.querySelector("#nlogGrid"),
+          cells: Array.from(rootEl.querySelectorAll("[data-card-idx]")),
+          splitPanel: rootEl.querySelector("#nlogSplitPanel"),
+          targetSlots: Array.from(halves[0].querySelectorAll(".nlog-slot")),
+          pickedSlots: Array.from(halves[1].querySelectorAll(".nlog-slot")),
+          subBtn: rootEl.querySelector("#nlogSubBtn"),
+          mainBtn: rootEl.querySelector("#nlogMainBtn"),
+          modalSlot: rootEl.querySelector("#nlogModalSlot")
+        };
+
+        playDom.cells.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-card-idx"));
+            if (!Number.isNaN(idx)) toggleCardChoice(idx);
+          });
+        });
+
+        playDom.subBtn.addEventListener("click", () => {
+          if (phase !== "answering") return;
+          if (pickedIndices.length > 0) eraseLastChoice();
+          else replayMemorize();
+        });
+
+        playDom.mainBtn.addEventListener("click", () => {
+          if (phase === "memorize") startAnswerPhase();
+          else if (phase === "answering") confirmAnswer();
+        });
+
+        syncPlayDom();
+      };
+
+      const stopCountdown = () => {
+        if (countdownIntervalId !== null) {
+          window.clearInterval(countdownIntervalId);
+          countdownIntervalId = null;
+        }
+      };
+
+      const onTimeout = () => {
+        stopCountdown();
+        phase = "timeout";
+        lastElapsedSec = ANSWER_LIMIT_SEC;
+        statusTone = "danger";
+        statusText = "제한시간 10초가 초과되었습니다.";
+        syncPlayDom();
+        triggerFlash("danger");
+
+        const durationSec = Math.max(1, Math.round((performance.now() - sessionStartTime) / 1000));
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("GAME_RESULT", {
+          payload: {
+            summary: `숫자코드 시간초과 · ${gridDim * gridDim}칸 / ${targetCount}개`,
+            detail: {
+              gridDim,
+              targetCount,
+              attemptCount,
+              replayCount,
+              timeout: true
+            },
+            durationSec
+          }
+        });
+      };
+
+      const startAnswerPhase = () => {
+        stopCountdown();
+        phase = "answering";
+        pickedIndices = [];
+        errorBlinkActive = false;
+        statusTone = "";
+        statusText = DEFAULT_ANSWER_PROMPT;
+        phaseStartTime = performance.now();
+        answerLeftSec = ANSWER_LIMIT_SEC;
+        syncPlayDom();
+
+        countdownIntervalId = window.setInterval(() => {
+          if (phase !== "answering") return;
+          const elapsed = Math.floor((performance.now() - phaseStartTime) / 1000);
+          const nextLeft = Math.max(0, ANSWER_LIMIT_SEC - elapsed);
+          if (nextLeft !== answerLeftSec) {
+            answerLeftSec = nextLeft;
+            updateTimerHud();
+          }
+          if (answerLeftSec <= 0) {
+            onTimeout();
+          }
+        }, 200);
+      };
+
+      const startMemorizePhase = () => {
+        stopCountdown();
+        phase = "memorize";
+        pickedIndices = [];
+        errorBlinkActive = false;
+        statusTone = "";
+        statusText = "10초 동안 숫자를 기억하세요";
+        phaseStartTime = performance.now();
+        memorizeLeftSec = MEMORIZE_SEC;
+        syncPlayDom();
+
+        countdownIntervalId = window.setInterval(() => {
+          if (phase !== "memorize") return;
+          const elapsed = Math.floor((performance.now() - phaseStartTime) / 1000);
+          const nextLeft = Math.max(0, MEMORIZE_SEC - elapsed);
+          if (nextLeft !== memorizeLeftSec) {
+            memorizeLeftSec = nextLeft;
+            updateTimerHud();
+          }
+          if (memorizeLeftSec <= 0) {
+            startAnswerPhase();
+          }
+        }, 200);
+      };
+
+      const replayMemorize = () => {
+        clearTimers();
+        replayCount += 1;
+        startMemorizePhase();
+      };
+
+      const onGameStart = () => {
+        clearTimers();
+        const cellCount = getCellCount();
+        screen = "play";
+        boardNumbers = generateBoardNumbers(cellCount);
+        const allIndices = Array.from({ length: cellCount }, (_, i) => i);
+        targetIndices = shuffleArray(allIndices).slice(0, targetCount);
+        pickedIndices = [];
+        attemptCount = 0;
+        replayCount = 0;
+        lastElapsedSec = 0;
+        memorizeLeftSec = MEMORIZE_SEC;
+        answerLeftSec = ANSWER_LIMIT_SEC;
+        errorBlinkActive = false;
+        statusTone = "";
+        statusText = "10초 동안 숫자를 기억하세요";
+
+        sessionStartTime = performance.now();
+        pushPlayHistory();
+        mountPlayView();
+        sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
+        startMemorizePhase();
+      };
+
+      const onGameFinish = ({ summary, detail }) => {
+        const durationSec = Math.max(0, Math.round((performance.now() - sessionStartTime) / 1000));
+        syncModalDom();
+        pushPlayHistory();
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("GAME_RESULT", {
+          payload: { summary, detail, durationSec }
+        });
+        if (typeof hooks.onFinish === "function") {
+          hooks.onFinish({ summary, detail, durationSec });
+        }
+      };
+
+      const onBackToSetup = ({ fromPopState = false } = {}) => {
+        clearTimers();
+        screen = "setup";
+        phase = "idle";
+        memorizeLeftSec = MEMORIZE_SEC;
+        answerLeftSec = ANSWER_LIMIT_SEC;
+        boardNumbers = [];
+        targetIndices = [];
+        pickedIndices = [];
+        errorBlinkActive = false;
+        statusTone = "";
+        statusText = "";
+        playDom = null;
+
+        if (!fromPopState && pushedPlayState) {
+          pushedPlayState = false;
+          ignoringPopState = true;
+          try {
+            window.history.back();
+          } catch {
+            ignoringPopState = false;
+          }
+          scheduleTimer(() => {
+            ignoringPopState = false;
+          }, 120);
+        } else {
+          pushedPlayState = false;
+        }
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+        renderSetup();
+      };
+
+      const toggleCardChoice = (cardIdx) => {
+        if (screen !== "play" || phase !== "answering") return;
+        const existingPos = pickedIndices.indexOf(cardIdx);
+        if (existingPos !== -1) {
+          pickedIndices.splice(existingPos, 1);
+        } else {
+          if (pickedIndices.length >= targetCount) return;
+          pickedIndices.push(cardIdx);
+        }
+        errorBlinkActive = false;
+        statusTone = "";
+        statusText = DEFAULT_ANSWER_PROMPT;
+        syncPlayDom();
+      };
+
+      const eraseLastChoice = () => {
+        if (screen !== "play" || phase !== "answering") return;
+        if (pickedIndices.length === 0) return;
+        pickedIndices.pop();
+        errorBlinkActive = false;
+        statusTone = "";
+        statusText = DEFAULT_ANSWER_PROMPT;
+        syncPlayDom();
+      };
+
+      const confirmAnswer = () => {
+        if (screen !== "play" || phase !== "answering") return;
+        if (pickedIndices.length < targetCount) return;
+
+        attemptCount += 1;
+        const isMatch = targetIndices.every((targetIdx, i) => pickedIndices[i] === targetIdx);
+        const pickedAlphas = pickedIndices.map((idx) => ALPHABETS[idx]);
+        const expectedAlphas = targetIndices.map((idx) => ALPHABETS[idx]);
+
+        if (isMatch) {
+          stopCountdown();
+          phase = "solved";
+          errorBlinkActive = false;
+          lastElapsedSec = Math.min(
+            ANSWER_LIMIT_SEC,
+            Math.max(0, Math.round((performance.now() - phaseStartTime) / 1000))
+          );
+          statusTone = "ok";
+          statusText = `정답입니다 · 순서 ${expectedAlphas.join(" → ")}`;
+          syncPlayDom();
+          triggerFlash("ok");
+
+          onGameFinish({
+            summary: `숫자코드 정답 · ${expectedAlphas.join("")} (${lastElapsedSec}초, 시도 ${attemptCount}회)`,
+            detail: {
+              gridDim,
+              targetCount,
+              expectedAlphas,
+              pickedAlphas,
+              targetNumbers: targetIndices.map((idx) => boardNumbers[idx]),
+              attemptCount,
+              replayCount,
+              answerSec: lastElapsedSec
+            }
+          });
+        } else {
+          pickedIndices = [];
+          errorBlinkActive = true;
+          statusTone = "danger";
+          statusText = "오답입니다. 제한시간 내에 다시 선택하세요.";
+          syncPlayDom();
+          triggerFlash("danger");
+
+          scheduleTimer(() => {
+            if (errorBlinkActive) {
+              errorBlinkActive = false;
+              if (playDom && playDom.grid) playDom.grid.classList.remove("is-error-blink");
+            }
+          }, 520);
+        }
+      };
+
+      const onPopState = () => {
+        if (ignoringPopState) {
+          ignoringPopState = false;
+          return;
+        }
+        if (pushedPlayState) {
+          pushedPlayState = false;
+          onBackToSetup({ fromPopState: true });
+        }
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "HUB_RESTART") {
+          onGameStart();
+        } else if (
+          msg.type === "HUB_BACK_TO_INTRO" ||
+          msg.type === "HUB_BACK" ||
+          msg.type === "HUB_PREV" ||
+          msg.type === "HUB_BACK_TO_SETUP"
+        ) {
+          onBackToSetup({ fromPopState: false });
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      const onKeyDown = (event) => {
+        if (screen !== "play" || phase !== "answering") return;
+        if (event.key === "Backspace") {
+          event.preventDefault();
+          eraseLastChoice();
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          confirmAnswer();
+        }
+      };
+
+      const renderSetup = () => {
+        playDom = null;
+        rootEl.innerHTML = `
+          <section class="screen-view nlog-setup" aria-label="숫자코드 설정">
+            <header class="title-block">
+              <h1 class="title-ko">숫자코드</h1>
+              <p class="title-en">NUMBER LOG</p>
+            </header>
+
+            <section class="help-panel" aria-label="게임 방법">
+              <h2 class="section-head">
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                게임 방법
+              </h2>
+              <ul class="help-list">
+                <li>10초 동안 카드의 숫자를 기억합니다. 원할 때 <strong>바로 시작</strong>을 누를 수 있어요.</li>
+                <li>시작되면 <strong>10초 제한시간</strong>이 흐르며, 왼쪽 숫자가 있던 카드를 순서대로 누릅니다.</li>
+                <li>선택을 마친 뒤 <strong>확인</strong>을 눌러 정답을 제출하세요.</li>
+              </ul>
+            </section>
+
+            <section class="option-card" aria-label="게임 옵션">
+              <div class="option-group">
+                <span class="option-label">보드 크기</span>
+                <div class="seg-grid-2">
+                  <button type="button" class="seg-btn ${gridDim === 3 ? "active" : ""}" data-dim="3">9칸 (3×3)</button>
+                  <button type="button" class="seg-btn ${gridDim === 4 ? "active" : ""}" data-dim="4">16칸 (4×4)</button>
+                </div>
+              </div>
+
+              <div class="option-group">
+                <span class="option-label">목표 개수</span>
+                <div class="seg-grid-2">
+                  <button type="button" class="seg-btn ${targetCount === 3 ? "active" : ""}" data-target="3">3개 맞추기</button>
+                  <button type="button" class="seg-btn ${targetCount === 5 ? "active" : ""}" data-target="5">5개 맞추기</button>
+                </div>
+              </div>
+            </section>
+
+            <button type="button" id="nlogStartBtn" class="nlog-cta-btn">
+              <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              시작
+            </button>
+          </section>
+          <div id="nlogFlashOverlay" class="nlog-flash-overlay" aria-hidden="true"></div>
+        `;
+
+        rootEl.querySelectorAll("[data-dim]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            gridDim = Number(btn.dataset.dim);
+            rootEl.querySelectorAll("[data-dim]").forEach((el) => {
+              el.classList.toggle("active", Number(el.dataset.dim) === gridDim);
+            });
+          });
+        });
+
+        rootEl.querySelectorAll("[data-target]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            targetCount = Number(btn.dataset.target);
+            rootEl.querySelectorAll("[data-target]").forEach((el) => {
+              el.classList.toggle("active", Number(el.dataset.target) === targetCount);
+            });
+          });
+        });
+
+        const startBtn = rootEl.querySelector("#nlogStartBtn");
+        if (startBtn) startBtn.addEventListener("click", onGameStart);
+      };
+
+      window.addEventListener("popstate", onPopState);
+      window.addEventListener("message", onHubMessage);
+      window.addEventListener("keydown", onKeyDown);
+
+      renderSetup();
+
+      return {
+        cleanup: () => {
+          clearTimers();
+          window.removeEventListener("popstate", onPopState);
+          window.removeEventListener("message", onHubMessage);
+          window.removeEventListener("keydown", onKeyDown);
+        }
+      };
+    }
+
+    const rootEl = document.getElementById("gameRoot");
+    const instance = mountNumberLogGame(rootEl);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

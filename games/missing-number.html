@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>미싱넘버</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
+      --accent-text: #ffffff;
+      --ok: #059669;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
+      --accent: #34d399;
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    .mnum-page {
+      max-width: 520px;
+      width: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: screenFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Setup Screen */
+    .mnum-setup {
+      justify-content: center;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+
+    .title-block {
+      flex-shrink: 0;
+      text-align: center;
+      padding: 6px 0 10px;
+    }
+
+    .title-ko {
+      margin: 0;
+      font-size: clamp(32px, 8.5vw, 42px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: var(--accent-dark);
+    }
+
+    .title-en {
+      margin: 5px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .help-panel {
+      flex: 0 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      overflow: hidden;
+    }
+
+    .section-head {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      color: var(--accent-dark);
+    }
+
+    .help-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .mnum-rule-meta {
+      margin: 0;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .mnum-rule-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mnum-rule-val {
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .mnum-cta-btn {
+      flex-shrink: 0;
+      width: 100%;
+      min-height: 52px;
+      border: 1px solid var(--accent-dark);
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+      transition: transform 0.08s ease, background-color 0.14s ease;
+    }
+
+    .mnum-cta-btn:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
+    .mnum-cta-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .play-icon {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    /* Play Screen */
+    .mnum-play {
+      gap: 10px;
+    }
+
+    .mnum-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 4px;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .mnum-top-stat strong {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      margin-left: 4px;
+    }
+
+    /* 숫자 바깥쪽 프레임 제거 */
+    .mnum-stage {
+      flex: 1;
+      min-height: 132px;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      transition: color 0.14s ease;
+    }
+
+    .mnum-stage-num {
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--accent-dark);
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+
+    .mnum-stage-num.is-blink-off {
+      opacity: 0.16;
+      transform: scale(0.92);
+    }
+
+    .mnum-stage-msg {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .mnum-stage.is-ok .mnum-stage-msg {
+      color: var(--ok);
+    }
+
+    .mnum-stage.is-danger .mnum-stage-msg {
+      color: var(--danger);
+    }
+
+    .mnum-stage-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .mnum-picked-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 28px;
+      padding: 0 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .mnum-picked-list {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .mnum-check-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .mnum-num-btn {
+      height: 46px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.07s ease, background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, opacity 0.12s ease;
+    }
+
+    .mnum-num-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .mnum-num-btn.is-checked {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .mnum-num-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .mnum-footer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .mnum-replay-btn {
+      width: 100%;
+      min-height: 48px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background-color 0.12s ease, opacity 0.12s ease;
+    }
+
+    .mnum-replay-btn:active:not(:disabled) {
+      transform: scale(0.97);
+      background: var(--surface-2);
+    }
+
+    .mnum-replay-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .mnum-confirm-btn {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--accent-dark);
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+      transition: transform 0.08s ease, opacity 0.12s ease;
+    }
+
+    .mnum-confirm-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .mnum-confirm-btn:disabled {
+      opacity: 0.45;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .mnum-flash-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 50;
+    }
+
+    .mnum-flash-overlay.is-ok {
+      background: var(--ok-soft);
+    }
+
+    .mnum-flash-overlay.is-danger {
+      background: var(--danger-soft);
+    }
+
+    .mnum-flash-overlay.is-active {
+      animation: mnumOverlayOnce 0.42s ease-out forwards;
+    }
+
+    @keyframes mnumOverlayOnce {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+
+    /* 종료 팝업 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.42);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: backdropFadeIn 0.22s ease both;
+    }
+
+    @keyframes backdropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 20px 20px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.22);
+      animation: modalPopIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+    }
+
+    @keyframes modalPopIn {
+      from {
+        opacity: 0;
+        transform: scale(0.86) translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .trophy-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.08) 70%, transparent 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .trophy-icon {
+      width: 48px;
+      height: 48px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .modal-subtitle {
+      margin: 6px 0 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .modal-stats {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .modal-stats::after {
+      content: "";
+      position: absolute;
+      top: 16%;
+      bottom: 16%;
+      left: 50%;
+      width: 1px;
+      background: var(--border-strong);
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .stat-icon {
+      width: 14px;
+      height: 14px;
+      color: var(--accent-dark);
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      font-size: 14.5px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .modal-btn.prev {
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .modal-btn.retry {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-dark);
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-svg {
+      width: 16px;
+      height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main id="gameRoot" class="mnum-page"></main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "missing-number-15";
+    const MAX_NUMBER = 15;
+    const MIN_MISSING = 2;
+    const MAX_MISSING = 5;
+    const STEP_MS = 680;
+    const BLINK_OFF_MS = 220;
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type,
+            gameId: HUB_GAME_ID,
+            ...extra
+          }, "*");
+        }
+      } catch {}
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function createRoundData() {
+      const allNums = Array.from({ length: MAX_NUMBER }, (_, i) => i + 1);
+      const missingCount = MIN_MISSING + Math.floor(Math.random() * (MAX_MISSING - MIN_MISSING + 1));
+      const shuffledAll = shuffleArray(allNums);
+      const missingNums = shuffledAll.slice(0, missingCount).sort((a, b) => a - b);
+      const missingSet = new Set(missingNums);
+      const shownSequence = shuffleArray(allNums.filter((n) => !missingSet.has(n)));
+      return { missingNums, shownSequence };
+    }
+
+    function mountMissingNumberGame(rootEl, hooks = {}) {
+      let sessionStartTime = 0;
+      let lastElapsedSec = 0;
+      let pushedPlayState = false;
+      let ignoringPopState = false;
+
+      let screen = "setup"; // "setup" | "play"
+      let phase = "idle"; // "idle" | "streaming" | "selecting" | "solved"
+      let missingNums = [];
+      let shownSequence = [];
+      let currentStepIndex = 0;
+      let blinkOff = false;
+      let checkedSet = new Set();
+      let attemptCount = 0;
+      let stageTone = ""; // "" | "ok" | "danger"
+      let stageMsg = "";
+      let stageSub = "";
+
+      let playDom = null;
+      const timers = new Set();
+
+      const scheduleTimer = (fn, delay) => {
+        const id = window.setTimeout(() => {
+          timers.delete(id);
+          fn();
+        }, delay);
+        timers.add(id);
+        return id;
+      };
+
+      const clearTimers = () => {
+        timers.forEach((id) => window.clearTimeout(id));
+        timers.clear();
+      };
+
+      const pushPlayHistory = () => {
+        if (!pushedPlayState) {
+          try {
+            window.history.pushState({ gamePlay: true }, "", window.location.href);
+            pushedPlayState = true;
+          } catch {}
+        }
+      };
+
+      const triggerFlash = (tone) => {
+        const overlay = rootEl.querySelector("#mnumFlashOverlay");
+        if (!overlay) return;
+        overlay.classList.remove("is-ok", "is-danger", "is-active");
+        overlay.classList.add(tone === "danger" ? "is-danger" : "is-ok");
+        void overlay.offsetWidth;
+        overlay.classList.add("is-active");
+      };
+
+      const syncPlayDom = () => {
+        if (!playDom) return;
+        const isStreaming = phase === "streaming";
+        const isSelecting = phase === "selecting";
+        const isSolved = phase === "solved";
+
+        playDom.attemptVal.textContent = `${attemptCount}회`;
+        playDom.checkedVal.textContent = `${checkedSet.size}개`;
+
+        playDom.stage.classList.remove("is-ok", "is-danger");
+        if (stageTone === "ok") playDom.stage.classList.add("is-ok");
+        else if (stageTone === "danger") playDom.stage.classList.add("is-danger");
+
+        if (isStreaming) {
+          const currentNum = shownSequence[currentStepIndex];
+          playDom.stage.innerHTML = `
+            <div id="mnumStageNum" class="mnum-stage-num ${blinkOff ? "is-blink-off" : ""}">${currentNum}</div>
+            <div class="mnum-stage-sub">${stageSub}</div>
+          `;
+        } else {
+          playDom.stage.innerHTML = `
+            <div class="mnum-stage-msg">${stageMsg}</div>
+            <div class="mnum-stage-sub">${stageSub}</div>
+          `;
+        }
+
+        const pickedSorted = Array.from(checkedSet).sort((a, b) => a - b);
+        playDom.pickedList.textContent = pickedSorted.length > 0 ? pickedSorted.join(", ") : "없음";
+
+        playDom.numBtns.forEach((btn, idx) => {
+          const n = idx + 1;
+          const isChecked = checkedSet.has(n);
+          btn.classList.toggle("is-checked", isChecked);
+          btn.setAttribute("aria-pressed", isChecked ? "true" : "false");
+          btn.disabled = !isSelecting;
+        });
+
+        playDom.replayBtn.disabled = !isSelecting;
+        playDom.confirmBtn.disabled = !isSelecting || checkedSet.size === 0;
+        playDom.confirmBtn.textContent = isSolved ? "완료" : "확인";
+
+        syncModalDom();
+      };
+
+      const syncModalDom = () => {
+        if (!playDom) return;
+        const existing = playDom.modalSlot.querySelector(".modal-backdrop");
+        if (phase !== "solved") {
+          if (existing) existing.remove();
+          return;
+        }
+        if (existing) return;
+
+        playDom.modalSlot.innerHTML = `
+          <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="winModalTitle">
+            <div class="modal-card">
+              <div class="trophy-wrap" aria-hidden="true">
+                <svg class="trophy-icon" viewBox="0 0 64 64" fill="none">
+                  <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
+                  <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+                  <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
+                  <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+                  <polygon points="32 19 34.4 23.8 39.7 24.6 35.8 28.3 36.7 33.6 32 31.1 27.3 33.6 28.2 28.3 24.3 24.6 29.6 23.8 32 19" fill="#FEF3C7"/>
+                </svg>
+              </div>
+              <h2 id="winModalTitle" class="modal-title">정답입니다!</h2>
+              <p class="modal-subtitle">빠진 숫자: ${missingNums.join(", ")}</p>
+
+              <div class="modal-stats">
+                <div class="stat-item">
+                  <span class="stat-label">
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <path d="m9 12 2 2 4-4"></path>
+                    </svg>
+                    시도 횟수
+                  </span>
+                  <span class="stat-value">${attemptCount}회</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    소요 시간
+                  </span>
+                  <span class="stat-value">${lastElapsedSec}초</span>
+                </div>
+              </div>
+
+              <div class="modal-actions">
+                <button type="button" id="btnModalPrev" class="modal-btn prev">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5"></path>
+                    <path d="M12 19l-7-7 7-7"></path>
+                  </svg>
+                  이전으로
+                </button>
+                <button type="button" id="btnModalRetry" class="modal-btn retry">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+                    <polyline points="21 3 21 8 16 8"></polyline>
+                  </svg>
+                  다시하기
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        playDom.modalSlot.querySelector("#btnModalPrev").addEventListener("click", () => {
+          onBackToSetup({ fromPopState: false });
+        });
+        playDom.modalSlot.querySelector("#btnModalRetry").addEventListener("click", onGameStart);
+      };
+
+      const mountPlayView = () => {
+        rootEl.innerHTML = `
+          <section class="screen-view mnum-play" aria-label="미싱넘버 플레이">
+            <header class="mnum-topbar">
+              <span class="mnum-top-stat">시도<strong id="mnumAttemptVal">0회</strong></span>
+              <span class="mnum-top-stat">선택<strong id="mnumCheckedVal">0개</strong></span>
+            </header>
+
+            <div id="mnumStage" class="mnum-stage"></div>
+
+            <div class="mnum-picked-bar">
+              <span>체크한 숫자</span>
+              <span id="mnumPickedList" class="mnum-picked-list">없음</span>
+            </div>
+
+            <div class="mnum-check-grid" role="group" aria-label="1부터 15 숫자 선택">
+              ${Array.from({ length: MAX_NUMBER }, (_, idx) => {
+                const n = idx + 1;
+                return `
+                  <button
+                    type="button"
+                    class="mnum-num-btn"
+                    data-num="${n}"
+                    aria-pressed="false"
+                  >${n}</button>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="mnum-footer-actions">
+              <button type="button" id="mnumReplayBtn" class="mnum-replay-btn" disabled>
+                <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+                  <polyline points="21 3 21 8 16 8"></polyline>
+                </svg>
+                다시보기
+              </button>
+              <button type="button" id="mnumConfirmBtn" class="mnum-confirm-btn" disabled>확인</button>
+            </div>
+          </section>
+          <div id="mnumModalSlot"></div>
+          <div id="mnumFlashOverlay" class="mnum-flash-overlay" aria-hidden="true"></div>
+        `;
+
+        playDom = {
+          attemptVal: rootEl.querySelector("#mnumAttemptVal"),
+          checkedVal: rootEl.querySelector("#mnumCheckedVal"),
+          stage: rootEl.querySelector("#mnumStage"),
+          pickedList: rootEl.querySelector("#mnumPickedList"),
+          numBtns: Array.from(rootEl.querySelectorAll("[data-num]")),
+          replayBtn: rootEl.querySelector("#mnumReplayBtn"),
+          confirmBtn: rootEl.querySelector("#mnumConfirmBtn"),
+          modalSlot: rootEl.querySelector("#mnumModalSlot")
+        };
+
+        playDom.numBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const n = Number(btn.getAttribute("data-num"));
+            if (!Number.isNaN(n)) toggleNumber(n);
+          });
+        });
+
+        playDom.replayBtn.addEventListener("click", replaySequence);
+        playDom.confirmBtn.addEventListener("click", confirmSelection);
+        syncPlayDom();
+      };
+
+      const runSequenceStep = (index) => {
+        if (screen !== "play" || phase !== "streaming") return;
+        if (index >= shownSequence.length) {
+          phase = "selecting";
+          blinkOff = false;
+          stageTone = "";
+          stageMsg = "빠졌던 숫자를 체크하세요";
+          stageSub = "1~15 버튼에서 선택한 뒤 확인을 누르세요";
+          syncPlayDom();
+          return;
+        }
+
+        currentStepIndex = index;
+        blinkOff = false;
+        stageTone = "";
+        stageMsg = "";
+        stageSub = `${index + 1} / ${shownSequence.length}`;
+        syncPlayDom();
+
+        scheduleTimer(() => {
+          if (screen !== "play" || phase !== "streaming") return;
+          blinkOff = true;
+          const numEl = rootEl.querySelector("#mnumStageNum");
+          if (numEl) numEl.classList.add("is-blink-off");
+
+          scheduleTimer(() => {
+            if (screen !== "play" || phase !== "streaming") return;
+            runSequenceStep(index + 1);
+          }, BLINK_OFF_MS);
+        }, Math.max(120, STEP_MS - BLINK_OFF_MS));
+      };
+
+      const replaySequence = () => {
+        if (screen !== "play" || phase !== "selecting") return;
+        clearTimers();
+        phase = "streaming";
+        currentStepIndex = 0;
+        blinkOff = false;
+        stageTone = "";
+        stageMsg = "";
+        stageSub = `1 / ${shownSequence.length}`;
+        syncPlayDom();
+        runSequenceStep(0);
+      };
+
+      const onGameStart = () => {
+        clearTimers();
+        screen = "play";
+        phase = "streaming";
+        const round = createRoundData();
+        missingNums = round.missingNums;
+        shownSequence = round.shownSequence;
+        currentStepIndex = 0;
+        blinkOff = false;
+        checkedSet = new Set();
+        attemptCount = 0;
+        lastElapsedSec = 0;
+        stageTone = "";
+        stageMsg = "";
+        stageSub = `1 / ${shownSequence.length}`;
+
+        sessionStartTime = performance.now();
+        pushPlayHistory();
+        mountPlayView();
+        sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
+        runSequenceStep(0);
+      };
+
+      const onGameFinish = ({ summary, detail }) => {
+        const durationSec = Math.max(0, Math.round((performance.now() - sessionStartTime) / 1000));
+        lastElapsedSec = durationSec;
+        syncModalDom();
+        pushPlayHistory();
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("GAME_RESULT", {
+          payload: { summary, detail, durationSec }
+        });
+        if (typeof hooks.onFinish === "function") {
+          hooks.onFinish({ summary, detail, durationSec });
+        }
+      };
+
+      const onBackToSetup = ({ fromPopState = false } = {}) => {
+        clearTimers();
+        screen = "setup";
+        phase = "idle";
+        missingNums = [];
+        shownSequence = [];
+        currentStepIndex = 0;
+        blinkOff = false;
+        checkedSet = new Set();
+        stageTone = "";
+        stageMsg = "";
+        stageSub = "";
+        playDom = null;
+
+        if (!fromPopState && pushedPlayState) {
+          pushedPlayState = false;
+          ignoringPopState = true;
+          try {
+            window.history.back();
+          } catch {
+            ignoringPopState = false;
+          }
+          scheduleTimer(() => {
+            ignoringPopState = false;
+          }, 120);
+        } else {
+          pushedPlayState = false;
+        }
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+        renderSetup();
+      };
+
+      const toggleNumber = (num) => {
+        if (screen !== "play" || phase !== "selecting") return;
+        if (checkedSet.has(num)) {
+          checkedSet.delete(num);
+        } else {
+          checkedSet.add(num);
+        }
+        stageTone = "";
+        stageMsg = "빠졌던 숫자를 체크하세요";
+        stageSub = "1~15 버튼에서 선택한 뒤 확인을 누르세요";
+        syncPlayDom();
+      };
+
+      const confirmSelection = () => {
+        if (screen !== "play" || phase !== "selecting") return;
+        if (checkedSet.size === 0) return;
+
+        attemptCount += 1;
+        const pickedSorted = Array.from(checkedSet).sort((a, b) => a - b);
+        const isExactMatch =
+          pickedSorted.length === missingNums.length &&
+          pickedSorted.every((val, i) => val === missingNums[i]);
+
+        if (isExactMatch) {
+          clearTimers();
+          phase = "solved";
+          stageTone = "ok";
+          stageMsg = `정답 · 빠진 숫자 ${missingNums.join(", ")}`;
+          stageSub = `총 ${attemptCount}회 시도 만에 맞혔습니다`;
+          lastElapsedSec = Math.max(0, Math.round((performance.now() - sessionStartTime) / 1000));
+          syncPlayDom();
+          triggerFlash("ok");
+
+          onGameFinish({
+            summary: `미싱넘버 정답 · [${missingNums.join(", ")}] (시도 ${attemptCount}회)`,
+            detail: {
+              missingNums,
+              pickedNums: pickedSorted,
+              attemptCount
+            }
+          });
+        } else {
+          stageTone = "danger";
+          stageMsg = "오답입니다";
+          stageSub = "체크를 조정하거나 다시보기로 확인해 보세요";
+          syncPlayDom();
+          triggerFlash("danger");
+        }
+      };
+
+      const onPopState = () => {
+        if (ignoringPopState) {
+          ignoringPopState = false;
+          return;
+        }
+        if (pushedPlayState) {
+          pushedPlayState = false;
+          onBackToSetup({ fromPopState: true });
+        }
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "HUB_RESTART") {
+          onGameStart();
+        } else if (
+          msg.type === "HUB_BACK_TO_INTRO" ||
+          msg.type === "HUB_BACK" ||
+          msg.type === "HUB_PREV" ||
+          msg.type === "HUB_BACK_TO_SETUP"
+        ) {
+          onBackToSetup({ fromPopState: false });
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      const onKeyDown = (event) => {
+        if (screen !== "play" || phase !== "selecting") return;
+        if (event.key === "Enter") {
+          event.preventDefault();
+          confirmSelection();
+        }
+      };
+
+      const renderSetup = () => {
+        playDom = null;
+        rootEl.innerHTML = `
+          <section class="screen-view mnum-setup" aria-label="미싱넘버 설정">
+            <header class="title-block">
+              <h1 class="title-ko">미싱넘버</h1>
+              <p class="title-en">MISSING NUMBER</p>
+            </header>
+
+            <section class="help-panel" aria-label="게임 방법">
+              <h2 class="section-head">
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                게임 방법
+              </h2>
+              <ul class="help-list">
+                <li>1~15 중 일부 숫자가 빠진 채 순서대로 깜빡이며 나타납니다.</li>
+                <li>기억한 뒤 1~15 버튼에서 빠졌던 숫자를 모두 체크하고 확인을 누릅니다.</li>
+                <li>필요하면 하단의 다시보기로 순서를 다시 확인할 수 있습니다.</li>
+              </ul>
+              <div class="mnum-rule-meta">
+                <div class="mnum-rule-row">
+                  <span>숫자 범위</span>
+                  <span class="mnum-rule-val">1 ~ 15</span>
+                </div>
+                <div class="mnum-rule-row">
+                  <span>빠진 개수</span>
+                  <span class="mnum-rule-val">${MIN_MISSING} ~ ${MAX_MISSING}개 랜덤</span>
+                </div>
+              </div>
+            </section>
+
+            <button type="button" id="mnumStartBtn" class="mnum-cta-btn">
+              <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              시작
+            </button>
+          </section>
+          <div id="mnumFlashOverlay" class="mnum-flash-overlay" aria-hidden="true"></div>
+        `;
+
+        const startBtn = rootEl.querySelector("#mnumStartBtn");
+        if (startBtn) startBtn.addEventListener("click", onGameStart);
+      };
+
+      window.addEventListener("popstate", onPopState);
+      window.addEventListener("message", onHubMessage);
+      window.addEventListener("keydown", onKeyDown);
+
+      renderSetup();
+
+      return {
+        cleanup: () => {
+          clearTimers();
+          window.removeEventListener("popstate", onPopState);
+          window.removeEventListener("message", onHubMessage);
+          window.removeEventListener("keydown", onKeyDown);
+        }
+      };
+    }
+
+    const rootEl = document.getElementById("gameRoot");
+    const instance = mountMissingNumberGame(rootEl);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

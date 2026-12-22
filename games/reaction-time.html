@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>반응속도 테스트</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
+      --accent-text: #ffffff;
+      --ready: #10b981;
+      --danger: #dc2626;
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
+      --accent: #34d399;
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --ready: #10b981;
+      --danger: #f87171;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      touch-action: manipulation;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    .page {
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: screenFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Setup Screen */
+    .setup-view {
+      justify-content: center;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+
+    .title-block {
+      flex-shrink: 0;
+      text-align: center;
+      padding: 6px 0 10px;
+    }
+
+    .title-ko {
+      margin: 0;
+      font-size: clamp(30px, 8vw, 40px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: var(--accent-dark);
+    }
+
+    .title-en {
+      margin: 5px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .help-panel {
+      flex: 0 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      overflow: hidden;
+    }
+
+    .section-head {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      color: var(--accent-dark);
+    }
+
+    .help-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+    }
+
+    .panel {
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+    }
+
+    .round-seg-track {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .round-btn {
+      min-height: 40px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+    }
+
+    .round-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border-color: var(--accent-dark);
+      font-weight: 800;
+    }
+
+    .start-btn {
+      flex-shrink: 0;
+      width: 100%;
+      min-height: 52px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent-dark);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+    }
+
+    .start-btn:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
+    .play-icon {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    /* 상단 라운드 바 & 우측 카운트 */
+    .play-top {
+      flex-shrink: 0;
+      padding: 2px 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .round-bars {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .round-seg {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      transition: background-color 0.16s ease;
+    }
+
+    .round-seg.filled {
+      background: var(--accent);
+    }
+
+    .round-counter {
+      flex-shrink: 0;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      line-height: 1;
+    }
+
+    /* 중앙 배치 영역 (바깥 프레임 제거) */
+    .circle-stage {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: 28px 224px 66px;
+      align-items: center;
+      justify-items: center;
+      row-gap: 12px;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 16px 12px;
+    }
+
+    .above-circle-avg {
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    .above-circle-avg.is-hidden {
+      visibility: hidden;
+    }
+
+    .touch-circle {
+      width: 224px;
+      height: 224px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.1);
+    }
+
+    .touch-circle.wait {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .touch-circle.ready {
+      background: var(--ready);
+      color: #ffffff;
+      border-color: var(--accent-dark);
+    }
+
+    .touch-circle.early {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .touch-circle.done {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .circle-main {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .circle-sub {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.9;
+      line-height: 1.35;
+    }
+
+    .round-log {
+      width: 100%;
+      max-width: 420px;
+      height: 66px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 5px;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .log-chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    /* 종료 팝업 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.42);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: backdropFadeIn 0.22s ease both;
+    }
+
+    @keyframes backdropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 20px 20px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.22);
+      animation: modalPopIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+    }
+
+    @keyframes modalPopIn {
+      from {
+        opacity: 0;
+        transform: scale(0.86) translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .trophy-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.08) 70%, transparent 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .trophy-icon {
+      width: 48px;
+      height: 48px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .modal-subtitle {
+      margin: 6px 0 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .modal-stats {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .modal-stats::after {
+      content: "";
+      position: absolute;
+      top: 16%;
+      bottom: 16%;
+      left: 50%;
+      width: 1px;
+      background: var(--border-strong);
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .stat-icon {
+      width: 14px;
+      height: 14px;
+      color: var(--accent-dark);
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      font-size: 14.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .modal-btn.prev {
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .modal-btn.retry {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-dark);
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-svg {
+      width: 16px;
+      height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main id="reactionApp" class="page"></main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "reaction";
+    const ROUND_OPTIONS = [3, 5, 7, "infinite"];
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type,
+            gameId: HUB_GAME_ID,
+            ...extra
+          }, "*");
+        }
+      } catch {}
+    }
+
+    function mountReactionGame(rootEl, hooks = {}) {
+      let timerId = null;
+      let screen = "setup";          // "setup" | "play"
+      let selectedOption = 3;        // 3 | 5 | 7 | "infinite"
+      let isInfinite = false;
+      let totalRounds = 3;
+      let phase = "wait";            // "wait" | "ready" | "early" | "done"
+      let results = [];
+      let signalTime = 0;
+      let sessionStartTime = 0;
+      let pushedPlayState = false;
+      let ignoringPopState = false;
+
+      let playDom = null;
+
+      const clearPendingTimer = () => {
+        if (timerId !== null) {
+          window.clearTimeout(timerId);
+          timerId = null;
+        }
+      };
+
+      const pushPlayHistory = () => {
+        if (!pushedPlayState) {
+          try {
+            window.history.pushState({ gamePlay: true }, "", window.location.href);
+            pushedPlayState = true;
+          } catch {}
+        }
+      };
+
+      const getCurrentAvg = () => {
+        if (!results.length) return null;
+        return Math.round(results.reduce((sum, v) => sum + v, 0) / results.length);
+      };
+
+      const formatAvgText = () => {
+        const avg = getCurrentAvg();
+        return avg === null ? "평균 : -" : `평균 : ${avg}ms`;
+      };
+
+      const syncModalDom = () => {
+        if (!playDom) return;
+        const existing = playDom.modalSlot.querySelector(".modal-backdrop");
+        if (phase !== "done") {
+          if (existing) existing.remove();
+          return;
+        }
+        if (existing) return;
+
+        const finalAvg = getCurrentAvg();
+        const durationSec = Math.max(0, Math.round((performance.now() - sessionStartTime) / 1000));
+
+        playDom.modalSlot.innerHTML = `
+          <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="endModalTitle">
+            <div class="modal-card">
+              <div class="trophy-wrap" aria-hidden="true">
+                <svg class="trophy-icon" viewBox="0 0 64 64" fill="none">
+                  <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
+                  <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+                  <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
+                  <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+                  <polygon points="32 19 34.4 23.8 39.7 24.6 35.8 28.3 36.7 33.6 32 31.1 27.3 33.6 28.2 28.3 24.3 24.6 29.6 23.8 32 19" fill="#FEF3C7"/>
+                </svg>
+              </div>
+              <h2 id="endModalTitle" class="modal-title">측정 완료!</h2>
+              <p class="modal-subtitle">${totalRounds}라운드 반응속도 테스트가 끝났어요.</p>
+
+              <div class="modal-stats">
+                <div class="stat-item">
+                  <span class="stat-label">
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                    평균 반응속도
+                  </span>
+                  <span class="stat-value">${finalAvg}ms</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    소요 시간
+                  </span>
+                  <span class="stat-value">${durationSec}초</span>
+                </div>
+              </div>
+
+              <div class="modal-actions">
+                <button type="button" id="btnModalPrev" class="modal-btn prev">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5"></path>
+                    <path d="M12 19l-7-7 7-7"></path>
+                  </svg>
+                  이전으로
+                </button>
+                <button type="button" id="btnModalRetry" class="modal-btn retry">
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+                    <polyline points="21 3 21 8 16 8"></polyline>
+                  </svg>
+                  다시하기
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        playDom.modalSlot.querySelector("#btnModalPrev").addEventListener("click", () => backToSetup({ fromPopState: false }));
+        playDom.modalSlot.querySelector("#btnModalRetry").addEventListener("click", restartSession);
+      };
+
+      const syncPlayDom = () => {
+        if (!playDom) return;
+        const avg = getCurrentAvg();
+
+        if (isInfinite) {
+          playDom.barsWrap.innerHTML = `<span class="round-seg filled"></span>`;
+          playDom.counter.textContent = "∞";
+        } else {
+          const activeRoundNum = phase === "done"
+            ? totalRounds
+            : Math.min(results.length + 1, totalRounds);
+          playDom.barsWrap.innerHTML = Array.from({ length: totalRounds }, (_, idx) => (
+            `<span class="round-seg ${idx < activeRoundNum ? "filled" : ""}"></span>`
+          )).join("");
+          playDom.counter.textContent = `${activeRoundNum}/${totalRounds}`;
+        }
+
+        playDom.aboveAvg.textContent = formatAvgText();
+        playDom.aboveAvg.classList.toggle("is-hidden", phase === "done");
+
+        let circleClass = "wait";
+        let mainText = "초록색이 되면 터치";
+        let subText = "신호가 뜰 때까지 기다리세요";
+
+        if (phase === "ready") {
+          circleClass = "ready";
+          mainText = "지금 터치!";
+          subText = "바로 원을 누르세요";
+        } else if (phase === "early") {
+          circleClass = "early";
+          mainText = "너무 빨랐어요!";
+          subText = "초록색이 된 뒤 터치하세요<br/>(원을 눌러 다시 시도)";
+        } else if (phase === "done") {
+          circleClass = "done";
+          mainText = `평균 ${avg}ms`;
+          subText = `${totalRounds}라운드 측정 완료`;
+        }
+
+        playDom.circle.className = `touch-circle ${circleClass}`;
+        playDom.circle.disabled = phase === "done";
+        playDom.circleMain.textContent = mainText;
+        playDom.circleSub.innerHTML = subText;
+
+        if (!results.length) {
+          playDom.log.innerHTML = "";
+        } else {
+          const startIdx = isInfinite ? Math.max(0, results.length - 3) : 0;
+          const chips = [];
+          for (let idx = startIdx; idx < results.length; idx++) {
+            chips.push(`<span class="log-chip">${idx + 1}회: ${results[idx]}ms</span>`);
+          }
+          playDom.log.innerHTML = chips.join("");
+        }
+
+        syncModalDom();
+      };
+
+      const mountPlayView = () => {
+        rootEl.innerHTML = `
+          <div class="screen-view">
+            <section class="play-top" aria-label="라운드 진행">
+              <div id="roundBars" class="round-bars"></div>
+              <span id="roundCounter" class="round-counter"></span>
+            </section>
+
+            <section class="circle-stage">
+              <div id="aboveAvgText" class="above-circle-avg">${formatAvgText()}</div>
+
+              <button type="button" id="touchCircle" class="touch-circle wait">
+                <div id="circleMain" class="circle-main">초록색이 되면 터치</div>
+                <div id="circleSub" class="circle-sub">신호가 뜰 때까지 기다리세요</div>
+              </button>
+
+              <div id="roundLog" class="round-log"></div>
+            </section>
+          </div>
+          <div id="reactionModalSlot"></div>
+        `;
+
+        playDom = {
+          barsWrap: rootEl.querySelector("#roundBars"),
+          counter: rootEl.querySelector("#roundCounter"),
+          aboveAvg: rootEl.querySelector("#aboveAvgText"),
+          circle: rootEl.querySelector("#touchCircle"),
+          circleMain: rootEl.querySelector("#circleMain"),
+          circleSub: rootEl.querySelector("#circleSub"),
+          log: rootEl.querySelector("#roundLog"),
+          modalSlot: rootEl.querySelector("#reactionModalSlot")
+        };
+
+        playDom.circle.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          if (phase === "done") return;
+
+          if (phase === "wait") {
+            clearPendingTimer();
+            phase = "early";
+            syncPlayDom();
+          } else if (phase === "early") {
+            scheduleSignal();
+          } else if (phase === "ready") {
+            const elapsed = Math.max(1, Math.round(performance.now() - signalTime));
+            results.push(elapsed);
+
+            if (!isInfinite && results.length >= totalRounds) {
+              clearPendingTimer();
+              phase = "done";
+              const finalAvg = getCurrentAvg();
+              const durationSec = Math.max(
+                0,
+                Math.round((performance.now() - sessionStartTime) / 1000)
+              );
+              syncPlayDom();
+
+              sendToHub("HUB_GAME_ENDED");
+              sendToHub("GAME_RESULT", {
+                payload: {
+                  summary: `${totalRounds}라운드 · 평균 ${finalAvg}ms`,
+                  detail: `${totalRounds}라운드 평균 반응속도 ${finalAvg}ms`,
+                  durationSec
+                }
+              });
+
+              if (typeof hooks.onFinish === "function") {
+                hooks.onFinish({
+                  rounds: totalRounds,
+                  times: results.slice(),
+                  averageMs: finalAvg,
+                  durationSec
+                });
+              }
+            } else {
+              scheduleSignal();
+            }
+          }
+        });
+
+        syncPlayDom();
+      };
+
+      const scheduleSignal = () => {
+        clearPendingTimer();
+        phase = "wait";
+        syncPlayDom();
+        const delayMs = 1100 + Math.floor(Math.random() * 2200);
+        timerId = window.setTimeout(() => {
+          timerId = null;
+          if (screen !== "play" || phase !== "wait") return;
+          phase = "ready";
+          signalTime = performance.now();
+          syncPlayDom();
+        }, delayMs);
+      };
+
+      const initSession = () => {
+        clearPendingTimer();
+        isInfinite = selectedOption === "infinite";
+        totalRounds = isInfinite ? Infinity : Number(selectedOption);
+        results = [];
+        phase = "wait";
+        screen = "play";
+        sessionStartTime = performance.now();
+        pushPlayHistory();
+        mountPlayView();
+        sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
+        scheduleSignal();
+      };
+
+      const startSession = () => {
+        initSession();
+      };
+
+      const restartSession = () => {
+        if (screen !== "play") return;
+        initSession();
+      };
+
+      const backToSetup = ({ fromPopState = false } = {}) => {
+        clearPendingTimer();
+        screen = "setup";
+        phase = "wait";
+        results = [];
+        playDom = null;
+
+        if (!fromPopState && pushedPlayState) {
+          pushedPlayState = false;
+          ignoringPopState = true;
+          try {
+            window.history.back();
+          } catch {
+            ignoringPopState = false;
+          }
+          window.setTimeout(() => {
+            ignoringPopState = false;
+          }, 120);
+        } else {
+          pushedPlayState = false;
+        }
+        renderSetup();
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+      };
+
+      const renderSetup = () => {
+        playDom = null;
+        rootEl.innerHTML = `
+          <div class="screen-view setup-view">
+            <header class="title-block">
+              <h1 class="title-ko">반응속도 테스트</h1>
+              <p class="title-en">REACTION TIME</p>
+            </header>
+
+            <section class="help-panel" aria-label="게임 방법">
+              <h2 class="section-head">
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                게임 방법
+              </h2>
+              <ul class="help-list">
+                <li>초록색 원이 나타나면 최대한 빠르게 터치해 반응속도(ms)를 측정합니다.</li>
+                <li>초록색이 되기 전에 먼저 터치하면 조기 터치로 처리되며 다시 시도합니다.</li>
+                <li>3, 5, 7라운드를 완료하거나 무한 모드로 자유롭게 기록을 측정할 수 있습니다.</li>
+              </ul>
+            </section>
+
+            <section class="panel" aria-label="라운드 옵션">
+              <h2 class="section-head">
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                라운드 옵션
+              </h2>
+              <div class="round-seg-track">
+                ${ROUND_OPTIONS.map((opt) => `
+                  <button
+                    type="button"
+                    class="round-btn ${selectedOption === opt ? "active" : ""}"
+                    data-opt="${opt}"
+                  >${opt === "infinite" ? "무한" : `${opt}라운드`}</button>
+                `).join("")}
+              </div>
+            </section>
+
+            <button type="button" id="btnStartGame" class="start-btn">
+              <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              시작
+            </button>
+          </div>
+        `;
+
+        rootEl.querySelectorAll("[data-opt]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const raw = btn.dataset.opt;
+            selectedOption = raw === "infinite" ? "infinite" : Number(raw);
+            rootEl.querySelectorAll("[data-opt]").forEach((el) => {
+              el.classList.toggle("active", el.dataset.opt === String(selectedOption));
+            });
+          });
+        });
+
+        rootEl.querySelector("#btnStartGame").addEventListener("click", startSession);
+      };
+
+      const onPopState = () => {
+        if (ignoringPopState) {
+          ignoringPopState = false;
+          return;
+        }
+        if (pushedPlayState) {
+          pushedPlayState = false;
+          backToSetup({ fromPopState: true });
+        }
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+
+        if (msg.type === "HUB_RESTART") {
+          restartSession();
+        } else if (
+          msg.type === "HUB_BACK_TO_INTRO" ||
+          msg.type === "HUB_BACK" ||
+          msg.type === "HUB_PREV" ||
+          msg.type === "HUB_BACK_TO_SETUP"
+        ) {
+          backToSetup({ fromPopState: false });
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      window.addEventListener("popstate", onPopState);
+      window.addEventListener("message", onHubMessage);
+      renderSetup();
+
+      return {
+        cleanup: () => {
+          clearPendingTimer();
+          window.removeEventListener("popstate", onPopState);
+          window.removeEventListener("message", onHubMessage);
+        }
+      };
+    }
+
+    const appRoot = document.getElementById("reactionApp");
+    const instance = mountReactionGame(appRoot);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>
