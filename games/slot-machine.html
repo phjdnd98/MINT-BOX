@@ -1208,7 +1208,7 @@
         }
       };
 
-      const syncUI = () => {
+const syncUI = () => {
         const cfg = getModeCfg();
         const isEndless = !Number.isFinite(cfg.maxSpins);
         const pct = Math.max(0, Math.min(100, Math.round((chips / cfg.goalChips) * 100)));
@@ -1227,11 +1227,13 @@
         goalFillEl.style.width = `${pct}%`;
         goalFillEl.classList.toggle("is-danger", isDanger);
 
-        const hasChallenge = Boolean(challengeState) && !spinning && !runEnded;
-        actionRowEl.classList.toggle("has-challenge", hasChallenge);
-        challengeBtn.classList.toggle("sm-hidden", !hasChallenge);
+        const isPairChallenge = Boolean(challengeState) && challengeState.mode === "pair" && !spinning && !runEnded;
+        const showChallenge = Boolean(challengeState) && !spinning && !runEnded && heldReel === -1;
 
-        if (hasChallenge) {
+        actionRowEl.classList.toggle("has-challenge", showChallenge);
+        challengeBtn.classList.toggle("sm-hidden", !showChallenge);
+
+        if (showChallenge) {
           if (challengeState.mode === "pair") {
             const sym = SYMBOLS[challengeState.targetIdx];
             const triplePayout = challengeState.baseBet * sym.tripleMult;
@@ -1247,27 +1249,27 @@
         }
 
         holdBtns.forEach((btn, idx) => {
-          const isLockedByPair = hasChallenge && challengeState.mode === "pair" && challengeState.heldIndices.includes(idx);
-          const isHeld = heldReel === idx || isLockedByPair;
+          const isHeld = heldReel === idx;
+          const isBlockedByTriple = Boolean(challengeState) && challengeState.mode === "triple";
           btn.classList.toggle("is-active", isHeld);
           btn.textContent = isHeld ? "HELD" : `HOLD -${HOLD_COST}`;
           btn.disabled =
             spinning ||
             runEnded ||
-            hasChallenge ||
+            isBlockedByTriple ||
             holdCooldown ||
             (!isHeld && (heldReel !== -1 || chips < HOLD_COST));
         });
 
         reelEls.forEach((reel, idx) => {
-          const isLockedByPair = hasChallenge && challengeState.mode === "pair" && challengeState.heldIndices.includes(idx);
+          const isLockedByPair = showChallenge && isPairChallenge && challengeState.heldIndices.includes(idx);
           reel.classList.toggle("is-held", heldReel === idx || isLockedByPair);
         });
 
         if (runEnded) {
           spinBtn.disabled = false;
           spinBtn.textContent = `다시하기 (${STARTING_CHIPS}칩)`;
-        } else if (hasChallenge) {
+        } else if (showChallenge) {
           spinBtn.disabled = false;
           spinBtn.textContent = `확정 (+${challengeState.payout})`;
         } else if (chips < BET) {
@@ -1280,7 +1282,9 @@
       };
 
       const toggleHold = (idx) => {
-        if (spinning || runEnded || challengeState || holdCooldown) return;
+        if (spinning || runEnded || holdCooldown) return;
+        if (challengeState && challengeState.mode !== "pair") return;
+
         if (heldReel === idx) {
           heldReel = -1;
           chips += heldCostPaid;
@@ -1293,7 +1297,6 @@
         }
         syncUI();
       };
-
       const finishRun = (isGoal, title, summary, detail) => {
         runEnded = true;
         challengeState = null;
@@ -1515,12 +1518,16 @@
         });
       };
 
-      const startSpin = () => {
+const startSpin = () => {
         if (spinning) return;
-        if (challengeState) {
+        if (challengeState && heldReel === -1) {
           confirmChallengePayout();
           return;
         }
+        if (challengeState && heldReel !== -1) {
+          challengeState = null;
+        }
+        // ... 이하 기존 코드 동일
         const cfg = getModeCfg();
         if (runEnded || (Number.isFinite(cfg.maxSpins) && spinCount >= cfg.maxSpins) || chips < BET) {
           openPlay({ resetRun: true });
