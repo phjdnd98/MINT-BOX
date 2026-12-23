@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>시간 맞추기</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
+      --accent-text: #ffffff;
+      --ok: #059669;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
+      --accent: #34d399;
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .tt-page {
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .tt-setup {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+      animation: ttFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes ttFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .tt-title-block {
+      flex-shrink: 0;
+      text-align: center;
+      padding: 6px 0 10px;
+    }
+
+    .tt-hero-title {
+      margin: 0;
+      font-size: clamp(32px, 8.5vw, 42px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: var(--accent-dark);
+    }
+
+    .tt-hero-sub {
+      margin: 5px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .tt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tt-card-title {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      color: var(--accent-dark);
+    }
+
+    .tt-guide-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 400;
+      line-height: 1.48;
+      color: var(--text-secondary);
+    }
+
+    .tt-guide-list strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* 입력창 안에 -, + 버튼 내장 */
+    .tt-inline-stepper {
+      display: flex;
+      align-items: center;
+      height: 46px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 4px;
+      gap: 6px;
+    }
+
+    .tt-inline-stepper:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .tt-step-btn {
+      width: 38px;
+      height: 100%;
+      flex-shrink: 0;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tt-step-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .tt-input-wrap {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tt-input {
+      width: 100%;
+      height: 38px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 800;
+      text-align: center;
+      padding: 0 28px 0 8px;
+      font-variant-numeric: tabular-nums;
+      user-select: text;
+      -webkit-user-select: text;
+      outline: none;
+    }
+
+    .tt-input::-webkit-outer-spin-button,
+    .tt-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .tt-input[type="number"] { -moz-appearance: textfield; }
+    .tt-input:disabled { opacity: 0.6; }
+
+    .tt-unit {
+      position: absolute;
+      right: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* 세그먼트형 5, 10, 20초 선택 컨트롤 (숫자야구와 통일) */
+    .tt-presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .tt-preset-btn {
+      min-height: 42px;
+      background: transparent;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 6px;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .tt-preset-btn[data-active="true"] {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
+    }
+
+    .tt-play {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+      animation: ttFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .tt-display-card {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      min-height: 0;
+      text-align: center;
+    }
+
+    .tt-target-hint {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .tt-clock {
+      font-size: clamp(50px, 14vw, 64px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .tt-running-indicator {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tt-running-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 4px solid var(--surface-2);
+      border-top-color: var(--accent);
+      animation: ttSpin 1s linear infinite;
+    }
+
+    .tt-running-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: ttPulseDot 1s ease-in-out infinite;
+    }
+
+    @keyframes ttSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes ttPulseDot {
+      0%, 100% { transform: scale(0.8); opacity: 0.45; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    .tt-diff-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 8px;
+      font-size: 14px;
+      font-weight: 800;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      min-height: 28px;
+    }
+
+    .tt-diff-badge.is-ok { color: var(--ok); }
+    .tt-diff-badge.is-danger { color: var(--danger); }
+
+    .tt-actions {
+      flex-shrink: 0;
+      display: flex;
+    }
+
+    .tt-actions .tt-btn { width: 100%; }
+
+    .tt-btn {
+      min-height: 52px;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 16px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tt-btn.is-primary {
+      width: 100%;
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent-dark);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+    }
+
+    .tt-btn.is-primary:hover:not(:disabled) { background: var(--accent-dark); }
+
+    .tt-btn.is-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .play-icon {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .tt-hidden { display: none !important; }
+
+    .tt-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 50;
+    }
+
+    .tt-flash.is-ok {
+      background: var(--ok-soft);
+      animation: ttFlash 0.36s ease-out forwards;
+    }
+
+    .tt-flash.is-danger {
+      background: var(--danger-soft);
+      animation: ttFlash 0.36s ease-out forwards;
+    }
+
+    @keyframes ttFlash {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .tt-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.42);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: ttBackdropIn 0.22s ease both;
+    }
+
+    @keyframes ttBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .tt-modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px 18px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.22);
+      animation: ttModalIn 0.26s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @keyframes ttModalIn {
+      from { opacity: 0; transform: scale(0.88) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .tt-result-icon-wrap {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tt-result-icon-wrap.is-win {
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.1) 72%, transparent 100%);
+    }
+
+    .tt-result-icon-wrap.is-lose {
+      background: radial-gradient(circle, rgba(220, 38, 38, 0.18) 0%, rgba(220, 38, 38, 0.04) 72%, transparent 100%);
+    }
+
+    .tt-modal-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .tt-modal-sub {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .tt-modal-row {
+      padding: 4px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .tt-modal-row strong {
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .tt-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .tt-modal-actions .tt-btn {
+      min-height: 46px;
+      font-size: 14.5px;
+      border-radius: var(--radius-md);
+    }
+  </style>
+</head>
+<body>
+  <main id="timeTargetRoot" class="tt-page"></main>
+  <div id="timeTargetFlash" class="tt-flash"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "time-target";
+    const MIN_SEC = 1;
+    const MAX_SEC = 99;
+    const BLIND_AFTER_MS = 1000;
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type, gameId: HUB_GAME_ID, ...extra }, "*");
+        }
+      } catch {}
+    }
+
+    function clampTarget(value) {
+      const n = Math.round(Number(value));
+      if (!Number.isFinite(n)) return 5;
+      return Math.max(MIN_SEC, Math.min(MAX_SEC, n));
+    }
+
+    function formatSec(sec, digits = 3) {
+      return sec.toFixed(digits);
+    }
+
+    function getGrade(absDiff) {
+      if (absDiff <= 0.05) return { label: "Perfect", tone: "ok" };
+      if (absDiff <= 0.20) return { label: "Great", tone: "ok" };
+      if (absDiff <= 0.50) return { label: "Normal", tone: "" };
+      if (absDiff <= 1.00) return { label: "Bad", tone: "danger" };
+      return { label: "Miss", tone: "danger" };
+    }
+
+    function mountTimeTargetGame(rootEl, hooks = {}) {
+      const flashEl = document.getElementById("timeTargetFlash");
+
+      let targetSec = 10;
+      let running = false;
+      let startPerf = 0;
+      let rafId = null;
+      let bestDiff = null;
+      let pushedPlayState = false;
+      let ignoringPopState = false;
+      let timers = new Set();
+
+      const schedule = (fn, ms) => {
+        const id = window.setTimeout(() => {
+          timers.delete(id);
+          fn();
+        }, ms);
+        timers.add(id);
+        return id;
+      };
+
+      const clearTimers = () => {
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        timers.forEach((id) => window.clearTimeout(id));
+        timers.clear();
+      };
+
+      const triggerFlash = (tone) => {
+        if (!flashEl || !tone) return;
+        flashEl.classList.remove("is-ok", "is-danger");
+        void flashEl.offsetWidth;
+        flashEl.classList.add(tone === "ok" ? "is-ok" : "is-danger");
+      };
+
+      const pushPlayHistory = () => {
+        if (!pushedPlayState) {
+          try {
+            window.history.pushState({ timeTargetPlay: true }, "", window.location.href);
+            pushedPlayState = true;
+          } catch {}
+        }
+      };
+
+      rootEl.innerHTML = `
+        <section class="tt-setup" id="ttSetupView">
+          <header class="tt-title-block">
+            <h1 class="tt-hero-title">시간 맞추기</h1>
+            <p class="tt-hero-sub">BEAT THE CLOCK</p>
+          </header>
+
+          <section class="tt-card" aria-label="게임 방법">
+            <h2 class="tt-card-title">
+              <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              게임 방법
+            </h2>
+            <ul class="tt-guide-list">
+              <li><strong>시작</strong>을 누르면 0.000초부터 측정이 시작됩니다.</li>
+              <li><strong>1초 뒤</strong>부터 숫자가 가려지며, 체감만으로 목표 초에 맞춰 <strong>정지</strong>를 누릅니다.</li>
+              <li>오차 기준: <strong>Perfect</strong> ±0.05s · <strong>Great</strong> ±0.20s · <strong>Normal</strong> ±0.50s · <strong>Bad</strong> ±1.00s · 초과 <strong>Miss</strong></li>
+            </ul>
+          </section>
+
+          <section class="tt-card" aria-label="목표 시간 설정">
+            <h2 class="tt-card-title">
+              <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+              목표 시간 설정
+            </h2>
+
+            <div class="tt-inline-stepper">
+              <button type="button" class="tt-step-btn" id="ttMinusBtn" aria-label="1초 줄이기">−</button>
+              <div class="tt-input-wrap">
+                <input id="ttTargetInput" class="tt-input" type="number" inputmode="numeric" min="1" max="99" value="10" aria-label="목표 시간 초" />
+                <span class="tt-unit">초</span>
+              </div>
+              <button type="button" class="tt-step-btn" id="ttPlusBtn" aria-label="1초 늘리기">+</button>
+            </div>
+
+            <div class="tt-presets" id="ttPresets" role="group" aria-label="빠른 목표 시간 선택">
+              <button type="button" class="tt-preset-btn" data-sec="5">5초</button>
+              <button type="button" class="tt-preset-btn" data-sec="10" data-active="true">10초</button>
+              <button type="button" class="tt-preset-btn" data-sec="20">20초</button>
+            </div>
+          </section>
+
+          <button type="button" class="tt-btn is-primary" id="ttStartBtn">
+            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            <span>시작</span>
+          </button>
+        </section>
+
+        <section class="tt-play tt-hidden" id="ttPlayView">
+          <section class="tt-display-card" id="ttDisplayCard">
+            <div class="tt-target-hint" id="ttTargetHint">목표: 10.000초</div>
+            <div class="tt-clock" id="ttClock">0.000</div>
+            <div class="tt-running-indicator tt-hidden" id="ttRunningIndicator" aria-label="시간 측정 중">
+              <div class="tt-running-ring"></div>
+              <div class="tt-running-dot"></div>
+            </div>
+            <div class="tt-diff-badge" id="ttDiffBadge">정지를 눌러 기록하세요</div>
+          </section>
+
+          <div class="tt-actions">
+            <button type="button" class="tt-btn is-danger" id="ttStopBtn">정지</button>
+          </div>
+        </section>
+
+        <div id="ttModalSlot"></div>
+      `;
+
+      const setupView = rootEl.querySelector("#ttSetupView");
+      const playView = rootEl.querySelector("#ttPlayView");
+      const minusBtn = rootEl.querySelector("#ttMinusBtn");
+      const plusBtn = rootEl.querySelector("#ttPlusBtn");
+      const targetInput = rootEl.querySelector("#ttTargetInput");
+      const presetBtns = Array.from(rootEl.querySelectorAll(".tt-preset-btn"));
+      const targetHint = rootEl.querySelector("#ttTargetHint");
+      const clockEl = rootEl.querySelector("#ttClock");
+      const runningIndicator = rootEl.querySelector("#ttRunningIndicator");
+      const diffBadge = rootEl.querySelector("#ttDiffBadge");
+      const startBtn = rootEl.querySelector("#ttStartBtn");
+      const stopBtn = rootEl.querySelector("#ttStopBtn");
+      const modalSlot = rootEl.querySelector("#ttModalSlot");
+
+      const closeModal = () => {
+        modalSlot.innerHTML = "";
+      };
+
+      const setBlindVisual = (isBlind) => {
+        clockEl.classList.toggle("tt-hidden", isBlind);
+        runningIndicator.classList.toggle("tt-hidden", !isBlind);
+      };
+
+      const syncControls = () => {
+        targetInput.value = String(targetSec);
+        targetHint.textContent = `목표: ${formatSec(targetSec, 3)}초`;
+        presetBtns.forEach((b) => {
+          b.setAttribute("data-active", Number(b.dataset.sec) === targetSec ? "true" : "false");
+          b.disabled = running;
+        });
+        targetInput.disabled = running;
+        minusBtn.disabled = running || targetSec <= MIN_SEC;
+        plusBtn.disabled = running || targetSec >= MAX_SEC;
+        stopBtn.disabled = !running;
+      };
+
+      const setTarget = (val) => {
+        if (running) return;
+        targetSec = clampTarget(val);
+        syncControls();
+      };
+
+      const openResultModal = ({ grade, diff, elapsedSec }) => {
+        closeModal();
+        const isTrophy = grade.label === "Perfect" || grade.label === "Great";
+        const wrapClass = isTrophy ? "is-win" : "is-lose";
+        const sign = diff >= 0 ? "+" : "";
+        const iconSvg = isTrophy
+          ? `
+            <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
+              <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+              <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
+              <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+            </svg>
+          `
+          : `
+            <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <circle cx="32" cy="32" r="22" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.5"/>
+              <path d="M23 23l18 18M41 23L23 41" stroke="#DC2626" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+          `;
+
+        const prevIcon = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="M12 19l-7-7 7-7"></path>
+          </svg>
+        `;
+
+        const retryIcon = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+            <polyline points="21 3 21 8 16 8"></polyline>
+          </svg>
+        `;
+
+        modalSlot.innerHTML = `
+          <div class="tt-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ttModalTitle">
+            <div class="tt-modal-card">
+              <div class="tt-result-icon-wrap ${wrapClass}">${iconSvg}</div>
+              <h2 id="ttModalTitle" class="tt-modal-title">${grade.label}</h2>
+              <p class="tt-modal-sub">오차 ${sign}${formatSec(diff, 3)}초</p>
+              <div class="tt-modal-row"><span>목표 시간</span><strong>${formatSec(targetSec, 3)}초</strong></div>
+              <div class="tt-modal-row"><span>실제 기록</span><strong>${formatSec(elapsedSec, 3)}초</strong></div>
+              <div class="tt-modal-row"><span>최고 오차</span><strong>±${formatSec(bestDiff, 3)}초</strong></div>
+              <div class="tt-modal-actions">
+                <button type="button" class="tt-btn" id="ttModalPrev">${prevIcon}<span>이전으로</span></button>
+                <button type="button" class="tt-btn is-primary" id="ttModalRetry">${retryIcon}<span>다시하기</span></button>
+              </div>
+            </div>
+          </div>
+        `;
+        modalSlot.querySelector("#ttModalPrev").addEventListener("click", () => {
+          closeModal();
+          resetToSetup({ fromPopState: false });
+        });
+        modalSlot.querySelector("#ttModalRetry").addEventListener("click", () => {
+          closeModal();
+          startTimer({ isRestartFromHub: true });
+        });
+      };
+
+      const startTimer = ({ isRestartFromHub = false } = {}) => {
+        closeModal();
+        clearTimers();
+        targetSec = clampTarget(targetInput.value);
+        running = true;
+        startPerf = performance.now();
+        let blindTextApplied = false;
+
+        setupView.classList.add("tt-hidden");
+        playView.classList.remove("tt-hidden");
+        pushPlayHistory();
+        if (!isRestartFromHub) {
+          sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
+        }
+
+        diffBadge.classList.remove("is-ok", "is-danger");
+        diffBadge.textContent = "1초 뒤 숫자가 숨겨집니다";
+        setBlindVisual(false);
+        clockEl.textContent = "0.000";
+        syncControls();
+
+        const tick = (now) => {
+          if (!running) return;
+          const elapsedMs = now - startPerf;
+          if (elapsedMs >= BLIND_AFTER_MS) {
+            setBlindVisual(true);
+            if (!blindTextApplied) {
+              diffBadge.textContent = `${targetSec}초에 정지를 누르세요`;
+              blindTextApplied = true;
+            }
+          } else {
+            setBlindVisual(false);
+            clockEl.textContent = formatSec(elapsedMs / 1000, 3);
+          }
+          rafId = window.requestAnimationFrame(tick);
+        };
+
+        rafId = window.requestAnimationFrame(tick);
+      };
+
+      const stopTimer = () => {
+        if (!running) return;
+        const elapsedSec = (performance.now() - startPerf) / 1000;
+        running = false;
+        clearTimers();
+
+        const diff = elapsedSec - targetSec;
+        const absDiff = Math.abs(diff);
+        const sign = diff >= 0 ? "+" : "";
+        const grade = getGrade(absDiff);
+
+        if (bestDiff === null || absDiff < bestDiff) bestDiff = absDiff;
+
+        setBlindVisual(false);
+        clockEl.textContent = formatSec(elapsedSec, 3);
+
+        diffBadge.classList.remove("is-ok", "is-danger");
+        if (grade.tone === "ok") {
+          diffBadge.classList.add("is-ok");
+        } else if (grade.tone === "danger") {
+          diffBadge.classList.add("is-danger");
+        }
+
+        const dirText = diff > 0.0005 ? "느림" : (diff < -0.0005 ? "빠름" : "정확");
+        diffBadge.textContent = `${grade.label} · ${sign}${formatSec(diff, 3)}초 (${dirText})`;
+        triggerFlash(grade.tone);
+        syncControls();
+
+        const durationSec = Math.max(0, Math.round(elapsedSec));
+        const summary = `${grade.label} (${sign}${formatSec(diff, 3)}s)`;
+        const detail = `목표 ${targetSec}s · 실제 ${formatSec(elapsedSec, 3)}s · 최고 ±${formatSec(bestDiff, 3)}s`;
+
+        pushPlayHistory();
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("GAME_RESULT", { payload: { summary, detail, durationSec } });
+        if (typeof hooks.onFinish === "function") {
+          hooks.onFinish({ summary, detail, durationSec });
+        }
+
+        schedule(() => {
+          if (!running) {
+            openResultModal({ grade, diff, elapsedSec });
+          }
+        }, 320);
+      };
+
+      const resetToSetup = ({ fromPopState = false } = {}) => {
+        closeModal();
+        clearTimers();
+        running = false;
+        setBlindVisual(false);
+        clockEl.textContent = "0.000";
+        diffBadge.classList.remove("is-ok", "is-danger");
+        diffBadge.textContent = "정지를 눌러 기록하세요";
+
+        setupView.classList.remove("tt-hidden");
+        playView.classList.add("tt-hidden");
+        syncControls();
+
+        if (!fromPopState && pushedPlayState) {
+          pushedPlayState = false;
+          ignoringPopState = true;
+          try { window.history.back(); } catch { ignoringPopState = false; }
+          schedule(() => { ignoringPopState = false; }, 120);
+        } else {
+          pushedPlayState = false;
+        }
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+      };
+
+      minusBtn.addEventListener("click", () => setTarget(targetSec - 1));
+      plusBtn.addEventListener("click", () => setTarget(targetSec + 1));
+      targetInput.addEventListener("change", () => setTarget(targetInput.value));
+      presetBtns.forEach((b) => b.addEventListener("click", () => setTarget(Number(b.dataset.sec))));
+      startBtn.addEventListener("click", () => startTimer({ isRestartFromHub: false }));
+      stopBtn.addEventListener("click", stopTimer);
+
+      const onPopState = () => {
+        if (ignoringPopState) {
+          ignoringPopState = false;
+          return;
+        }
+        if (pushedPlayState) {
+          pushedPlayState = false;
+          resetToSetup({ fromPopState: true });
+        }
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "HUB_RESTART") {
+          startTimer({ isRestartFromHub: true });
+        } else if (
+          msg.type === "HUB_BACK_TO_INTRO" ||
+          msg.type === "HUB_BACK" ||
+          msg.type === "HUB_PREV" ||
+          msg.type === "HUB_BACK_TO_SETUP"
+        ) {
+          resetToSetup({ fromPopState: false });
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      window.addEventListener("popstate", onPopState);
+      window.addEventListener("message", onHubMessage);
+
+      syncControls();
+
+      return {
+        cleanup: () => {
+          closeModal();
+          clearTimers();
+          window.removeEventListener("popstate", onPopState);
+          window.removeEventListener("message", onHubMessage);
+        }
+      };
+    }
+
+    const rootEl = document.getElementById("timeTargetRoot");
+    const instance = mountTimeTargetGame(rootEl);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>
+```[cite: 1, 5, 6]

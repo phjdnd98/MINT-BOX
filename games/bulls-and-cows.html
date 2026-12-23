@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>숫자야구</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
+      --accent-text: #ffffff;
+      --ball-bg: #fef9c3;
+      --ball-text: #a16207;
+      --ball-border: #fde047;
+      --out-bg: #fee2e2;
+      --out-text: #dc2626;
+      --out-border: #fca5a5;
+      --danger: #dc2626;
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
+      --accent: #34d399;
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --ball-bg: rgba(250, 204, 21, 0.16);
+      --ball-text: #fde047;
+      --ball-border: rgba(250, 204, 21, 0.35);
+      --out-bg: rgba(248, 113, 113, 0.16);
+      --out-text: #f87171;
+      --out-border: rgba(248, 113, 113, 0.35);
+      --danger: #f87171;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .page {
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* 화면 전환 애니메이션 */
+    .screen-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: screenFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ========== 타이틀 / 설정 화면 ========== */
+    .setup-view {
+      justify-content: center;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+
+    .title-block {
+      flex-shrink: 0;
+      text-align: center;
+      padding: 6px 0 10px;
+    }
+
+    .title-ko {
+      margin: 0;
+      font-size: clamp(32px, 8.5vw, 42px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: var(--accent-dark);
+    }
+
+    .title-en {
+      margin: 5px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .help-panel {
+      flex: 0 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      overflow: hidden;
+    }
+
+    .section-head {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      color: var(--accent-dark);
+    }
+
+    .help-scroll {
+      overflow-y: auto;
+      min-height: 0;
+      padding-right: 4px;
+    }
+
+    .help-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .help-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    .help-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+    }
+
+    .panel {
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+    }
+
+    .seg-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      min-height: 42px;
+      font-size: 13.5px;
+      font-weight: 700;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 9px;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
+    }
+
+    .start-btn {
+      flex-shrink: 0;
+      width: 100%;
+      min-height: 52px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-dark);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+    }
+
+    .start-btn:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
+    .play-icon {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    /* ========== 게임 진행 화면 ========== */
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guess-box {
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slots-row {
+      display: grid;
+      gap: 10px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .slots-row.len-3 {
+      grid-template-columns: repeat(3, 1fr);
+      max-width: 230px;
+    }
+
+    .slots-row.len-4 {
+      grid-template-columns: repeat(4, 1fr);
+      max-width: 292px;
+    }
+
+    .digit-slot {
+      aspect-ratio: 1 / 1.05;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 2px solid var(--border-strong);
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.14s ease, transform 0.14s ease, background-color 0.14s ease;
+    }
+
+    .digit-slot.filled {
+      border-color: var(--accent);
+      background: var(--surface-soft);
+      color: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    .digit-slot.active-next {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .msg-line {
+      min-height: 17px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--danger);
+    }
+
+    .history-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .history-empty {
+      margin: auto;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+
+    .history-item.is-new {
+      animation: rowPopIn 0.22s ease both;
+    }
+
+    @keyframes rowPopIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .history-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-turn {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 44px;
+    }
+
+    .history-num {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: var(--text);
+    }
+
+    .history-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+
+    .badge-strike {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border-color: var(--border-strong);
+    }
+
+    .badge-ball {
+      background: var(--ball-bg);
+      color: var(--ball-text);
+      border-color: var(--ball-border);
+    }
+
+    .badge-out {
+      background: var(--out-bg);
+      color: var(--out-text);
+      border-color: var(--out-border);
+    }
+
+    .keypad-grid {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .key-btn {
+      min-height: 48px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      box-shadow: 0 2px 0 var(--border);
+    }
+
+    .key-btn.sub {
+      font-size: 15px;
+      font-weight: 700;
+      background: var(--surface-soft);
+    }
+
+    .key-btn.submit {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent-dark);
+      box-shadow: 0 2px 0 var(--accent-dark);
+    }
+
+    /* ========== 종료 팝업 모달 ========== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.42);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: backdropFadeIn 0.22s ease both;
+    }
+
+    @keyframes backdropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 20px 20px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.22);
+      animation: modalPopIn 0.34s cubic-bezier(0.18, 0.89, 0.32, 1.24) both;
+    }
+
+    @keyframes modalPopIn {
+      from {
+        opacity: 0;
+        transform: scale(0.84) translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .trophy-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.08) 70%, transparent 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .trophy-icon {
+      width: 48px;
+      height: 48px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .modal-subtitle {
+      margin: 6px 0 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .modal-stats {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .modal-stats::after {
+      content: "";
+      position: absolute;
+      top: 16%;
+      bottom: 16%;
+      left: 50%;
+      width: 1px;
+      background: var(--border-strong);
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .stat-icon {
+      width: 14px;
+      height: 14px;
+      color: var(--accent-dark);
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      font-size: 14.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .modal-btn.home {
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .modal-btn.retry {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-dark);
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-svg {
+      width: 16px;
+      height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main id="baseballApp" class="page"></main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "baseball";
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type,
+            gameId: HUB_GAME_ID,
+            ...extra
+          }, "*");
+        }
+      } catch {}
+    }
+
+    function mountBullsAndCowsGame(rootEl, hooks = {}) {
+      let screen = "setup";      // "setup" | "play"
+      let digitsLen = 3;         // 3 | 4
+
+      let secret = [];
+      let currentDigits = [];
+      let history = [];          // { guess: string, strikes: number, balls: number }
+      let errorMsg = "";
+      let solved = false;
+      let roundStartedAt = null;
+      let lastDurationSec = 0;
+
+      const generateSecret = (len) => {
+        const pool = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        return pool.slice(0, len);
+      };
+
+      const judgeGuess = (guessArr, targetArr) => {
+        let strikes = 0;
+        let balls = 0;
+        for (let i = 0; i < targetArr.length; i++) {
+          if (guessArr[i] === targetArr[i]) {
+            strikes += 1;
+          } else if (targetArr.includes(guessArr[i])) {
+            balls += 1;
+          }
+        }
+        return { strikes, balls };
+      };
+
+      const startGame = () => {
+        secret = generateSecret(digitsLen);
+        currentDigits = [];
+        history = [];
+        errorMsg = "";
+        solved = false;
+        lastDurationSec = 0;
+        roundStartedAt = Date.now();
+        screen = "play";
+        render();
+        sendToHub("HUB_GAME_STARTED");
+      };
+
+      const goHome = () => {
+        screen = "setup";
+        currentDigits = [];
+        history = [];
+        errorMsg = "";
+        solved = false;
+        lastDurationSec = 0;
+        roundStartedAt = null;
+        render();
+        sendToHub("HUB_GAME_ENDED");
+      };
+
+      const onGoMainHome = () => {
+        sendToHub("HUB_GAME_ENDED");
+        sendToHub("HUB_GO_MAIN");
+      };
+
+      const restartCurrentBoard = () => {
+        if (screen !== "play") return;
+        secret = generateSecret(digitsLen);
+        currentDigits = [];
+        history = [];
+        errorMsg = "";
+        solved = false;
+        lastDurationSec = 0;
+        roundStartedAt = Date.now();
+        render();
+        sendToHub("HUB_GAME_STARTED");
+      };
+
+      const appendDigit = (d) => {
+        if (solved) return;
+        errorMsg = "";
+        if (currentDigits.length >= digitsLen) return;
+        if (currentDigits.includes(d)) {
+          errorMsg = "중복된 숫자는 입력할 수 없습니다.";
+          updateSlotsAndMsg();
+          return;
+        }
+        currentDigits.push(d);
+        updateSlotsAndMsg();
+      };
+
+      const deleteDigit = () => {
+        if (solved) return;
+        errorMsg = "";
+        currentDigits.pop();
+        updateSlotsAndMsg();
+      };
+
+      const submitGuess = () => {
+        if (solved) return;
+        if (currentDigits.length !== digitsLen) {
+          errorMsg = `${digitsLen}자리 숫자를 모두 입력하세요.`;
+          updateSlotsAndMsg();
+          return;
+        }
+
+        const guessArr = currentDigits.slice();
+        const { strikes, balls } = judgeGuess(guessArr, secret);
+        history.unshift({
+          guess: guessArr.join(""),
+          strikes,
+          balls
+        });
+        currentDigits = [];
+        errorMsg = "";
+
+        if (strikes === digitsLen) {
+          solved = true;
+          const answerStr = secret.join("");
+          const attempts = history.length;
+          lastDurationSec = roundStartedAt
+            ? Math.max(1, Math.round((Date.now() - roundStartedAt) / 1000))
+            : 0;
+
+          renderPlay();
+          sendToHub("HUB_GAME_ENDED");
+          sendToHub("GAME_RESULT", {
+            payload: {
+              summary: `${digitsLen}자리 · ${attempts}회 시도`,
+              detail: `정답 ${answerStr} · ${attempts}차 만에 성공`,
+              durationSec: lastDurationSec
+            }
+          });
+
+          if (typeof hooks.onFinish === "function") {
+            hooks.onFinish({
+              digits: digitsLen,
+              attempts,
+              answer: answerStr,
+              durationSec: lastDurationSec
+            });
+          }
+          return;
+        }
+
+        updateSlotsAndMsg();
+        renderHistoryList(true);
+      };
+
+      const formatBadges = (item) => {
+        if (item.strikes === 0 && item.balls === 0) {
+          return `<span class="badge badge-out">OUT</span>`;
+        }
+        const badges = [];
+        if (item.strikes > 0) {
+          badges.push(`<span class="badge badge-strike">${item.strikes}S</span>`);
+        }
+        if (item.balls > 0) {
+          badges.push(`<span class="badge badge-ball">${item.balls}B</span>`);
+        }
+        return badges.join("");
+      };
+
+      const updateSlotsAndMsg = () => {
+        const slotsRow = rootEl.querySelector(".slots-row");
+        const msgLine = rootEl.querySelector(".msg-line");
+        if (!slotsRow || !msgLine) {
+          renderPlay();
+          return;
+        }
+
+        slotsRow.innerHTML = Array.from({ length: digitsLen }, (_, idx) => {
+          const val = currentDigits[idx] || "";
+          const isNext = !val && idx === currentDigits.length && !solved;
+          return `<div class="digit-slot ${val ? "filled" : ""} ${isNext ? "active-next" : ""}">${val}</div>`;
+        }).join("");
+
+        msgLine.textContent = errorMsg;
+      };
+
+      const renderHistoryList = (animateTopRow = false) => {
+        const historyList = rootEl.querySelector(".history-list");
+        if (!historyList) return;
+
+        if (history.length === 0) {
+          historyList.innerHTML = `<div class="history-empty">${digitsLen}자리 숫자를 입력하고 확인을 누르세요.</div>`;
+        } else {
+          historyList.innerHTML = history.map((row, i) => {
+            const turnNo = history.length - i;
+            const newClass = animateTopRow && i === 0 ? " is-new" : "";
+            return `
+              <div class="history-item${newClass}">
+                <div class="history-left">
+                  <span class="history-turn">${turnNo}차 시도</span>
+                  <span class="history-num">${row.guess}</span>
+                </div>
+                <div class="history-badges">${formatBadges(row)}</div>
+              </div>
+            `;
+          }).join("");
+        }
+      };
+
+      const renderSetup = () => {
+        rootEl.innerHTML = `
+          <div class="screen-view setup-view">
+            <header class="title-block">
+              <h1 class="title-ko">숫자야구</h1>
+              <p class="title-en">NUMBER BASEBALL</p>
+            </header>
+
+            <section class="help-panel" aria-label="게임 방법">
+              <h2 class="section-head">
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                게임 방법
+              </h2>
+              <div class="help-scroll">
+                <ul class="help-list">
+                  <li>서로 다른 숫자로 이루어진 3자리 또는 4자리 정답을 추리해 맞히는 게임입니다.</li>
+                  <li>숫자와 위치가 모두 맞으면 S(스트라이크), 숫자만 맞고 위치가 다르면 B(볼)로 판정되며 모두 다르면 OUT입니다.</li>
+                  <li>중복 숫자는 입력할 수 없으며, 시도 횟수 제한 없이 모든 자릿수를 S로 맞히면 완료됩니다.</li>
+                </ul>
+              </div>
+            </section>
+
+            <section class="panel" aria-label="자릿수 선택">
+              <h2 class="section-head">
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                자릿수 선택
+              </h2>
+              <div class="seg-grid-2">
+                ${[3, 4].map((d) => `
+                  <button
+                    type="button"
+                    class="seg-btn ${digitsLen === d ? "active" : ""}"
+                    data-digits="${d}"
+                  >${d}자리</button>
+                `).join("")}
+              </div>
+            </section>
+
+            <button type="button" id="btnStartBaseball" class="start-btn">
+              <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              시작
+            </button>
+          </div>
+        `;
+
+        rootEl.querySelectorAll("[data-digits]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            digitsLen = Number(btn.dataset.digits);
+            rootEl.querySelectorAll("[data-digits]").forEach((el) => {
+              el.classList.toggle("active", Number(el.dataset.digits) === digitsLen);
+            });
+          });
+        });
+
+        rootEl.querySelector("#btnStartBaseball").addEventListener("click", startGame);
+      };
+
+      const renderPlay = () => {
+        const answerStr = secret.join("");
+        const attempts = history.length;
+
+        rootEl.innerHTML = `
+          <div class="screen-view">
+            <section class="board-stage">
+              <div class="guess-box">
+                <div class="slots-row len-${digitsLen}">
+                  ${Array.from({ length: digitsLen }, (_, idx) => {
+                    const val = currentDigits[idx] || "";
+                    const isNext = !val && idx === currentDigits.length && !solved;
+                    return `<div class="digit-slot ${val ? "filled" : ""} ${isNext ? "active-next" : ""}">${val}</div>`;
+                  }).join("")}
+                </div>
+                <div class="msg-line">${errorMsg}</div>
+              </div>
+
+              <div class="history-list">
+                ${history.length === 0 ? `
+                  <div class="history-empty">${digitsLen}자리 숫자를 입력하고 확인을 누르세요.</div>
+                ` : history.map((row, i) => {
+                  const turnNo = history.length - i;
+                  return `
+                    <div class="history-item">
+                      <div class="history-left">
+                        <span class="history-turn">${turnNo}차 시도</span>
+                        <span class="history-num">${row.guess}</span>
+                      </div>
+                      <div class="history-badges">${formatBadges(row)}</div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+
+              <div class="keypad-grid">
+                ${["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => `
+                  <button type="button" class="key-btn" data-digit="${d}" ${solved ? "disabled" : ""}>${d}</button>
+                `).join("")}
+                <button type="button" id="btnBackDigit" class="key-btn sub" ${solved ? "disabled" : ""}>←</button>
+                <button type="button" class="key-btn" data-digit="0" ${solved ? "disabled" : ""}>0</button>
+                <button type="button" id="btnSubmitGuess" class="key-btn sub submit" ${solved ? "disabled" : ""}>확인</button>
+              </div>
+            </section>
+          </div>
+
+          ${solved ? `
+            <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="winModalTitle">
+              <div class="modal-card">
+                <div class="trophy-wrap" aria-hidden="true">
+                  <svg class="trophy-icon" viewBox="0 0 64 64" fill="none">
+                    <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
+                    <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+                    <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
+                    <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+                    <polygon points="32 19 34.4 23.8 39.7 24.6 35.8 28.3 36.7 33.6 32 31.1 27.3 33.6 28.2 28.3 24.3 24.6 29.6 23.8 32 19" fill="#FEF3C7"/>
+                  </svg>
+                </div>
+                <h2 id="winModalTitle" class="modal-title">축하합니다!</h2>
+                <p class="modal-subtitle">정답 <strong>${answerStr}</strong>을(를) 맞혔어요!</p>
+
+                <div class="modal-stats">
+                  <div class="stat-item">
+                    <span class="stat-label">
+                      <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="m9 12 2 2 4-4"></path>
+                      </svg>
+                      시도 횟수
+                    </span>
+                    <span class="stat-value">${attempts}회</span>
+                  </div>
+                  <div class="stat-item">
+                    <span class="stat-label">
+                      <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                      </svg>
+                      소요 시간
+                    </span>
+                    <span class="stat-value">${lastDurationSec}초</span>
+                  </div>
+                </div>
+
+                <div class="modal-actions">
+                  <button type="button" id="btnModalHome" class="modal-btn home">
+                    <svg class="btn-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 3.2 3 10.6v9.9a1.5 1.5 0 0 0 1.5 1.5H9v-6.5h6V22h4.5a1.5 1.5 0 0 0 1.5-1.5v-9.9L12 3.2z"/>
+                    </svg>
+                    홈으로
+                  </button>
+                  <button type="button" id="btnModalRetry" class="modal-btn retry">
+                    <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+                      <polyline points="21 3 21 8 16 8"></polyline>
+                    </svg>
+                    다시하기
+                  </button>
+                </div>
+              </div>
+            </div>
+          ` : ""}
+        `;
+
+        if (!solved) {
+          rootEl.querySelectorAll("[data-digit]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              appendDigit(btn.dataset.digit);
+            });
+          });
+          rootEl.querySelector("#btnBackDigit").addEventListener("click", () => {
+            deleteDigit();
+          });
+          rootEl.querySelector("#btnSubmitGuess").addEventListener("click", () => {
+            submitGuess();
+          });
+        } else {
+          rootEl.querySelector("#btnModalHome").addEventListener("click", onGoMainHome);
+          rootEl.querySelector("#btnModalRetry").addEventListener("click", restartCurrentBoard);
+        }
+      };
+
+      const render = () => {
+        if (screen === "setup") renderSetup();
+        else renderPlay();
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+
+        if (msg.type === "HUB_RESTART") {
+          restartCurrentBoard();
+        } else if (msg.type === "HUB_BACK_TO_INTRO") {
+          goHome();
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      window.addEventListener("message", onHubMessage);
+      render();
+
+      return {
+        cleanup: () => {
+          window.removeEventListener("message", onHubMessage);
+        }
+      };
+    }
+
+    const appRoot = document.getElementById("baseballApp");
+    const instance = mountBullsAndCowsGame(appRoot);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

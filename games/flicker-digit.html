@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>플리커</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
+      --accent-text: #ffffff;
+      --seg-on: #14362c;
+      --seg-off: rgba(20, 54, 44, 0.1);
+      --ok: #059669;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111917;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
+      --text: #eefaf6;
+      --text-secondary: #b7d7cc;
+      --text-muted: #7aa395;
+      --border: #264038;
+      --border-strong: #34594e;
+      --accent: #34d399;
+      --accent-dark: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-text: #062118;
+      --seg-on: #eefaf6;
+      --seg-off: rgba(238, 250, 246, 0.1);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .mm-page {
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .mm-intro {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      animation: mmFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes mmFadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .mm-hero-block {
+      text-align: center;
+      padding: 4px 0 6px;
+    }
+
+    .mm-hero-title {
+      margin: 0;
+      font-size: clamp(30px, 8vw, 38px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: var(--accent-dark);
+    }
+
+    .mm-hero-sub {
+      margin: 4px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .mm-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mm-section-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .mm-section-icon {
+      width: 17px;
+      height: 17px;
+      color: var(--accent-dark);
+      flex-shrink: 0;
+    }
+
+    .mm-guide-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .mm-guide-list strong {
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .mm-seg-track {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .mm-seg-btn {
+      appearance: none;
+      min-height: 38px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .mm-seg-btn.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent-dark);
+      color: var(--accent-dark);
+    }
+
+    .mm-play {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: mmFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .mm-hud-row {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 14px;
+      padding: 2px 4px;
+      white-space: nowrap;
+    }
+
+    .mm-hud-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .mm-hud-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .mm-hud-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .mm-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .mm-board {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 6px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 2.4vw, 14px);
+      overflow: hidden;
+    }
+
+    .mm-digit {
+      flex: 0 0 auto;
+      width: auto;
+      height: clamp(78px, 17dvh, 118px);
+      display: block;
+    }
+
+    .mm-seg {
+      fill: var(--seg-off);
+      transition: fill 0.08s linear;
+    }
+
+    .mm-seg.is-on {
+      fill: var(--seg-on);
+    }
+
+    .mm-feedback {
+      min-height: 22px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: transparent;
+      text-align: center;
+      line-height: 1.3;
+      transition: color 0.14s ease;
+    }
+
+    .mm-feedback.is-ok {
+      color: var(--ok);
+    }
+
+    .mm-feedback.is-error {
+      color: var(--danger);
+    }
+
+    .mm-answer-bar {
+      flex-shrink: 0;
+      width: 100%;
+      min-height: 46px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mm-answer-value {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: var(--text);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mm-answer-value.is-placeholder {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0;
+      color: var(--text-muted);
+    }
+
+    .mm-keypad {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .mm-key {
+      appearance: none;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, background 0.14s ease;
+    }
+
+    .mm-key:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .mm-key:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .mm-key-back {
+      font-size: 16px;
+      font-weight: 700;
+      background: var(--surface-soft);
+    }
+
+    .mm-key-confirm {
+      font-size: 15.5px;
+      font-weight: 800;
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent-dark);
+      box-shadow: 0 2px 0 var(--accent-dark);
+    }
+
+    .mm-btn {
+      appearance: none;
+      min-height: 46px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background 0.14s ease;
+    }
+
+    .mm-btn:active {
+      transform: scale(0.97);
+    }
+
+    .mm-btn.is-primary {
+      min-height: 52px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent-dark);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 16px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+    }
+
+    .mm-btn.is-primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .mm-play-icon {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .mm-btn-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .mm-hidden { display: none !important; }
+
+    .mm-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 50;
+    }
+
+    .mm-flash.is-ok {
+      background: var(--ok-soft);
+      animation: mmFlash 0.34s ease-out forwards;
+    }
+
+    .mm-flash.is-error {
+      background: var(--danger-soft);
+      animation: mmFlash 0.34s ease-out forwards;
+    }
+
+    @keyframes mmFlash {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .mm-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 27, 0.45);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: mmBackdropIn 0.2s ease both;
+    }
+
+    @keyframes mmBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .mm-modal-card {
+      width: 100%;
+      max-width: 336px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px 18px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.24);
+      animation: mmModalIn 0.26s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @keyframes mmModalIn {
+      from { opacity: 0; transform: scale(0.88) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .mm-result-icon-wrap {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.1) 72%, transparent 100%);
+    }
+
+    .mm-result-icon-wrap.is-error {
+      background: var(--danger-soft);
+      border: 2px solid var(--danger);
+      color: var(--danger);
+    }
+
+    .mm-modal-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .mm-modal-sub {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .mm-modal-row {
+      padding: 4px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .mm-modal-row strong {
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .mm-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .mm-modal-actions.is-single {
+      grid-template-columns: 1fr;
+    }
+
+    .mm-modal-card .mm-btn.is-primary {
+      min-height: 46px;
+      border-radius: var(--radius-sm);
+      font-size: 14.5px;
+    }
+  </style>
+</head>
+<body>
+  <main id="mixAndMatchRoot" class="mm-page"></main>
+  <div id="mixAndMatchFlash" class="mm-flash"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HUB_GAME_ID = "flicker-digit";
+    const FRAME_MS = 650;
+    const BLANK_MS = 300;
+    const DEFAULT_DIGITS = 2;
+
+    const DIGIT_MASKS = {
+      "0": ["a", "b", "c", "d", "e", "f"],
+      "1": ["b", "c"],
+      "2": ["a", "b", "g", "e", "d"],
+      "3": ["a", "b", "g", "c", "d"],
+      "4": ["f", "g", "b", "c"],
+      "5": ["a", "f", "g", "c", "d"],
+      "6": ["a", "f", "g", "e", "c", "d"],
+      "7": ["a", "b", "c"],
+      "8": ["a", "b", "c", "d", "e", "f", "g"],
+      "9": ["a", "b", "c", "d", "f", "g"]
+    };
+
+    const SEG_ORDER = ["a", "b", "c", "d", "e", "f", "g"];
+
+    function sendToHub(type, extra = {}) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type, gameId: HUB_GAME_ID, ...extra }, "*");
+        }
+      } catch {}
+    }
+
+    function shuffle(list) {
+      const arr = list.slice();
+      for (let i = arr.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function generateNumberForDigits(digits, excludeValue = "") {
+      const min = digits === 3 ? 100 : 10;
+      const max = digits === 3 ? 999 : 99;
+      let candidate = "";
+      let guard = 0;
+      do {
+        candidate = String(min + Math.floor(Math.random() * (max - min + 1)));
+        guard += 1;
+      } while (candidate === excludeValue && guard < 20);
+      return candidate;
+    }
+
+    function buildFramesForAnswer(answer, frameCount = 3) {
+      const digits = answer.split("");
+      const perDigitFrames = digits.map((ch) => {
+        const segs = shuffle(DIGIT_MASKS[ch] || []);
+        const buckets = Array.from({ length: frameCount }, () => new Set());
+
+        segs.forEach((seg, idx) => {
+          buckets[idx % frameCount].add(seg);
+        });
+
+        for (let f = 0; f < frameCount; f += 1) {
+          if (buckets[f].size === 0 && segs.length > 0) {
+            buckets[f].add(segs[f % segs.length]);
+          }
+        }
+        return buckets;
+      });
+
+      return Array.from({ length: frameCount }, (_, fIdx) =>
+        perDigitFrames.map((buckets) => buckets[fIdx])
+      );
+    }
+
+    function renderDigitSvg(digitIndex) {
+      return `
+        <svg class="mm-digit" width="84" height="144" viewBox="0 0 84 144" preserveAspectRatio="xMidYMid meet" aria-hidden="true" data-digit="${digitIndex}">
+          <rect class="mm-seg" data-seg="a" x="18" y="6" width="48" height="13" rx="3" />
+          <rect class="mm-seg" data-seg="b" x="65" y="18" width="13" height="46" rx="3" />
+          <rect class="mm-seg" data-seg="c" x="65" y="80" width="13" height="46" rx="3" />
+          <rect class="mm-seg" data-seg="d" x="18" y="125" width="48" height="13" rx="3" />
+          <rect class="mm-seg" data-seg="e" x="6" y="80" width="13" height="46" rx="3" />
+          <rect class="mm-seg" data-seg="f" x="6" y="18" width="13" height="46" rx="3" />
+          <rect class="mm-seg" data-seg="g" x="18" y="65.5" width="48" height="13" rx="3" />
+        </svg>
+      `;
+    }
+
+    function mountMixAndMatchGame(rootEl, hooks = {}) {
+      const flashEl = document.getElementById("mixAndMatchFlash");
+
+      let digitMode = DEFAULT_DIGITS; // 2 | 3
+      let stage = 1;
+      let answer = "";
+      let frames = [];
+      let frameIdx = 0;
+      let streak = 0;
+      let solvedCount = 0;
+      let inputValue = "";
+      let startedAt = performance.now();
+      let elapsedSec = 0;
+      let clockId = null;
+      let modalOpen = false;
+      let destroyed = false;
+      let pushedPlayState = false;
+      let ignoringPopState = false;
+      let timers = new Set();
+
+      const schedule = (fn, ms) => {
+        const id = window.setTimeout(() => {
+          timers.delete(id);
+          if (!destroyed) fn();
+        }, ms);
+        timers.add(id);
+        return id;
+      };
+
+      const clearTimers = () => {
+        timers.forEach((id) => window.clearTimeout(id));
+        timers.clear();
+      };
+
+      const stopClock = () => {
+        if (clockId !== null) {
+          window.clearInterval(clockId);
+          clockId = null;
+        }
+      };
+
+      const startClock = () => {
+        stopClock();
+        startedAt = performance.now();
+        elapsedSec = 0;
+        clockId = window.setInterval(() => {
+          if (!modalOpen && !destroyed) {
+            elapsedSec = Math.floor((performance.now() - startedAt) / 1000);
+            syncHud();
+          }
+        }, 200);
+      };
+
+      const triggerFlash = (tone) => {
+        if (!flashEl || !tone) return;
+        flashEl.classList.remove("is-ok", "is-error");
+        void flashEl.offsetWidth;
+        flashEl.classList.add(tone === "ok" ? "is-ok" : "is-error");
+      };
+
+      const pushPlayHistory = () => {
+        if (!pushedPlayState) {
+          try {
+            window.history.pushState({ mixAndMatchPlay: true }, "", window.location.href);
+            pushedPlayState = true;
+          } catch {}
+        }
+      };
+
+      rootEl.innerHTML = `
+        <section class="mm-intro" id="mmIntroView">
+          <div class="mm-hero-block">
+            <h1 class="mm-hero-title">플리커</h1>
+            <p class="mm-hero-sub">FLICKER DIGIT</p>
+          </div>
+
+          <section class="mm-card" aria-label="게임 방법">
+            <h2 class="mm-section-head">
+              <svg class="mm-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              게임 방법
+            </h2>
+            <ul class="mm-guide-list">
+              <li>몇 개의 프레임으로 나뉜 <strong>7세그먼트 조각</strong>이 차례로 깜빡입니다.</li>
+              <li>모든 프레임을 머릿속으로 겹쳐 만든 <strong>원래 숫자</strong>를 입력해 확인하세요.</li>
+              <li>정답을 맞히면 다음 스테이지로 넘어가며, 틀리면 게임이 종료됩니다.</li>
+            </ul>
+          </section>
+
+          <section class="mm-card" aria-label="자릿수 옵션">
+            <h2 class="mm-section-head">
+              <svg class="mm-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="6" x2="20" y2="6"></line>
+                <line x1="4" y1="12" x2="20" y2="12"></line>
+                <line x1="4" y1="18" x2="20" y2="18"></line>
+                <circle cx="9" cy="6" r="2"></circle>
+                <circle cx="15" cy="12" r="2"></circle>
+                <circle cx="11" cy="18" r="2"></circle>
+              </svg>
+              자릿수 옵션
+            </h2>
+            <div class="mm-seg-track" role="group" aria-label="자릿수 선택">
+              <button type="button" class="mm-seg-btn is-active" data-digits="2" aria-pressed="true">2자리</button>
+              <button type="button" class="mm-seg-btn" data-digits="3" aria-pressed="false">3자리</button>
+            </div>
+          </section>
+
+          <button type="button" class="mm-btn is-primary" id="mmStartBtn">
+            <svg class="mm-play-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            시작
+          </button>
+        </section>
+
+        <section class="mm-play mm-hidden" id="mmPlayView">
+          <header class="mm-hud-row" aria-label="진행 현황">
+            <div class="mm-hud-item">
+              <span class="mm-hud-label">연승</span>
+              <span class="mm-hud-val" id="mmStreakVal">0</span>
+            </div>
+            <div class="mm-hud-item">
+              <span class="mm-hud-label">경과시간</span>
+              <span class="mm-hud-val" id="mmElapsedVal">0초</span>
+            </div>
+          </header>
+
+          <section class="mm-stage" aria-label="디지털 숫자 조각 보드">
+            <div class="mm-board" id="mmBoard"></div>
+            <div class="mm-feedback" id="mmFeedback" role="status" aria-live="polite"></div>
+          </section>
+
+          <div class="mm-answer-bar" aria-live="polite">
+            <div class="mm-answer-value is-placeholder" id="mmAnswerValue">정답 입력</div>
+          </div>
+
+          <div class="mm-keypad" role="group" aria-label="숫자 텐키">
+            ${["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => `
+              <button type="button" class="mm-key" data-digit="${d}">${d}</button>
+            `).join("")}
+            <button type="button" class="mm-key mm-key-back" id="mmKeyBack" aria-label="지우기">←</button>
+            <button type="button" class="mm-key" data-digit="0">0</button>
+            <button type="button" class="mm-key mm-key-confirm" id="mmKeyConfirm">확인</button>
+          </div>
+        </section>
+
+        <div id="mmModalSlot"></div>
+      `;
+
+      const digitBtns = Array.from(rootEl.querySelectorAll("[data-digits]"));
+      const streakValEl = rootEl.querySelector("#mmStreakVal");
+      const elapsedValEl = rootEl.querySelector("#mmElapsedVal");
+      const introView = rootEl.querySelector("#mmIntroView");
+      const playView = rootEl.querySelector("#mmPlayView");
+      const startBtn = rootEl.querySelector("#mmStartBtn");
+      const boardEl = rootEl.querySelector("#mmBoard");
+      const answerValueEl = rootEl.querySelector("#mmAnswerValue");
+      const feedbackEl = rootEl.querySelector("#mmFeedback");
+      const backKeyBtn = rootEl.querySelector("#mmKeyBack");
+      const confirmKeyBtn = rootEl.querySelector("#mmKeyConfirm");
+      const modalSlot = rootEl.querySelector("#mmModalSlot");
+
+      const syncDigitOptionUi = () => {
+        digitBtns.forEach((btn) => {
+          const val = Number(btn.dataset.digits);
+          const active = val === digitMode;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", String(active));
+        });
+      };
+
+      const closeModal = () => {
+        modalOpen = false;
+        modalSlot.innerHTML = "";
+      };
+
+      const syncHud = () => {
+        streakValEl.textContent = String(streak);
+        elapsedValEl.textContent = `${elapsedSec}초`;
+      };
+
+      const syncInputBar = () => {
+        const disabled = modalOpen;
+        if (inputValue.length > 0) {
+          answerValueEl.textContent = inputValue;
+          answerValueEl.classList.remove("is-placeholder");
+        } else {
+          answerValueEl.textContent = `${digitMode}자리 정답 입력`;
+          answerValueEl.classList.add("is-placeholder");
+        }
+        backKeyBtn.disabled = disabled || inputValue.length === 0;
+        confirmKeyBtn.disabled = disabled || inputValue.length === 0;
+        rootEl.querySelectorAll("[data-digit]").forEach((btn) => {
+          btn.disabled = disabled;
+        });
+      };
+
+      const setFeedback = (msg, tone = "") => {
+        feedbackEl.textContent = msg;
+        feedbackEl.classList.remove("is-ok", "is-error");
+        if (tone === "ok") feedbackEl.classList.add("is-ok");
+        if (tone === "error") feedbackEl.classList.add("is-error");
+      };
+
+      const applyFrame = (activeSetsOrNull) => {
+        const svgs = Array.from(boardEl.querySelectorAll(".mm-digit"));
+        svgs.forEach((svg, dIdx) => {
+          const activeSet = activeSetsOrNull ? activeSetsOrNull[dIdx] : null;
+          SEG_ORDER.forEach((seg) => {
+            const el = svg.querySelector(`[data-seg="${seg}"]`);
+            if (el) {
+              el.classList.toggle("is-on", Boolean(activeSet && activeSet.has(seg)));
+            }
+          });
+        });
+      };
+
+      const runLoop = () => {
+        clearTimers();
+        if (!frames.length || modalOpen) return;
+        const current = frames[frameIdx % frames.length];
+        applyFrame(current);
+
+        schedule(() => {
+          applyFrame(null);
+          schedule(() => {
+            frameIdx = (frameIdx + 1) % frames.length;
+            runLoop();
+          }, BLANK_MS);
+        }, FRAME_MS);
+      };
+
+      const loadStage = (nextStage, { keepExcludeAnswer = true } = {}) => {
+        stage = nextStage;
+        answer = generateNumberForDigits(digitMode, keepExcludeAnswer ? answer : "");
+        const frameCount = digitMode >= 3 ? 4 : 3;
+        frames = buildFramesForAnswer(answer, frameCount);
+        frameIdx = 0;
+
+        syncHud();
+        boardEl.innerHTML = answer
+          .split("")
+          .map((_, i) => renderDigitSvg(i))
+          .join("");
+
+        inputValue = "";
+        setFeedback("");
+        syncInputBar();
+        runLoop();
+      };
+
+      const openCorrectModal = (durationSec) => {
+        closeModal();
+        modalOpen = true;
+        clearTimers();
+        stopClock();
+        applyFrame(null);
+        syncInputBar();
+
+        modalSlot.innerHTML = `
+          <div class="mm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mmModalTitle">
+            <div class="mm-modal-card">
+              <div class="mm-result-icon-wrap" aria-hidden="true">
+                <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+                  <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
+                  <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+                  <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
+                  <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+                  <polygon points="32 19 34.4 23.8 39.7 24.6 35.8 28.3 36.7 33.6 32 31.1 27.3 33.6 28.2 28.3 24.3 24.6 29.6 23.8 32 19" fill="#FEF3C7"/>
+                </svg>
+              </div>
+              <h2 id="mmModalTitle" class="mm-modal-title">정답입니다!</h2>
+              <p class="mm-modal-sub">스테이지 ${stage} · 정답 <strong>${answer}</strong></p>
+              <div class="mm-modal-row"><span>현재 연승</span><strong>${streak}연승</strong></div>
+              <div class="mm-modal-row"><span>경과시간</span><strong>${durationSec}초</strong></div>
+              <div class="mm-modal-actions">
+                <button type="button" class="mm-btn" id="mmModalPrev">
+                  <svg class="mm-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5"></path>
+                    <path d="M12 19l-7-7 7-7"></path>
+                  </svg>
+                  이전으로
+                </button>
+                <button type="button" class="mm-btn is-primary" id="mmModalNext">
+                  다음 스테이지
+                  <svg class="mm-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                    <path d="M12 5l7 7-7 7"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        modalSlot.querySelector("#mmModalPrev").addEventListener("click", () => {
+          closeModal();
+          showIntro({ fromPopState: false });
+        });
+
+        modalSlot.querySelector("#mmModalNext").addEventListener("click", () => {
+          closeModal();
+          startClock();
+          loadStage(stage + 1, { keepExcludeAnswer: true });
+        });
+      };
+
+      const openWrongModal = (guess, durationSec) => {
+        closeModal();
+        modalOpen = true;
+        clearTimers();
+        stopClock();
+        applyFrame(null);
+        syncInputBar();
+
+        modalSlot.innerHTML = `
+          <div class="mm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mmModalTitle">
+            <div class="mm-modal-card">
+              <div class="mm-result-icon-wrap is-error" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </div>
+              <h2 id="mmModalTitle" class="mm-modal-title">아쉽네요!</h2>
+              <p class="mm-modal-sub">정답은 <strong>${answer}</strong>였어요. (입력: ${guess})</p>
+              <div class="mm-modal-row"><span>달성 스테이지</span><strong>${stage}단계</strong></div>
+              <div class="mm-modal-row"><span>기록</span><strong>${solvedCount}문제 · ${durationSec}초</strong></div>
+              <div class="mm-modal-actions is-single">
+                <button type="button" class="mm-btn is-primary" id="mmModalRetry">
+                  <svg class="mm-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+                    <polyline points="21 3 21 8 16 8"></polyline>
+                  </svg>
+                  다시하기
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        modalSlot.querySelector("#mmModalRetry").addEventListener("click", () => {
+          closeModal();
+          startSession({ isRestartFromHub: true });
+        });
+      };
+
+      const startSession = ({ isRestartFromHub = false } = {}) => {
+        closeModal();
+        clearTimers();
+        streak = 0;
+        solvedCount = 0;
+        inputValue = "";
+        introView.classList.add("mm-hidden");
+        playView.classList.remove("mm-hidden");
+        startClock();
+        pushPlayHistory();
+        if (!isRestartFromHub) {
+          sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
+        }
+        loadStage(1, { keepExcludeAnswer: false });
+      };
+
+      const showIntro = ({ fromPopState = false } = {}) => {
+        closeModal();
+        clearTimers();
+        stopClock();
+        inputValue = "";
+        applyFrame(null);
+        syncDigitOptionUi();
+        introView.classList.remove("mm-hidden");
+        playView.classList.add("mm-hidden");
+        if (!fromPopState && pushedPlayState) {
+          pushedPlayState = false;
+          ignoringPopState = true;
+          try { window.history.back(); } catch { ignoringPopState = false; }
+          schedule(() => { ignoringPopState = false; }, 120);
+        } else {
+          pushedPlayState = false;
+        }
+        sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+      };
+
+      const appendDigit = (digit) => {
+        if (modalOpen || inputValue.length >= digitMode) return;
+        inputValue += digit;
+        syncInputBar();
+      };
+
+      const backspaceDigit = () => {
+        if (modalOpen || inputValue.length === 0) return;
+        inputValue = inputValue.slice(0, -1);
+        syncInputBar();
+      };
+
+      const submitAnswer = () => {
+        if (modalOpen) return;
+        const guess = inputValue.replace(/\D+/g, "").trim();
+        if (!guess) {
+          setFeedback("정답을 입력하세요.", "error");
+          triggerFlash("error");
+          return;
+        }
+
+        if (guess === answer) {
+          streak += 1;
+          solvedCount += 1;
+          syncHud();
+          setFeedback("정답입니다!", "ok");
+          triggerFlash("ok");
+          const durationSec = Math.max(1, Math.round((performance.now() - startedAt) / 1000));
+          elapsedSec = durationSec;
+          syncHud();
+          pushPlayHistory();
+          sendToHub("GAME_RESULT", {
+            payload: {
+              summary: `${streak}연승 중`,
+              detail: `${digitMode}자리 · ${answer} 맞힘`,
+              durationSec
+            }
+          });
+          if (typeof hooks.onFinish === "function") {
+            hooks.onFinish({ summary: `${streak}연승 중`, detail: answer, durationSec });
+          }
+          schedule(() => openCorrectModal(durationSec), 220);
+        } else {
+          const finalStreak = streak;
+          const durationSec = Math.max(1, Math.round((performance.now() - startedAt) / 1000));
+          streak = 0;
+          elapsedSec = durationSec;
+          syncHud();
+          setFeedback("오답입니다.", "error");
+          triggerFlash("error");
+          pushPlayHistory();
+          sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
+          sendToHub("GAME_RESULT", {
+            payload: {
+              summary: `오답 종료 (${finalStreak}연승)`,
+              detail: `정답 ${answer} / 입력 ${guess}`,
+              durationSec
+            }
+          });
+          if (typeof hooks.onFinish === "function") {
+            hooks.onFinish({ summary: `오답 종료 (${finalStreak}연승)`, detail: answer, durationSec });
+          }
+          schedule(() => openWrongModal(guess, durationSec), 220);
+        }
+      };
+
+      const onKeyDown = (event) => {
+        if (introView.classList.contains("mm-hidden") === false || modalOpen) return;
+        if (event.key >= "0" && event.key <= "9") {
+          event.preventDefault();
+          appendDigit(event.key);
+        } else if (event.key === "Backspace") {
+          event.preventDefault();
+          backspaceDigit();
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          submitAnswer();
+        }
+      };
+
+      digitBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = Number(btn.dataset.digits);
+          if (next === 2 || next === 3) {
+            digitMode = next;
+            syncDigitOptionUi();
+          }
+        });
+      });
+
+      startBtn.addEventListener("click", () => startSession());
+      rootEl.querySelectorAll("[data-digit]").forEach((btn) => {
+        btn.addEventListener("click", () => appendDigit(btn.dataset.digit));
+      });
+      backKeyBtn.addEventListener("click", backspaceDigit);
+      confirmKeyBtn.addEventListener("click", submitAnswer);
+
+      const onPopState = () => {
+        if (ignoringPopState) {
+          ignoringPopState = false;
+          return;
+        }
+        if (pushedPlayState) {
+          pushedPlayState = false;
+          showIntro({ fromPopState: true });
+        }
+      };
+
+      const onHubMessage = (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "HUB_RESTART") {
+          startSession({ isRestartFromHub: true });
+        } else if (msg.type === "HUB_OPTIONS" && msg.options && (msg.options.digits === 2 || msg.options.digits === 3)) {
+          digitMode = msg.options.digits;
+          syncDigitOptionUi();
+        } else if (
+          msg.type === "HUB_BACK_TO_INTRO" ||
+          msg.type === "HUB_BACK" ||
+          msg.type === "HUB_PREV" ||
+          msg.type === "HUB_BACK_TO_SETUP"
+        ) {
+          showIntro({ fromPopState: false });
+        } else if (msg.type === "HUB_THEME") {
+          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
+        }
+      };
+
+      window.addEventListener("keydown", onKeyDown);
+      window.addEventListener("popstate", onPopState);
+      window.addEventListener("message", onHubMessage);
+      syncDigitOptionUi();
+      syncHud();
+      syncInputBar();
+
+      return {
+        cleanup: () => {
+          destroyed = true;
+          closeModal();
+          clearTimers();
+          stopClock();
+          window.removeEventListener("keydown", onKeyDown);
+          window.removeEventListener("popstate", onPopState);
+          window.removeEventListener("message", onHubMessage);
+        }
+      };
+    }
+
+    const rootEl = document.getElementById("mixAndMatchRoot");
+    const instance = mountMixAndMatchGame(rootEl);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>
