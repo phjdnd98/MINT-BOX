@@ -25,6 +25,9 @@
       --danger-dark: #991b1b;
       --danger-soft: #fef2f2;
       --danger-border: #fca5a5;
+      --elim-bg: #f3f4f6;
+      --elim-border: #9ca3af;
+      --elim-text: #4b5563;
       --pot-bg: #fef9c3;
       --pot-border: #eab308;
       --pot-text: #713f12;
@@ -99,11 +102,6 @@
       0% { transform: scale(1); }
       45% { transform: scale(1.12); }
       100% { transform: scale(1); }
-    }
-
-    @keyframes spStampIn {
-      0% { opacity: 0; transform: translate(-50%, -50%) scale(1.45) rotate(-14deg); }
-      100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-8deg); }
     }
 
     @keyframes spTurnGlow {
@@ -235,6 +233,7 @@
       align-items: center;
       gap: 5px;
       position: relative;
+      isolation: isolate;
       transition: border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
     }
 
@@ -280,48 +279,77 @@
     .sp-opp-box.is-folded .sp-opp-cards-media,
     .sp-opp-box.is-folded .sp-opp-head,
     .sp-opp-box.is-folded .sp-opp-footer {
-      filter: grayscale(1);
       opacity: 0.55;
     }
 
-    .sp-fold-stamp {
+    .sp-opp-box.is-folded .sp-opp-cards-media .sp-card {
+      filter: grayscale(1);
+    }
+
+    .sp-fold-stamp,
+    .sp-eliminated-stamp {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%) rotate(-8deg);
       font-size: 11px;
       font-weight: 900;
-      color: var(--danger);
-      background: var(--danger-soft);
-      border: 1.5px solid var(--danger-border);
       padding: 2px 9px;
       border-radius: 6px;
       pointer-events: none;
-      z-index: 30;
+      z-index: 50;
       white-space: nowrap;
-      filter: none;
-      opacity: 1;
-      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.16);
-    }
-    .sp-fold-stamp.is-animate {
-      animation: spStampIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+      filter: none !important;
+      opacity: 1 !important;
     }
 
-    /* 내 카드 위 포기 프레임 (더 큼, 연한 붉은 배경 + 붉은 테두리/글자) */
-    .sp-my-hand-wrap .sp-fold-stamp {
+    .sp-fold-stamp {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1.5px solid var(--danger-border);
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.16);
+    }
+
+    .sp-eliminated-stamp {
+      color: var(--elim-text);
+      background: var(--elim-bg);
+      border: 1.5px solid var(--elim-border);
+      box-shadow: 0 2px 6px rgba(75, 85, 99, 0.16);
+    }
+
+    /* 내 카드 위 포기/탈락 프레임 */
+    .sp-my-hand-wrap .sp-fold-stamp,
+    .sp-my-hand-wrap .sp-eliminated-stamp {
       font-size: 15px;
       padding: 6px 16px;
       border-width: 2px;
       border-radius: 9px;
+    }
+
+    .sp-my-hand-wrap .sp-fold-stamp {
       color: var(--danger);
       background: var(--danger-soft);
       border-color: var(--danger-border);
       box-shadow: 0 4px 12px rgba(220, 38, 38, 0.18);
     }
 
+    .sp-my-hand-wrap .sp-eliminated-stamp {
+      color: var(--elim-text);
+      background: var(--elim-bg);
+      border-color: var(--elim-border);
+      box-shadow: 0 4px 12px rgba(75, 85, 99, 0.18);
+    }
+
     .sp-opp-box.is-out {
-      opacity: 0.35;
-      filter: grayscale(0.9);
+      background: #f3f4f6;
+      border-color: #d1d5db;
+    }
+
+    .sp-opp-box.is-out .sp-opp-cards-media,
+    .sp-opp-box.is-out .sp-opp-head,
+    .sp-opp-box.is-out .sp-opp-footer {
+      opacity: 0.45;
+      filter: grayscale(1);
     }
 
     .sp-opp-head {
@@ -702,6 +730,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      isolation: isolate;
     }
 
     .sp-my-hand-row {
@@ -1304,7 +1333,6 @@
           p.bet = 0;
           p.betOrder = null;
           p.folded = p.eliminated;
-          p.foldStampPlayed = false;
           p.revealed = false;
           p.finalScore = 0;
         });
@@ -1487,14 +1515,12 @@
       const renderAiSeat = (colEl, p, activeIdx) => {
         const isTurn = !p.eliminated && (phase === "action" || phase === "bet") && activeIdx === p.id;
         const isBet = p.bet > 0 && !p.folded;
-        const isFolded = !p.eliminated && p.folded && (phase === "bet" || phase === "reveal");
+        const isEliminated = Boolean(p.eliminated);
+        const isFolded = !isEliminated && p.folded && (phase === "bet" || phase === "reveal");
         const isWinner = phase === "reveal" && roundWinnerId === p.id;
         const isLoser = phase === "reveal" && p.revealed && roundWinnerId !== p.id;
         const isOpen = phase === "reveal" && p.revealed;
         const hasShared = phase === "reveal" && sharedHolderId === p.id;
-
-        const shouldAnimateStamp = isFolded && !p.foldStampPlayed;
-        if (isFolded) p.foldStampPlayed = true;
 
         const boxCls = [
           "sp-opp-box",
@@ -1503,7 +1529,7 @@
           isWinner ? "is-winner" : "",
           isLoser ? "is-loser" : "",
           isFolded ? "is-folded" : "",
-          p.eliminated ? "is-out" : ""
+          isEliminated ? "is-out" : ""
         ].filter(Boolean).join(" ");
 
         const mainCard = isOpen
@@ -1518,6 +1544,10 @@
           ? (hasShared ? `합계 ${p.finalScore} (${p.card}+${sharedCard})` : `합계 ${p.finalScore}`)
           : "";
 
+        const stampHtml = isEliminated
+          ? `<div class="sp-eliminated-stamp">탈락</div>`
+          : (isFolded ? `<div class="sp-fold-stamp">포기</div>` : "");
+
         colEl.innerHTML = `
           <div class="${boxCls}">
             <div class="sp-opp-head">
@@ -1528,11 +1558,11 @@
               <div class="sp-opp-cards-media">
                 ${mainCard}${sharedMini}
               </div>
-              ${isFolded ? `<div class="sp-fold-stamp ${shouldAnimateStamp ? "is-animate" : ""}">포기</div>` : ""}
             </div>
             <div class="sp-opp-footer">
               <span class="sp-coin-text"><span class="sp-coin-icon">C</span>${p.coins}</span>
             </div>
+            ${stampHtml}
           </div>
           <div class="sp-action-badge-slot">${renderActionBadgeHTML(p)}</div>
           <div class="sp-opp-result-below">${resultBelow}</div>
@@ -1575,9 +1605,6 @@
         const isMeLoser = phase === "reveal" && me.revealed && roundWinnerId !== 0;
         const hasShared = phase === "reveal" && sharedHolderId === 0;
 
-        const shouldAnimateMeStamp = isFolded && !me.foldStampPlayed;
-        if (isFolded) me.foldStampPlayed = true;
-
         meOrderEl.textContent = me.eliminated ? "" : getOrderLabel(0);
 
         myHandRowEl.innerHTML = "";
@@ -1617,11 +1644,16 @@
           }
         }
 
-        const oldStamp = myHandWrapEl.querySelector(".sp-fold-stamp");
+        const oldStamp = myHandWrapEl.querySelector(".sp-fold-stamp, .sp-eliminated-stamp");
         if (oldStamp) oldStamp.remove();
-        if (isFolded) {
+        if (me.eliminated) {
           const stamp = document.createElement("div");
-          stamp.className = `sp-fold-stamp${shouldAnimateMeStamp ? " is-animate" : ""}`;
+          stamp.className = "sp-eliminated-stamp";
+          stamp.textContent = "탈락";
+          myHandWrapEl.appendChild(stamp);
+        } else if (isFolded) {
+          const stamp = document.createElement("div");
+          stamp.className = "sp-fold-stamp";
           stamp.textContent = "포기";
           myHandWrapEl.appendChild(stamp);
         }
@@ -1658,7 +1690,7 @@
         ended = false;
         players = [0, 1, 2, 3].map((id) => ({
           id, coins: 4, wins: 0, card: 0, discarded: null, actionType: null, actionBadgePlayed: false,
-          bet: 0, betOrder: null, folded: false, foldStampPlayed: false, revealed: false, finalScore: 0, eliminated: false
+          bet: 0, betOrder: null, folded: false, revealed: false, finalScore: 0, eliminated: false
         }));
 
         setupView.classList.add("sp-hidden");
