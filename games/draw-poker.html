@@ -7,22 +7,22 @@
   <style>
     :root {
       --bg: #ffffff;
-      --surface: #e8f7f1;
-      --surface-soft: #f2fbf7;
+      --surface: #f7faf8;
+      --surface-soft: #e6f5ed;
       --surface-2: #d8f1e6;
-      --text: #14362c;
-      --text-secondary: #2e594c;
-      --text-muted: #628479;
-      --border: #c5e8da;
-      --border-strong: #9fd8c2;
+      --text: #182b24;
+      --text-secondary: #3b594e;
+      --text-muted: #6c877d;
+      --border: #e5ece8;
+      --border-strong: #c8dcd2;
       --accent: #10b981;
       --accent-dark: #059669;
-      --accent-soft: #d1fae5;
+      --accent-soft: #e6f5ed;
       --accent-text: #ffffff;
-      --ok: #059669;
+      --ok: #10b981;
       --ok-soft: rgba(16, 185, 129, 0.14);
-      --danger: #dc2626;
-      --danger-soft: rgba(220, 38, 38, 0.14);
+      --danger: #e14d4d;
+      --danger-soft: rgba(225, 77, 77, 0.12);
       --radius-sm: 12px;
       --radius-md: 18px;
       --radius-lg: 24px;
@@ -32,15 +32,15 @@
     }
 
     html[data-theme="dark"] {
-      --bg: #111917;
-      --surface: #182622;
-      --surface-soft: #1d2d28;
-      --surface-2: #233832;
-      --text: #eefaf6;
-      --text-secondary: #b7d7cc;
-      --text-muted: #7aa395;
-      --border: #264038;
-      --border-strong: #34594e;
+      --bg: #111715;
+      --surface: #18221e;
+      --surface-soft: #1e2f28;
+      --surface-2: #243931;
+      --text: #edf7f2;
+      --text-secondary: #b4d1c5;
+      --text-muted: #789c8e;
+      --border: #253830;
+      --border-strong: #365448;
       --accent: #34d399;
       --accent-dark: #10b981;
       --accent-soft: rgba(52, 211, 153, 0.16);
@@ -72,13 +72,13 @@
     }
 
     .dp-page {
-      max-width: 520px;
+      max-width: 480px;
       height: 100dvh;
       margin: 0 auto;
-      padding: calc(12px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
+      padding: calc(14px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      background: var(--bg);
       overflow: hidden;
       position: relative;
     }
@@ -88,49 +88,18 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: 10px;
       animation: dpFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     @keyframes dpFadeIn {
-      from { opacity: 0; transform: translateY(8px) scale(0.99); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    .dp-hud {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 12px;
-      padding: 2px 4px;
-    }
-
-    .dp-hud-stat {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 4px;
-    }
-
-    .dp-hud-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .dp-hud-val {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .dp-hud-val.is-ok { color: var(--ok); }
-    .dp-hud-val.is-danger { color: var(--danger); }
-
+    /* Setup Screen */
     .dp-setup {
-      flex: 1;
       justify-content: center;
-      gap: 14px;
+      gap: 16px;
     }
 
     .dp-title-block {
@@ -160,7 +129,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 14px 15px;
+      padding: 15px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -188,29 +157,27 @@
       padding-left: 18px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
       font-size: 12.5px;
       font-weight: 600;
       color: var(--text-secondary);
       line-height: 1.5;
     }
 
+    /* Play Screen */
     .dp-play {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-height: 0;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .dp-zone {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 9px 11px;
+      border-radius: 20px;
+      padding: 14px 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 12px;
     }
 
     .dp-zone-head {
@@ -218,100 +185,156 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 12px;
-      font-weight: 800;
+      padding: 0 2px;
     }
 
-    .dp-zone-meta {
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 700;
+    .dp-zone-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .dp-player-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .dp-chip-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      white-space: nowrap;
+    }
+
+    .dp-chip-icon {
+      width: 15px;
+      height: 15px;
+      color: currentColor;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .dp-chip-icon.is-lg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .dp-net-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .dp-net-badge.is-ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .dp-net-badge.is-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .dp-zone-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .dp-hand-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      white-space: nowrap;
     }
 
     .dp-tag {
       display: inline-flex;
       align-items: center;
-      padding: 2px 7px;
+      padding: 3px 8px;
       border-radius: 999px;
       font-size: 10.5px;
       font-weight: 800;
       background: var(--ok-soft);
       color: var(--ok);
+      white-space: nowrap;
     }
 
-    .dp-center-split {
+    /* Center Pot & Timer Area */
+    .dp-center-area {
       flex: 1;
       min-height: 0;
-      display: grid;
-      grid-template-columns: 1.05fr 1.25fr;
-      gap: 8px;
-    }
-
-    .dp-pot-panel {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      justify-content: center;
+      gap: 18px;
+      padding: 6px 0;
     }
 
     .dp-contrib-pill {
-      width: 100%;
-      text-align: center;
-      padding: 6px 8px;
-      border-radius: var(--radius-sm);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 12.5px;
       font-weight: 800;
-      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .dp-pot-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      width: 100%;
     }
 
     .dp-pot-frame {
-      width: 100%;
-      text-align: center;
-      padding: 9px 8px;
-      border-radius: var(--radius-sm);
-      background: var(--surface);
-      border: 1.5px solid var(--border-strong);
-      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-width: 146px;
+      padding: 13px 20px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 2px solid var(--accent);
+      font-size: 18px;
       font-weight: 900;
       color: var(--text);
     }
 
-    .dp-info-panel {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-height: 0;
-    }
-
-    .dp-info-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .dp-info-label {
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--text-secondary);
+    .dp-pot-frame .dp-chip-icon {
+      color: var(--accent-dark);
     }
 
     .dp-donut-wrap {
       position: relative;
-      width: 48px;
-      height: 48px;
+      width: 60px;
+      height: 60px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -319,21 +342,21 @@
     }
 
     .dp-donut-svg {
-      width: 48px;
-      height: 48px;
+      width: 60px;
+      height: 60px;
       transform: rotate(-90deg);
     }
 
     .dp-donut-track {
       fill: none;
       stroke: var(--surface-2);
-      stroke-width: 5;
+      stroke-width: 5.5;
     }
 
     .dp-donut-fill {
       fill: none;
       stroke: var(--accent);
-      stroke-width: 5;
+      stroke-width: 5.5;
       stroke-linecap: round;
       transition: stroke-dashoffset 0.14s linear;
     }
@@ -342,47 +365,18 @@
 
     .dp-donut-text {
       position: absolute;
-      font-size: 11px;
+      font-size: 17px;
       font-weight: 900;
       color: var(--text);
     }
 
     .dp-donut-text.is-warn { color: var(--danger); }
 
-    .dp-log-list {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding-right: 2px;
-    }
-
-    .dp-log-item {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      line-height: 1.35;
-      padding: 4px 7px;
-      border-radius: 8px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      animation: dpLogIn 0.18s ease both;
-    }
-
-    .dp-log-item.is-ok { color: var(--ok); border-color: var(--ok); background: var(--ok-soft); }
-    .dp-log-item.is-danger { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }
-
-    @keyframes dpLogIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
+    /* Cards */
     .dp-hand {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 6px;
+      gap: 8px;
       align-items: center;
     }
 
@@ -390,63 +384,66 @@
       appearance: none;
       width: 100%;
       min-width: 0;
-      aspect-ratio: 5 / 7;
+      aspect-ratio: 5 / 7.1;
       background: var(--bg);
-      border: 1.5px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      padding: 6px 3px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 2px;
       color: var(--text);
       font-family: inherit;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 4px;
       cursor: default;
       overflow: hidden;
-      transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+      box-shadow: 0 2px 6px rgba(18, 40, 32, 0.04);
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
     }
 
     .dp-card-btn.is-selectable { cursor: pointer; }
-    .dp-card-btn.is-selectable:hover { border-color: var(--accent-dark); }
+    .dp-card-btn.is-selectable:hover { border-color: var(--accent); }
     .dp-card-btn.is-selectable:active { transform: scale(0.96); }
 
     .dp-card-btn.is-hold {
-      border-color: var(--ok);
-      background: var(--ok-soft);
-      transform: translateY(-3px);
+      border-color: var(--accent);
+      border-width: 2px;
+      background: var(--surface-soft);
+      transform: translateY(-4px);
       justify-content: space-between;
+      padding: 7px 2px 5px;
     }
 
     .dp-card-btn.is-back {
-      padding: 3px;
+      padding: 0;
       background: #ffffff;
-      border: 1.5px solid #cfd9d2;
-      border-radius: 11px;
+      border: 1.5px solid #e1ebe6;
+      border-radius: 12px;
     }
 
     html[data-theme="dark"] .dp-card-btn.is-back {
-      background: #e6ece8;
-      border-color: #486358;
+      background: #eef4f1;
+      border-color: #3a5248;
     }
 
     .dp-card-back-svg {
       width: 100%;
       height: 100%;
       display: block;
-      border-radius: 8px;
+      border-radius: 10px;
     }
 
     .dp-rank {
-      font-size: 16px;
+      font-size: clamp(18px, 5vw, 22px);
       font-weight: 900;
-      line-height: 1.05;
+      line-height: 1;
       letter-spacing: -0.02em;
     }
 
     .dp-suit {
-      font-size: 22px;
-      line-height: 1.05;
+      font-size: clamp(20px, 5.5vw, 25px);
+      line-height: 1;
     }
 
     .dp-suit.is-red,
@@ -455,94 +452,70 @@
     .dp-card-sub {
       font-size: 9.5px;
       font-weight: 900;
-      color: var(--ok);
-      line-height: 1.1;
+      color: var(--accent-dark);
+      line-height: 1;
+      letter-spacing: 0.02em;
     }
 
-    .dp-footer-notes {
+    /* Action Buttons */
+    .dp-actions-wrap {
       display: flex;
       flex-direction: column;
-      gap: 2px;
-      padding: 0 4px;
-      text-align: center;
-    }
-
-    .dp-status {
-      min-height: 16px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .dp-status.is-ok { color: var(--ok); }
-    .dp-status.is-danger { color: var(--danger); }
-
-    .dp-draw-note {
-      min-height: 15px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      gap: 6px;
+      padding-top: 2px;
     }
 
     .dp-actions {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 10px;
     }
 
     .dp-actions.two-col { grid-template-columns: repeat(2, 1fr); }
 
     .dp-btn {
       appearance: none;
-      min-height: 46px;
-      border-radius: var(--radius-sm);
+      min-height: 48px;
+      border-radius: 14px;
       padding: 10px 8px;
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 14px;
       font-weight: 800;
-      border: 1px solid var(--border-strong);
+      border: 1.5px solid var(--border-strong);
       background: var(--bg);
       color: var(--text);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       transition: transform 0.1s ease, opacity 0.14s ease, background 0.14s ease;
     }
 
     .dp-btn:active:not(:disabled) { transform: scale(0.97); }
-    .dp-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .dp-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
     .dp-btn.is-primary {
-      min-height: 50px;
-      font-size: 14.5px;
       background: var(--accent);
       color: var(--accent-text);
-      border-color: var(--accent-dark);
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+      border-color: var(--accent);
     }
 
-    .dp-btn.is-primary:hover:not(:disabled) { background: var(--accent-dark); }
+    .dp-btn.is-primary:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
 
     .dp-btn.is-danger {
-      border-color: var(--danger);
+      border-color: #d97a7a;
       color: var(--danger);
+      background: var(--bg);
     }
 
     .dp-btn.is-confirm {
       background: var(--accent);
       color: var(--accent-text);
-      border-color: var(--accent-dark);
+      border-color: var(--accent);
     }
 
-    .dp-btn.is-confirm:hover:not(:disabled) { background: var(--accent-dark); }
+    .dp-btn.is-confirm:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
 
     .dp-play-icon {
       width: 15px;
@@ -552,6 +525,53 @@
 
     .dp-hidden { display: none !important; }
 
+    /* Popup Log Toast (화면 중앙 배치) */
+    .dp-toast-layer {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(calc(100% - 40px), 360px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 80;
+    }
+
+    .dp-toast {
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(24, 43, 36, 0.92);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+      max-width: 100%;
+      text-align: center;
+      animation: dpToastPop 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .dp-toast.is-ok {
+      background: #10b981;
+      color: #ffffff;
+    }
+
+    .dp-toast.is-danger {
+      background: #e14d4d;
+      color: #ffffff;
+    }
+
+    @keyframes dpToastPop {
+      0% { opacity: 0; transform: scale(0.92); }
+      14% { opacity: 1; transform: scale(1); }
+      80% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.96); }
+    }
+
+    /* Screen Flash */
     .dp-flash {
       position: fixed;
       inset: 0;
@@ -560,20 +580,21 @@
       z-index: 50;
     }
 
-    .dp-flash.is-ok { background: var(--ok-soft); animation: dpFlash 0.35s ease-out forwards; }
-    .dp-flash.is-danger { background: var(--danger-soft); animation: dpFlash 0.35s ease-out forwards; }
+    .dp-flash.is-ok { background: var(--ok-soft); animation: dpFlash 0.4s ease-out forwards; }
+    .dp-flash.is-danger { background: var(--danger-soft); animation: dpFlash 0.4s ease-out forwards; }
 
     @keyframes dpFlash {
       0% { opacity: 1; }
       100% { opacity: 0; }
     }
 
+    /* Result Modal (첨부 이미지 기반) */
     .dp-modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(12, 34, 27, 0.45);
-      backdrop-filter: blur(3px);
-      -webkit-backdrop-filter: blur(3px);
+      background: rgba(12, 24, 20, 0.42);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -589,39 +610,91 @@
 
     .dp-modal-card {
       width: 100%;
-      max-width: 340px;
+      max-width: 348px;
       background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 22px 18px 18px;
+      border-radius: 26px;
+      padding: 28px 22px 22px;
       text-align: center;
-      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.24);
+      box-shadow: 0 22px 48px rgba(10, 28, 22, 0.22);
       animation: dpModalIn 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      align-items: center;
     }
 
     @keyframes dpModalIn {
-      from { opacity: 0; transform: scale(0.86) translateY(12px); }
+      from { opacity: 0; transform: scale(0.88) translateY(12px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
+    .dp-result-icon-wrap {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .dp-result-icon-wrap.is-win {
+      background: #d8f8e8;
+    }
+
+    .dp-result-icon-wrap.is-lose {
+      background: #fde8e8;
+    }
+
+    .dp-result-icon-wrap.is-tie {
+      background: var(--surface-2);
+    }
+
+    .dp-modal-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .dp-modal-delta {
+      margin: 4px 0 20px;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+
+    .dp-modal-delta.is-ok { color: var(--ok); }
+    .dp-modal-delta.is-danger { color: var(--danger); }
+    .dp-modal-delta.is-tie { color: var(--text-secondary); }
+
+    .dp-hand-summary-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 20px;
+    }
+
     .dp-hand-summary {
-      padding: 4px 2px;
+      padding: 12px 2px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 12.5px;
+      gap: 10px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--text-secondary);
+    }
+
+    .dp-hand-summary + .dp-hand-summary {
+      border-top: 1px solid var(--border);
     }
 
     .dp-hand-summary-left {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       min-width: 0;
     }
 
@@ -632,57 +705,32 @@
     }
 
     .dp-delta-badge {
-      font-size: 12.5px;
-      font-weight: 900;
+      font-size: 14px;
+      font-weight: 800;
       white-space: nowrap;
     }
 
     .dp-delta-badge.is-ok { color: var(--ok); }
     .dp-delta-badge.is-danger { color: var(--danger); }
 
-    .dp-result-icon-wrap {
-      width: 60px;
-      height: 60px;
-      margin: 2px auto 0;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .dp-result-icon-wrap.is-win {
-      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.1) 72%, transparent 100%);
-    }
-
-    .dp-result-icon-wrap.is-lose {
-      background: radial-gradient(circle, rgba(220, 38, 38, 0.18) 0%, rgba(220, 38, 38, 0.04) 72%, transparent 100%);
-    }
-
-    .dp-result-icon-wrap.is-tie {
-      background: var(--surface-2);
-    }
-
-    .dp-modal-title {
-      margin: 0;
-      font-size: 21px;
-      font-weight: 900;
-      color: var(--text);
-    }
-
     .dp-modal-actions {
+      width: 100%;
       display: grid;
-      grid-template-columns: 1fr 1.25fr;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 4px;
     }
 
     .dp-modal-btn {
-      min-height: 46px;
-      border-radius: var(--radius-md);
-      font-size: 14px;
+      min-height: 48px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.14s ease;
     }
+
+    .dp-modal-btn:active { transform: scale(0.97); }
 
     .dp-modal-btn.home {
       background: var(--bg);
@@ -693,12 +741,13 @@
     .dp-modal-btn.retry {
       background: var(--accent);
       color: var(--accent-text);
-      border: 1px solid var(--accent-dark);
+      border: 1px solid var(--accent);
     }
   </style>
 </head>
 <body>
   <main id="drawPokerRoot" class="dp-page"></main>
+  <div id="drawPokerToastLayer" class="dp-toast-layer" aria-live="polite"></div>
   <div id="drawPokerFlash" class="dp-flash"></div>
 
   <script>
@@ -711,8 +760,25 @@
     const FIXED_BLUFF_CHANCE = 0.32;
     const STAKE = { fee: 10, betUnit: 20 };
 
-    const DONUT_R = 19;
+    const DONUT_R = 23;
     const DONUT_CIRC = 2 * Math.PI * DONUT_R;
+
+    // 심플한 단색 칩 아이콘 (보유 칩 및 팟 전용)
+    const CHIP_ICON_SVG = `
+      <svg class="dp-chip-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <circle cx="12" cy="12" r="6.8" fill="none" stroke="var(--bg)" stroke-width="1.8" stroke-dasharray="3.2 2.4"/>
+        <circle cx="12" cy="12" r="4" fill="none" stroke="var(--bg)" stroke-width="1.3"/>
+      </svg>
+    `;
+
+    const CHIP_ICON_LG_SVG = `
+      <svg class="dp-chip-icon is-lg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <circle cx="12" cy="12" r="6.8" fill="none" stroke="var(--surface-soft)" stroke-width="1.8" stroke-dasharray="3.2 2.4"/>
+        <circle cx="12" cy="12" r="4" fill="none" stroke="var(--surface-soft)" stroke-width="1.3"/>
+      </svg>
+    `;
 
     const SUITS = [
       { id: "S", sym: "♠", red: false },
@@ -722,12 +788,17 @@
     ];
     const RANKS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
 
+    // 참고 이미지 기반 카드 뒷면 (NEXT 텍스트 제거)
     const CARD_BACK_SVG = `
-      <svg class="dp-card-back-svg" viewBox="0 0 64 90" preserveAspectRatio="xMidYMid meet" fill="none" aria-hidden="true">
-        <rect x="0" y="0" width="64" height="90" rx="8" fill="#77a283"/>
-        <rect x="4" y="4" width="56" height="82" rx="6" fill="#6b9677" stroke="#8eb699" stroke-width="1.5"/>
-        <polygon points="32,16 51,45 32,74 13,45" fill="none" stroke="#8ab295" stroke-width="1.6"/>
-        <polygon points="32,30 42,45 32,60 22,45" fill="#92b99d"/>
+      <svg class="dp-card-back-svg" viewBox="0 0 64 91" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <pattern id="dpCardPattern" width="8" height="8" patternUnits="userSpaceOnUse">
+            <path d="M2 2L6 6M6 2L2 6" stroke="#c3e3d4" stroke-width="1.15" stroke-linecap="round"/>
+          </pattern>
+        </defs>
+        <rect x="0" y="0" width="64" height="91" rx="8" fill="#ffffff"/>
+        <rect x="4" y="4" width="56" height="83" rx="6" fill="#eff8f3" stroke="#96cbb3" stroke-width="1.6"/>
+        <rect x="6.8" y="6.8" width="50.4" height="77.4" rx="4.2" fill="url(#dpCardPattern)" stroke="#96cbb3" stroke-width="1.1"/>
       </svg>
     `;
 
@@ -823,6 +894,7 @@
 
     function mountDrawPokerGame(rootEl, hooks = {}) {
       const flashEl = document.getElementById("drawPokerFlash");
+      const toastLayerEl = document.getElementById("drawPokerToastLayer");
 
       let playerChips = STARTING_CHIPS;
       let oppChips = STARTING_CHIPS;
@@ -840,7 +912,6 @@
       let holdMask = [false, false, false, false, false];
       let playerDrawCount = 0;
       let oppDrawCount = 0;
-      let hasDrawnThisHand = false;
       let oppBluffed = false;
 
       let phase = "setup";
@@ -854,7 +925,6 @@
       let ignoringPopState = false;
       let actionLocked = false;
 
-      let actionLogs = [];
       let countdownInterval = null;
       let timers = new Set();
 
@@ -878,6 +948,23 @@
         stopTimer();
         timers.forEach((id) => window.clearTimeout(id));
         timers.clear();
+      };
+
+      const clearToasts = () => {
+        if (toastLayerEl) toastLayerEl.innerHTML = "";
+      };
+
+      const showToast = (text, tone = "", durationMs = 1800) => {
+        if (!toastLayerEl) return;
+        const el = document.createElement("div");
+        el.className = `dp-toast${tone ? ` is-${tone}` : ""}`;
+        el.style.animationDuration = `${durationMs}ms`;
+        el.textContent = text;
+        toastLayerEl.innerHTML = "";
+        toastLayerEl.appendChild(el);
+        schedule(() => {
+          if (el.parentNode) el.remove();
+        }, durationMs + 50);
       };
 
       const triggerFlash = (type) => {
@@ -914,7 +1001,7 @@
             </h2>
             <ul class="dp-rule-list">
               <li>참가비 투입 후 1차 베팅 → 카드 홀드/교체 → 2차 베팅 순으로 진행합니다.</li>
-              <li>교체 단계에서 유지할 카드(녹색 HOLD)를 누르면 나머지가 교체됩니다.</li>
+              <li>교체 단계에서 유지할 카드(HOLD)를 누르면 나머지가 교체됩니다.</li>
               <li>제한시간 20초 초과 시 체크/콜 또는 선택 확정으로 처리됩니다.</li>
             </ul>
           </section>
@@ -928,82 +1015,74 @@
         </section>
 
         <section class="dp-screen dp-play dp-hidden" id="dpPlayView">
-          <header class="dp-hud">
-            <div class="dp-hud-stat">
-              <span class="dp-hud-label">내 칩</span>
-              <span class="dp-hud-val" id="dpPlayerChips">300</span>
-            </div>
-            <div class="dp-hud-stat">
-              <span class="dp-hud-label">손익</span>
-              <span class="dp-hud-val" id="dpNetChips">0</span>
-            </div>
-            <div class="dp-hud-stat">
-              <span class="dp-hud-label">상대방</span>
-              <span class="dp-hud-val" id="dpOppChips">300</span>
-            </div>
-          </header>
-
           <div class="dp-zone">
             <div class="dp-zone-head">
-              <span>상대방</span>
-              <span class="dp-zone-meta" id="dpOppInfo"></span>
-              <span class="dp-tag dp-hidden" id="dpOppTag">블러핑</span>
+              <div class="dp-zone-left">
+                <span class="dp-player-name">상대방</span>
+                <span class="dp-chip-inline">${CHIP_ICON_SVG}<span id="dpOppChips">300</span></span>
+                <span class="dp-net-badge dp-hidden" id="dpOppNetChips">0</span>
+              </div>
+              <div class="dp-zone-right">
+                <span class="dp-tag dp-hidden" id="dpOppTag">블러핑</span>
+                <span class="dp-hand-badge dp-hidden" id="dpOppInfo">-</span>
+              </div>
             </div>
             <div class="dp-hand" id="dpOppHand"></div>
           </div>
 
-          <div class="dp-center-split">
-            <div class="dp-pot-panel">
-              <span class="dp-contrib-pill" id="dpOppContrib">상대방 0칩 투입</span>
-              <div class="dp-pot-frame" id="dpPotText">팟 0칩</div>
-              <span class="dp-contrib-pill" id="dpPlayerContrib">나 0칩 투입</span>
+          <div class="dp-center-area">
+            <div class="dp-contrib-pill" id="dpOppContrib">상대방 0 투입</div>
+
+            <div class="dp-pot-row">
+              <div class="dp-pot-frame" id="dpPotFrame">
+                ${CHIP_ICON_LG_SVG}
+                <span id="dpPotText">팟 0</span>
+              </div>
+              <div class="dp-donut-wrap" aria-label="남은 시간">
+                <svg class="dp-donut-svg" viewBox="0 0 60 60">
+                  <circle class="dp-donut-track" cx="30" cy="30" r="${DONUT_R}"></circle>
+                  <circle class="dp-donut-fill" id="dpDonutFill" cx="30" cy="30" r="${DONUT_R}"
+                    stroke-dasharray="${DONUT_CIRC.toFixed(2)}" stroke-dashoffset="0"></circle>
+                </svg>
+                <span class="dp-donut-text" id="dpDonutText">${TURN_LIMIT_SEC}</span>
+              </div>
             </div>
 
-            <div class="dp-info-panel">
-              <div class="dp-info-top">
-                <span class="dp-info-label">진행상황</span>
-                <div class="dp-donut-wrap" aria-label="남은 시간">
-                  <svg class="dp-donut-svg" viewBox="0 0 48 48">
-                    <circle class="dp-donut-track" cx="24" cy="24" r="${DONUT_R}"></circle>
-                    <circle class="dp-donut-fill" id="dpDonutFill" cx="24" cy="24" r="${DONUT_R}"
-                      stroke-dasharray="${DONUT_CIRC.toFixed(2)}" stroke-dashoffset="0"></circle>
-                  </svg>
-                  <span class="dp-donut-text" id="dpDonutText">${TURN_LIMIT_SEC}</span>
-                </div>
-              </div>
-              <div class="dp-log-list" id="dpLogList"></div>
-            </div>
+            <div class="dp-contrib-pill" id="dpPlayerContrib">나 0 투입</div>
           </div>
 
           <div class="dp-zone">
             <div class="dp-zone-head">
-              <span>나</span>
-              <span class="dp-zone-meta" id="dpPlayerHandName">-</span>
-              <span class="dp-tag dp-hidden" id="dpHoldCountTag">HOLD 0장</span>
+              <div class="dp-zone-left">
+                <span class="dp-player-name">나</span>
+                <span class="dp-chip-inline">${CHIP_ICON_SVG}<span id="dpPlayerChips">300</span></span>
+                <span class="dp-net-badge dp-hidden" id="dpNetChips">0</span>
+              </div>
+              <div class="dp-zone-right">
+                <span class="dp-tag dp-hidden" id="dpHoldCountTag">HOLD 0장</span>
+                <span class="dp-hand-badge" id="dpPlayerHandName">-</span>
+              </div>
             </div>
             <div class="dp-hand" id="dpPlayerHand"></div>
           </div>
 
-          <div class="dp-footer-notes">
-            <div class="dp-status" id="dpStatus"></div>
-            <div class="dp-draw-note" id="dpDrawNote"></div>
-          </div>
+          <div class="dp-actions-wrap">
+            <div class="dp-actions" id="dpBetActions">
+              <button type="button" class="dp-btn is-danger" id="dpFoldBtn">폴드</button>
+              <button type="button" class="dp-btn" id="dpCallBtn">체크</button>
+              <button type="button" class="dp-btn is-primary" id="dpRaiseBtn">레이즈 +${STAKE.betUnit}</button>
+            </div>
 
-          <div class="dp-actions" id="dpBetActions">
-            <button type="button" class="dp-btn is-danger" id="dpFoldBtn">폴드</button>
-            <button type="button" class="dp-btn" id="dpCallBtn">체크</button>
-            <button type="button" class="dp-btn is-primary" id="dpRaiseBtn">레이즈</button>
-          </div>
+            <div class="dp-actions dp-hidden" id="dpDrawActions">
+              <button type="button" class="dp-btn" id="dpClearHoldBtn">선택 해제</button>
+              <button type="button" class="dp-btn" id="dpDrawAllBtn">전체 교체</button>
+              <button type="button" class="dp-btn is-confirm" id="dpConfirmHoldBtn">선택 확정</button>
+            </div>
 
-          <div class="dp-actions" id="dpDrawActions">
-            <button type="button" class="dp-btn" id="dpClearHoldBtn">선택 해제</button>
-            <button type="button" class="dp-btn" id="dpDrawAllBtn">전체 교체</button>
-            <button type="button" class="dp-btn is-confirm" id="dpConfirmHoldBtn">선택 확정</button>
-          </div>
-
-          <div class="dp-actions two-col dp-hidden" id="dpNextActions">
-            <button type="button" class="dp-btn" id="dpSetupBtn">인트로</button>
-            <button type="button" class="dp-btn is-primary" id="dpNextHandBtn">다음 핸드</button>
+            <div class="dp-actions two-col dp-hidden" id="dpNextActions">
+              <button type="button" class="dp-btn" id="dpSetupBtn">인트로</button>
+              <button type="button" class="dp-btn is-primary" id="dpNextHandBtn">다음 핸드</button>
+            </div>
           </div>
         </section>
 
@@ -1013,6 +1092,7 @@
       const playerChipsEl = rootEl.querySelector("#dpPlayerChips");
       const netChipsEl = rootEl.querySelector("#dpNetChips");
       const oppChipsEl = rootEl.querySelector("#dpOppChips");
+      const oppNetChipsEl = rootEl.querySelector("#dpOppNetChips");
       const setupView = rootEl.querySelector("#dpSetupView");
       const playView = rootEl.querySelector("#dpPlayView");
       const modalSlot = rootEl.querySelector("#dpModalSlot");
@@ -1029,9 +1109,6 @@
       const playerContribEl = rootEl.querySelector("#dpPlayerContrib");
       const donutFillEl = rootEl.querySelector("#dpDonutFill");
       const donutTextEl = rootEl.querySelector("#dpDonutText");
-      const logListEl = rootEl.querySelector("#dpLogList");
-      const statusEl = rootEl.querySelector("#dpStatus");
-      const drawNoteEl = rootEl.querySelector("#dpDrawNote");
 
       const betActionsEl = rootEl.querySelector("#dpBetActions");
       const drawActionsEl = rootEl.querySelector("#dpDrawActions");
@@ -1045,19 +1122,6 @@
       const setupBtn = rootEl.querySelector("#dpSetupBtn");
       const nextHandBtn = rootEl.querySelector("#dpNextHandBtn");
 
-      const renderLogs = () => {
-        logListEl.innerHTML = actionLogs
-          .slice(-10)
-          .map((item) => `<div class="dp-log-item${item.tone ? ` is-${item.tone}` : ""}">${item.text}</div>`)
-          .join("");
-        logListEl.scrollTop = logListEl.scrollHeight;
-      };
-
-      const pushLog = (text, tone = "") => {
-        actionLogs.push({ text, tone });
-        renderLogs();
-      };
-
       const buildDeck = () => {
         const cards = [];
         for (const s of SUITS) {
@@ -1068,13 +1132,6 @@
           [cards[i], cards[j]] = [cards[j], cards[i]];
         }
         return cards;
-      };
-
-      const setStatus = (msg, tone = "") => {
-        statusEl.textContent = msg;
-        statusEl.classList.remove("is-ok", "is-danger");
-        if (tone === "ok") statusEl.classList.add("is-ok");
-        if (tone === "danger") statusEl.classList.add("is-danger");
       };
 
       const addPlayerBet = (amount) => {
@@ -1112,63 +1169,73 @@
         closeResultModal();
 
         const title = outcome === "player"
-          ? (isMatchOver ? "최종 승리!" : "승리!")
+          ? (isMatchOver ? "최종 승리" : "승리")
           : outcome === "opp"
             ? (isMatchOver ? "최종 패배" : "패배")
             : "무승부";
 
         const wrapClass = outcome === "player" ? "is-win" : (outcome === "opp" ? "is-lose" : "is-tie");
+        const deltaClass = outcome === "player" ? "is-ok" : (outcome === "opp" ? "is-danger" : "is-tie");
         const oppBadgeClass = oppDelta > 0 ? "is-ok" : (oppDelta < 0 ? "is-danger" : "");
         const playerBadgeClass = playerDelta > 0 ? "is-ok" : (playerDelta < 0 ? "is-danger" : "");
 
         const iconSvg = outcome === "player"
           ? `
-            <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
-              <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
-              <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
-              <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
-              <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.5"/>
+              <path d="M8.5 12.2l2.4 2.4 4.8-5.1"/>
             </svg>
           `
           : outcome === "opp"
             ? `
-              <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
-                <circle cx="32" cy="32" r="22" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.5"/>
-                <path d="M23 23l18 18M41 23L23 41" stroke="#DC2626" stroke-width="3.5" stroke-linecap="round"/>
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#e14d4d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9.5"/>
+                <path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/>
               </svg>
             `
             : `
-              <svg width="40" height="40" viewBox="0 0 64 64" fill="none">
-                <circle cx="32" cy="32" r="22" fill="#D8F1E6" stroke="#059669" stroke-width="2.5"/>
-                <path d="M21 28h22M21 37h22" stroke="#059669" stroke-width="3.5" stroke-linecap="round"/>
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9.5"/>
+                <path d="M8.5 10.2h7M8.5 13.8h7"/>
               </svg>
             `;
 
+        const myRow = `
+          <div class="dp-hand-summary">
+            <span class="dp-hand-summary-left">
+              <span>내 패</span>
+              <strong>${playerHandName}</strong>
+            </span>
+            <span class="dp-delta-badge ${playerBadgeClass}">${formatSigned(playerDelta)}칩</span>
+          </div>
+        `;
+
+        const oppRow = `
+          <div class="dp-hand-summary">
+            <span class="dp-hand-summary-left">
+              <span>상대방 패</span>
+              <strong>${oppHandName}</strong>
+            </span>
+            <span class="dp-delta-badge ${oppBadgeClass}">${formatSigned(oppDelta)}칩</span>
+          </div>
+        `;
+
+        // 승리 시 내 패 위, 패배 시 상대방 패 위
+        const rowsHtml = outcome === "opp" ? (oppRow + myRow) : (myRow + oppRow);
         const primaryBtnLabel = isMatchOver ? "옵션 선택" : "다음 핸드";
 
         modalSlot.innerHTML = `
           <div class="dp-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dpModalTitle">
             <div class="dp-modal-card">
-              <div class="dp-hand-summary">
-                <span class="dp-hand-summary-left">
-                  <span>상대방 패</span>
-                  <strong>${oppHandName}</strong>
-                </span>
-                <span class="dp-delta-badge ${oppBadgeClass}">${formatSigned(oppDelta)}칩</span>
-              </div>
-
               <div class="dp-result-icon-wrap ${wrapClass}" aria-hidden="true">
                 ${iconSvg}
               </div>
 
               <h2 id="dpModalTitle" class="dp-modal-title">${title}</h2>
+              <div class="dp-modal-delta ${deltaClass}">${formatSigned(playerDelta)}칩</div>
 
-              <div class="dp-hand-summary">
-                <span class="dp-hand-summary-left">
-                  <span>내 패</span>
-                  <strong>${playerHandName}</strong>
-                </span>
-                <span class="dp-delta-badge ${playerBadgeClass}">${formatSigned(playerDelta)}칩</span>
+              <div class="dp-hand-summary-list">
+                ${rowsHtml}
               </div>
 
               <div class="dp-modal-actions">
@@ -1256,19 +1323,27 @@
         });
       };
 
+      const syncNetBadge = (el, net) => {
+        el.classList.toggle("dp-hidden", net === 0);
+        el.textContent = formatSigned(net);
+        el.classList.remove("is-ok", "is-danger");
+        if (net > 0) el.classList.add("is-ok");
+        if (net < 0) el.classList.add("is-danger");
+      };
+
       const syncUI = () => {
         const net = playerChips - STARTING_CHIPS;
+        const oppNet = oppChips - STARTING_CHIPS;
+
         playerChipsEl.textContent = String(playerChips);
         oppChipsEl.textContent = String(oppChips);
-        netChipsEl.textContent = formatSigned(net);
-        netChipsEl.classList.remove("is-ok", "is-danger");
-        if (net > 0) netChipsEl.classList.add("is-ok");
-        if (net < 0) netChipsEl.classList.add("is-danger");
+        syncNetBadge(netChipsEl, net);
+        syncNetBadge(oppNetChipsEl, oppNet);
 
         const toCall = Math.max(0, currentBet - playerRoundBet);
-        potTextEl.textContent = `팟 ${pot}칩`;
-        oppContribEl.textContent = `상대방 ${oppHandInvested}칩 투입`;
-        playerContribEl.textContent = `나 ${playerHandInvested}칩 투입`;
+        potTextEl.textContent = `팟 ${pot}`;
+        oppContribEl.textContent = `상대방 ${oppHandInvested} 투입`;
+        playerContribEl.textContent = `나 ${playerHandInvested} 투입`;
 
         const pEval = evaluateHand(playerHand);
         playerHandNameEl.textContent = playerHand.length === 5 ? pEval.name : "-";
@@ -1278,6 +1353,7 @@
         holdCountTagEl.textContent = `HOLD ${holdCount}장`;
 
         const showOppFaceUp = phase === "showdown";
+        oppInfoEl.classList.toggle("dp-hidden", !showOppFaceUp);
         oppInfoEl.textContent = showOppFaceUp ? evaluateHand(oppHand).name : "";
         oppTagEl.classList.toggle("dp-hidden", !(showOppFaceUp && oppBluffed));
 
@@ -1287,10 +1363,6 @@
           selectable: phase === "draw",
           heldMask: holdMask
         });
-
-        drawNoteEl.textContent = hasDrawnThisHand
-          ? `나 ${playerDrawCount}장 교체 · 상대방 ${oppDrawCount}장 교체`
-          : "";
 
         const isBetPhase = phase === "bet1" || phase === "bet2";
         betActionsEl.classList.toggle("dp-hidden", !isBetPhase);
@@ -1340,8 +1412,7 @@
         }
 
         pot = 0;
-        setStatus(headline, winner === "player" ? "ok" : (winner === "opp" ? "danger" : ""));
-        pushLog(headline, winner === "player" ? "ok" : (winner === "opp" ? "danger" : ""));
+        showToast(headline, winner === "player" ? "ok" : (winner === "opp" ? "danger" : ""), 2200);
         syncUI();
 
         const isMatchOver = playerChips <= 0 || oppChips <= 0;
@@ -1372,7 +1443,7 @@
             oppDelta,
             playerDelta
           });
-        }, 620);
+        }, 1250);
       };
 
       const chooseOppDiscards = () => {
@@ -1443,19 +1514,17 @@
               raisesThisRound += 1;
               oppBluffed = oppBluffed || wantsBluff;
               actionLocked = false;
-              pushLog(`상대방 레이즈 +${paid}칩`);
-              setStatus(`상대방 +${paid}칩 레이즈`);
+              showToast(`상대방 레이즈 +${paid}`, "", 1800);
               syncUI();
               startTurnTimer(() => handlePlayerCall());
               return;
             }
             actionLocked = false;
             phase = nextPhaseAfter;
-            pushLog("상대방 체크");
-            setStatus(nextPhaseAfter === "draw" ? "유지할 카드를 눌러 선택 확정하세요" : "쇼다운 준비 중");
+            showToast(nextPhaseAfter === "draw" ? "상대방 체크 · 카드를 선택하세요" : "상대방 체크 · 쇼다운", "", 1800);
             syncUI();
             if (nextPhaseAfter === "showdown") {
-              schedule(() => resolveShowdown(), 450);
+              schedule(() => resolveShowdown(), 900);
             } else {
               startTurnTimer(() => executeDraw("confirm"));
             }
@@ -1463,7 +1532,6 @@
           }
 
           if (!isStrong && !wantsBluff && toCall > STAKE.betUnit && Math.random() < 0.55) {
-            pushLog("상대방 폴드", "ok");
             finishHand("player", "상대방 폴드");
             return;
           }
@@ -1472,22 +1540,26 @@
           oppBluffed = oppBluffed || wantsBluff;
           actionLocked = false;
           phase = nextPhaseAfter;
-          pushLog(`상대방 콜 +${paid}칩`);
-          setStatus(nextPhaseAfter === "draw" ? "유지할 카드를 눌러 선택 확정하세요" : "쇼다운 준비 중");
+          showToast(
+            nextPhaseAfter === "draw"
+              ? `상대방 콜 +${paid} · 교체할 카드를 고르세요`
+              : `상대방 콜 +${paid} · 쇼다운`,
+            "",
+            1800
+          );
           syncUI();
 
           if (nextPhaseAfter === "showdown") {
-            schedule(() => resolveShowdown(), 450);
+            schedule(() => resolveShowdown(), 900);
           } else {
             startTurnTimer(() => executeDraw("confirm"));
           }
-        }, 650);
+        }, 1050);
       };
 
       const handlePlayerFold = () => {
         if ((phase !== "bet1" && phase !== "bet2") || actionLocked || handEnded) return;
-        pushLog("나 폴드", "danger");
-        finishHand("opp", "내 폴드");
+        finishHand("opp", "나 폴드");
       };
 
       const handlePlayerCall = () => {
@@ -1495,7 +1567,7 @@
         stopTimer();
         const toCall = Math.max(0, currentBet - playerRoundBet);
         const paid = addPlayerBet(toCall);
-        pushLog(toCall === 0 ? "나 체크" : `나 콜 +${paid}칩`);
+        showToast(toCall === 0 ? "나 체크" : `나 콜 +${paid}`, "", 1400);
         syncUI();
 
         if (phase === "bet1") {
@@ -1506,14 +1578,14 @@
             actionLocked = false;
             phase = "draw";
             holdMask = [false, false, false, false, false];
-            setStatus("유지할 카드를 눌러 선택 확정하세요");
+            showToast("유지할 카드(HOLD)를 누르고 선택 확정하세요", "", 2000);
             syncUI();
             startTurnTimer(() => executeDraw("confirm"));
-          }, 360);
+          }, 800);
         } else {
           actionLocked = true;
           syncUI();
-          schedule(() => resolveShowdown(), 450);
+          schedule(() => resolveShowdown(), 900);
         }
       };
 
@@ -1525,7 +1597,7 @@
         const paid = addPlayerBet(toCall + add);
         currentBet = playerRoundBet;
         raisesThisRound += 1;
-        pushLog(`나 레이즈 +${paid}칩`);
+        showToast(`나 레이즈 +${paid}`, "", 1500);
 
         const nextPhase = phase === "bet1" ? "draw" : "showdown";
         runOppBetResponse(nextPhase);
@@ -1564,7 +1636,6 @@
           const oppDiscards = chooseOppDiscards();
           oppDrawCount = oppDiscards.length;
           playerDrawCount = replaced;
-          hasDrawnThisHand = true;
 
           oppDiscards.forEach((idx) => {
             if (deck.length > 0) oppHand[idx] = deck.pop();
@@ -1578,11 +1649,16 @@
           phase = "bet2";
           actionLocked = false;
 
-          pushLog(replaced === 0 ? `선택 확정(0장 교체) · 상대방 ${oppDrawCount}장` : `교체: 나 ${replaced}장 · 상대방 ${oppDrawCount}장`);
-          setStatus("2차 베팅");
+          showToast(
+            replaced === 0
+              ? `선택 확정 · 상대방 ${oppDrawCount}장 교체`
+              : `나 ${replaced}장 · 상대방 ${oppDrawCount}장 교체`,
+            "",
+            2000
+          );
           syncUI();
           startTurnTimer(() => handlePlayerCall());
-        }, 520);
+        }, 850);
       };
 
       const handleClearHold = () => {
@@ -1594,6 +1670,7 @@
       const startHand = ({ resetMatch = false, isRestartFromHub = false } = {}) => {
         closeResultModal();
         clearTimers();
+        clearToasts();
         actionLocked = false;
         handEnded = false;
         currentHandId += 1;
@@ -1615,7 +1692,6 @@
         playView.classList.remove("dp-hidden");
 
         handNumber += 1;
-        actionLogs = [];
         pot = 0;
         playerHandInvested = 0;
         oppHandInvested = 0;
@@ -1633,12 +1709,10 @@
         holdMask = [false, false, false, false, false];
         playerDrawCount = 0;
         oppDrawCount = 0;
-        hasDrawnThisHand = false;
         oppBluffed = false;
         phase = "bet1";
 
-        pushLog(`핸드 #${handNumber} · 참가비 각 ${STAKE.fee}칩`);
-        setStatus(`참가비 ${STAKE.fee}칩 투입 · 1차 베팅`);
+        showToast(`핸드 #${handNumber} · 참가비 각 ${STAKE.fee} 투입`, "", 1900);
         syncUI();
         startTurnTimer(() => handlePlayerCall());
       };
@@ -1646,6 +1720,7 @@
       const showSetup = () => {
         closeResultModal();
         clearTimers();
+        clearToasts();
         actionLocked = false;
         handEnded = true;
         currentHandId += 1;
@@ -1657,6 +1732,7 @@
 
       const onBackToSetup = ({ fromPopState = false } = {}) => {
         clearTimers();
+        clearToasts();
         if (!fromPopState && pushedPlayState) {
           pushedPlayState = false;
           ignoringPopState = true;
@@ -1706,6 +1782,7 @@
         cleanup: () => {
           closeResultModal();
           clearTimers();
+          clearToasts();
           window.removeEventListener("popstate", onPopState);
           window.removeEventListener("message", onHubMessage);
         }
