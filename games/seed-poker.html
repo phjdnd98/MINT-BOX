@@ -7,54 +7,38 @@
   <style>
     :root {
       --bg: #ffffff;
-      --surface: #e8f7f1;
-      --surface-soft: #f2fbf7;
-      --surface-2: #d8f1e6;
-      --text: #14362c;
-      --text-secondary: #2e594c;
-      --text-muted: #628479;
-      --border: #c5e8da;
-      --border-strong: #9fd8c2;
-      --accent: #10b981;
-      --accent-dark: #059669;
-      --accent-soft: #d1fae5;
+      --surface: #ffffff;
+      --surface-soft: #f3f7f5;
+      --text: #1c2824;
+      --text-secondary: #374a43;
+      --text-muted: #6c8079;
+      --border: #dde8e2;
+      --border-strong: #b8d8c8;
+      --accent: #52a67a;
+      --accent-dark: #3d8b62;
+      --accent-soft: #e6f5ed;
       --accent-text: #ffffff;
-      --ok: #059669;
-      --ok-soft: rgba(16, 185, 129, 0.14);
+      --bet-border: #3d8b62;
+      --bet-bg: #eef8f2;
+      --ok: #2e8555;
       --danger: #dc2626;
-      --danger-soft: rgba(220, 38, 38, 0.14);
-      --coin-bg: #fef08a;
-      --coin-border: #eab308;
-      --coin-text: #713f12;
+      --danger-dark: #991b1b;
+      --danger-soft: #fef2f2;
+      --danger-border: #fca5a5;
+      --pot-bg: #fef9c3;
+      --pot-border: #eab308;
+      --pot-text: #713f12;
+      --coin-bg: #f7e68b;
+      --coin-border: #d8bd4b;
+      --coin-text: #59460c;
+      --card-ink: #1e293b;
+      --card-frame: #cbd5e1;
       --radius-sm: 12px;
-      --radius-md: 18px;
-      --radius-lg: 24px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
-    }
-
-    html[data-theme="dark"] {
-      --bg: #111917;
-      --surface: #182622;
-      --surface-soft: #1d2d28;
-      --surface-2: #233832;
-      --text: #eefaf6;
-      --text-secondary: #b7d7cc;
-      --text-muted: #7aa395;
-      --border: #264038;
-      --border-strong: #34594e;
-      --accent: #34d399;
-      --accent-dark: #10b981;
-      --accent-soft: rgba(52, 211, 153, 0.16);
-      --accent-text: #062118;
-      --ok: #34d399;
-      --ok-soft: rgba(52, 211, 153, 0.18);
-      --danger: #f87171;
-      --danger-soft: rgba(248, 113, 113, 0.18);
-      --coin-bg: #fde047;
-      --coin-border: #ca8a04;
-      --coin-text: #422006;
     }
 
     *, *::before, *::after {
@@ -78,14 +62,57 @@
     }
 
     .sp-page {
-      max-width: 560px;
+      max-width: 480px;
+      width: 100%;
       height: 100dvh;
       margin: 0 auto;
-      padding: calc(14px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
+      padding: calc(10px + var(--safe-top)) 10px calc(12px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
       overflow: hidden;
       position: relative;
+      background: var(--bg);
+    }
+
+    @keyframes spFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spPopIn {
+      0% { opacity: 0; transform: scale(0.9) translateY(5px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes spCardFlip {
+      0% { transform: rotateY(80deg) scale(0.94); opacity: 0.25; }
+      100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+    }
+
+    @keyframes spSharedArrive {
+      0% { opacity: 0; transform: translateY(24px) scale(0.78); }
+      65% { opacity: 1; transform: translateY(-2px) scale(1.04); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes spBump {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes spStampIn {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(1.45) rotate(-14deg); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-8deg); }
+    }
+
+    @keyframes spTurnGlow {
+      0%, 100% {
+        box-shadow: inset 0 0 0 1.5px rgba(82, 166, 122, 0.45), 0 0 0 1.5px rgba(82, 166, 122, 0.22);
+      }
+      50% {
+        box-shadow: inset 0 0 0 2px rgba(82, 166, 122, 0.72), 0 0 0 2.5px rgba(82, 166, 122, 0.34);
+      }
     }
 
     /* 메인화면 */
@@ -95,52 +122,23 @@
       flex-direction: column;
       justify-content: center;
       gap: 16px;
+      padding: 0 6px;
       animation: spFadeIn 0.25s ease both;
     }
 
-    @keyframes spFadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes spCardFlipIn {
-      0% { opacity: 0; transform: rotateY(75deg) scale(0.92); }
-      100% { opacity: 1; transform: rotateY(0deg) scale(1); }
-    }
-
-    @keyframes spCoinPulse {
-      0% { transform: scale(1); }
-      45% { transform: scale(1.22); }
-      100% { transform: scale(1); }
-    }
-
-    @keyframes spWinGlow {
-      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
-      100% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
-    }
-
-    .sp-hero-block {
-      text-align: center;
-      padding: 4px 0;
-    }
-
+    .sp-hero-block { text-align: center; }
     .sp-hero-title {
       margin: 0;
-      font-size: clamp(34px, 9vw, 44px);
+      font-size: clamp(32px, 8.5vw, 42px);
       font-weight: 900;
-      letter-spacing: -0.05em;
-      line-height: 1.06;
-      background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.04em;
+      color: var(--accent-dark);
     }
-
     .sp-hero-sub {
-      margin: 7px 0 0;
+      margin: 6px 0 0;
       font-size: 12px;
       font-weight: 800;
-      letter-spacing: 0.28em;
-      text-transform: uppercase;
+      letter-spacing: 0.26em;
       color: var(--text-muted);
     }
 
@@ -153,28 +151,7 @@
       flex-direction: column;
       gap: 10px;
     }
-
-    .sp-section-head {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      margin: 0;
-    }
-
-    .sp-section-icon {
-      width: 17px;
-      height: 17px;
-      flex: 0 0 17px;
-      color: var(--accent-dark);
-    }
-
-    .sp-label {
-      margin: 0;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text);
-    }
-
+    .sp-label { margin: 0; font-size: 13px; font-weight: 800; color: var(--text); }
     .sp-guide-list {
       margin: 0;
       padding: 0 0 0 18px;
@@ -184,178 +161,519 @@
       font-size: 12px;
       font-weight: 600;
       color: var(--text-secondary);
-      line-height: 1.48;
+      line-height: 1.45;
     }
 
-    .sp-guide-list strong {
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    /* 게임 화면: 4방향 테이블 배치 */
+    /* 게임 화면 */
     .sp-play {
       flex: 1;
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      gap: 8px;
-      min-height: 0;
-      position: relative;
-      animation: spFadeIn 0.25s ease both;
-    }
-
-    .sp-seat-top {
-      display: flex;
-      justify-content: center;
-    }
-
-    .sp-mid-row {
-      display: grid;
-      grid-template-columns: 86px 1fr 86px;
-      align-items: center;
-      gap: 8px;
-      min-height: 0;
-    }
-
-    .sp-seat-side {
-      display: flex;
-      justify-content: center;
-    }
-
-    .sp-center-stage {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-    }
-
-    /* 트럼프카드 비율 세로 카드 */
-    .sp-trump-card {
-      width: 72px;
-      aspect-ratio: 5 / 7.3;
-      border-radius: 11px;
-      border: 2px solid var(--accent-dark);
-      background: #ffffff;
-      box-shadow: 0 6px 16px rgba(20, 54, 44, 0.12);
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* 상단 7칸 라운드 진행 바 */
+    .sp-top-hud {
+      display: grid;
+      grid-template-columns: 1fr auto;
       align-items: center;
-      padding: 6px;
-      position: relative;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    html[data-theme="dark"] .sp-trump-card {
-      background: #13221d;
-      border-color: var(--accent);
-    }
-
-    .sp-trump-card.is-back {
-      background: repeating-linear-gradient(
-        135deg,
-        var(--surface-2) 0px,
-        var(--surface-2) 5px,
-        var(--surface) 5px,
-        var(--surface) 10px
-      );
-      border-color: var(--border-strong);
-    }
-
-    .sp-trump-card.is-reveal {
-      animation: spCardFlipIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    .sp-trump-card.is-turn {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.26);
-      transform: translateY(-3px);
-    }
-
-    .sp-trump-card.is-lead {
-      box-shadow: 0 0 0 2px var(--accent-dark), 0 6px 16px rgba(5, 150, 105, 0.18);
-    }
-
-    .sp-trump-card.is-winner {
-      border-color: var(--ok);
-      animation: spWinGlow 0.9s ease-out;
-    }
-
-    .sp-trump-card.is-out {
-      opacity: 0.35;
-      filter: grayscale(0.6);
-    }
-
-    .sp-trump-num {
-      font-size: 26px;
-      font-weight: 900;
-      text-align: center;
-      color: var(--text);
-      line-height: 1;
-    }
-
-    .sp-trump-sub {
-      position: absolute;
-      bottom: 6px;
-      font-size: 9.5px;
+      gap: 10px;
+      width: 100%;
+      padding: 0 4px;
+      font-size: 12px;
       font-weight: 800;
-      text-align: center;
-      color: var(--text-muted);
-      line-height: 1;
+      color: var(--text);
     }
 
-    .sp-seat-wrap {
+    .sp-round-segments {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      width: 100%;
+    }
+
+    .sp-seg {
+      height: 8px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      transition: background-color 0.25s ease;
+    }
+    .sp-seg.is-win { background: var(--accent); }
+    .sp-seg.is-lose { background: var(--danger); }
+    .sp-seg.is-current { box-shadow: inset 0 0 0 1.5px var(--text-muted); }
+
+    /* 상대 3인 */
+    .sp-opponents-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      width: 100%;
+      padding: 6px 6px 4px;
+    }
+
+    .sp-opp-col {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 4px;
+      min-width: 0;
+      width: 100%;
     }
 
-    .sp-seat-meta {
+    .sp-opp-box {
+      width: 100%;
+      min-width: 0;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px 4px 6px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
       gap: 5px;
-      min-height: 24px;
+      position: relative;
+      transition: border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
     }
 
-    /* 연노란색 원 안에 숫자만 */
-    .sp-coin-circle {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--coin-bg);
-      border: 1.5px solid var(--coin-border);
-      color: var(--coin-text);
-      font-size: 11.5px;
+    .sp-opp-box.is-turn {
+      border-color: var(--accent);
+      animation: spTurnGlow 1.5s ease-in-out infinite;
+    }
+
+    .sp-opp-box.is-bet {
+      border-color: var(--bet-border);
+      background: var(--bet-bg);
+    }
+
+    .sp-opp-box.is-winner {
+      border-color: var(--ok);
+      background: var(--accent-soft);
+    }
+
+    .sp-opp-box.is-loser {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .sp-opp-box.is-loser .sp-opp-head,
+    .sp-opp-box.is-loser .sp-order-text {
+      color: var(--danger);
+    }
+
+    .sp-opp-box.is-loser .sp-opp-cards-media {
+      filter: saturate(0.45) brightness(0.95);
+      opacity: 0.72;
+    }
+
+    .sp-opp-box.is-loser .sp-coin-text {
+      opacity: 0.75;
+    }
+
+    .sp-opp-box.is-folded {
+      background: #f5f5f5;
+      border-color: #d4d4d4;
+    }
+
+    .sp-opp-box.is-folded .sp-opp-cards-media,
+    .sp-opp-box.is-folded .sp-opp-head,
+    .sp-opp-box.is-folded .sp-opp-footer {
+      filter: grayscale(1);
+      opacity: 0.55;
+    }
+
+    .sp-fold-stamp {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-8deg);
+      font-size: 11px;
       font-weight: 900;
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1.5px solid var(--danger-border);
+      padding: 2px 9px;
+      border-radius: 6px;
+      pointer-events: none;
+      z-index: 30;
+      white-space: nowrap;
+      filter: none;
+      opacity: 1;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.16);
+    }
+    .sp-fold-stamp.is-animate {
+      animation: spStampIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* 내 카드 위 포기 프레임 (더 큼, 연한 붉은 배경 + 붉은 테두리/글자) */
+    .sp-my-hand-wrap .sp-fold-stamp {
+      font-size: 15px;
+      padding: 6px 16px;
+      border-width: 2px;
+      border-radius: 9px;
+      color: var(--danger);
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.18);
+    }
+
+    .sp-opp-box.is-out {
+      opacity: 0.35;
+      filter: grayscale(0.9);
+    }
+
+    .sp-opp-head {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      line-height: 1;
-      box-shadow: 0 2px 5px rgba(202, 138, 4, 0.22);
-      transition: transform 0.2s ease;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+      white-space: nowrap;
     }
 
-    .sp-coin-circle.is-pulse {
-      animation: spCoinPulse 0.38s ease;
+    .sp-order-text {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--accent-dark);
     }
 
-    /* 아주 심플한 베팅 표시 점 */
-    .sp-bet-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-dark);
-      display: inline-block;
+    .sp-opp-cards {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 62px;
+      width: 100%;
     }
 
-    .sp-score-line {
+    .sp-opp-cards-media {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      max-width: 100%;
+    }
+
+    .sp-opp-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 15px;
+    }
+
+    /* 행동 뱃지 */
+    .sp-action-badge-slot {
+      min-height: 19px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sp-discard-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1.2px solid var(--danger-border);
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .sp-swap-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1.2px solid var(--border-strong);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .sp-badge-anim { animation: spPopIn 0.22s ease both; }
+
+    .sp-discard-badge svg,
+    .sp-swap-badge svg {
+      width: 10px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+
+    .sp-opp-result-below {
       font-size: 10.5px;
       font-weight: 800;
       color: var(--text-secondary);
+      min-height: 14px;
       line-height: 1.1;
       text-align: center;
-      min-height: 12px;
+      white-space: nowrap;
+    }
+
+    /* 팟 프레임 */
+    .sp-pot-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .sp-pot-frame {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: var(--pot-bg);
+      border: 2px solid var(--pot-border);
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--pot-text);
+      box-shadow: 0 3px 10px rgba(234, 179, 8, 0.22);
+    }
+
+    .sp-pot-frame.is-bump { animation: spBump 0.32s ease; }
+
+    /* 중앙 스테이지 */
+    .sp-center-stage-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 152px;
+      width: 100%;
+    }
+
+    .sp-center-area {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: clamp(18px, 6vw, 30px);
+      width: 100%;
+    }
+
+    .sp-center-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sp-center-title { font-size: 13px; font-weight: 800; color: var(--text); line-height: 1; }
+
+    /* 인라인 라운드 결과 카드 */
+    .sp-inline-result {
+      width: 100%;
+      max-width: 310px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(20, 54, 44, 0.08);
+      animation: spPopIn 0.26s ease both;
+    }
+
+    .sp-inline-title-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .sp-inline-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .sp-inline-title.is-win { color: var(--accent-dark); }
+    .sp-inline-title.is-lose { color: var(--danger); }
+
+    .sp-inline-scores-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .sp-inline-score-cell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .sp-inline-score-cell.is-winner {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .sp-inline-score-cell.is-loser {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .sp-inline-score-cell.is-folded {
+      opacity: 0.65;
+      color: var(--text-muted);
+    }
+
+    /* 카드 공통 */
+    .sp-card {
+      position: relative;
+      background: var(--surface);
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .sp-card.is-flip { animation: spCardFlip 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .sp-card.is-pop { animation: spPopIn 0.24s ease both; }
+
+    .sp-card-sm { width: clamp(42px, 11.5vw, 50px); aspect-ratio: 5 / 7; border-radius: 7px; }
+
+    .sp-card-shared-mini {
+      width: clamp(32px, 8.8vw, 38px);
+      aspect-ratio: 5 / 7;
+      border-radius: 6px;
+      border-color: #cbd5e1;
+      background: var(--surface);
+      animation: spSharedArrive 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .sp-card-lg { width: clamp(82px, 21.5vw, 100px); aspect-ratio: 5 / 7; border-radius: 11px; }
+    .sp-card-me { width: clamp(72px, 19vw, 86px); aspect-ratio: 5 / 7; border-radius: 10px; }
+    .sp-card.is-selected {
+      border-color: var(--accent-dark);
+      box-shadow: 0 0 0 2.5px rgba(82, 166, 122, 0.25);
+      transform: translateY(-2px);
+    }
+    .sp-card.is-loser-me {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 2.5px rgba(220, 38, 38, 0.25);
+      filter: saturate(0.45) brightness(0.95);
+      opacity: 0.78;
+    }
+    .sp-card.is-folded-me {
+      opacity: 0.55;
+      filter: grayscale(1);
+    }
+
+    .sp-card-face {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sp-card-face::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid var(--card-frame);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .sp-card-sm .sp-card-face::before,
+    .sp-card-shared-mini .sp-card-face::before { inset: 3px; }
+
+    .sp-corner {
+      position: absolute;
+      font-weight: 800;
+      color: var(--card-ink);
+      line-height: 1;
+      background: var(--surface);
+      padding: 0 2px;
+      z-index: 2;
+    }
+    .sp-card-lg .sp-corner { font-size: 12px; }
+    .sp-card-me .sp-corner { font-size: 11px; }
+    .sp-card-sm .sp-corner { font-size: 7.5px; }
+    .sp-card-shared-mini .sp-corner { display: none; }
+    .sp-corner.tl { top: 3px; left: 3px; }
+    .sp-corner.br { bottom: 3px; right: 3px; }
+
+    .sp-card-center-num { font-weight: 900; color: var(--card-ink); line-height: 1; z-index: 1; }
+    .sp-card-lg .sp-card-center-num { font-size: clamp(28px, 7.8vw, 36px); }
+    .sp-card-me .sp-card-center-num { font-size: clamp(24px, 6.8vw, 30px); }
+    .sp-card-sm .sp-card-center-num { font-size: 17px; }
+    .sp-card-shared-mini .sp-card-center-num { font-size: 13px; color: var(--card-ink); }
+
+    .sp-card.is-back { padding: 4px; background: var(--surface); border: 1.5px solid var(--border-strong); }
+    .sp-card-back-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      background-color: #eef6f1;
+      background-image: repeating-linear-gradient(
+        135deg,
+        rgba(82, 166, 122, 0.28) 0px,
+        rgba(82, 166, 122, 0.28) 3px,
+        transparent 3px,
+        transparent 8px
+      );
+      border: 1px solid #cce3d5;
+    }
+
+    .sp-coin-icon {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--coin-bg);
+      border: 1.5px solid var(--coin-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8.5px;
+      font-weight: 900;
+      color: var(--coin-text);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .sp-coin-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      line-height: 1;
     }
 
     /* 하단 내 영역 */
@@ -363,65 +681,72 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 7px;
+      gap: 5px;
+      width: 100%;
+      padding: 0 4px;
+    }
+
+    .sp-me-head {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .sp-my-hand-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .sp-my-hand-row {
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
       gap: 10px;
+      padding: 2px 0;
+      background: transparent;
+      border: none;
     }
 
-    .sp-my-card-btn {
-      appearance: none;
-      width: 78px;
-      aspect-ratio: 5 / 7.3;
-      border-radius: 12px;
-      border: 2px solid var(--border-strong);
-      background: #ffffff;
-      box-shadow: 0 6px 16px rgba(20, 54, 44, 0.12);
-      padding: 6px;
+    .sp-my-card-btn { appearance: none; padding: 0; background: transparent; border: none; cursor: pointer; }
+    .sp-my-card-btn:disabled { cursor: default; }
+
+    .sp-me-meta-below {
       display: flex;
-      flex-direction: column;
-      justify-content: center;
       align-items: center;
-      cursor: pointer;
+      justify-content: center;
+      gap: 6px;
+      min-height: 22px;
+      flex-wrap: wrap;
+    }
+
+    .sp-me-coin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
       color: var(--text);
-      font-family: inherit;
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background 0.18s ease;
-    }
-
-    html[data-theme="dark"] .sp-my-card-btn {
-      background: #13221d;
-    }
-
-    .sp-my-card-btn.is-selected {
-      border-color: var(--accent-dark);
-      background: var(--accent-soft);
-      transform: translateY(-5px);
-    }
-
-    .sp-my-card-btn.is-winner {
-      border-color: var(--ok);
-      animation: spWinGlow 0.9s ease-out;
-    }
-
-    .sp-my-card-btn:disabled {
-      cursor: default;
     }
 
     .sp-prompt-text {
-      margin: 2px 0 0;
-      font-size: 12.5px;
-      font-weight: 800;
+      margin: 1px 0;
+      font-size: 12px;
+      font-weight: 700;
       color: var(--text-secondary);
       text-align: center;
-      min-height: 18px;
+      min-height: 16px;
     }
-
-    .sp-prompt-text.is-ok { color: var(--ok); }
-    .sp-prompt-text.is-danger { color: var(--danger); }
 
     .sp-choice-row {
       width: 100%;
@@ -432,171 +757,143 @@
 
     .sp-btn {
       appearance: none;
-      min-height: 44px;
+      min-height: 42px;
       border-radius: var(--radius-sm);
-      padding: 10px 12px;
+      padding: 9px 10px;
       font-family: inherit;
       font-size: 13px;
       font-weight: 800;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text);
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      transition: transform 0.12s ease, opacity 0.14s ease, background 0.14s ease;
+      gap: 5px;
     }
-
     .sp-btn:active:not(:disabled) { transform: scale(0.96); }
-    .sp-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .sp-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .sp-btn.is-primary {
       width: 100%;
       background: var(--accent);
       color: var(--accent-text);
       border-color: var(--accent-dark);
-      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.24);
     }
-    .sp-btn.is-primary:hover:not(:disabled) { background: var(--accent-dark); }
+    .sp-btn.is-danger {
+      background: var(--danger);
+      border-color: var(--danger-dark);
+      color: #ffffff;
+    }
+    .sp-btn.is-ghost {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
 
-    /* 순차 행동 팝업 토스트 */
     .sp-action-toast {
       position: fixed;
       left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%) scale(0.9);
-      background: var(--text);
-      color: var(--bg);
-      padding: 10px 18px;
+      top: 46%;
+      transform: translate(-50%, -50%) scale(0.92);
+      background: rgba(28, 40, 36, 0.92);
+      color: #ffffff;
+      padding: 8px 15px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
       z-index: 80;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.2s ease, transform 0.22s ease;
       white-space: nowrap;
     }
-
-    .sp-action-toast.is-show {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
-    }
-
+    .sp-action-toast.is-show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     .sp-hidden { display: none !important; }
 
-    .sp-flash {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      z-index: 50;
-    }
-
-    .sp-flash.is-ok {
-      background: var(--ok-soft);
-      animation: spFlash 0.38s ease-out forwards;
-    }
-
-    @keyframes spFlash {
-      0% { opacity: 1; }
-      100% { opacity: 0; }
-    }
-
+    /* 최종 결과 팝업 */
     .sp-modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(12, 34, 27, 0.45);
-      backdrop-filter: blur(3px);
-      -webkit-backdrop-filter: blur(3px);
+      background: rgba(18, 34, 28, 0.36);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
       z-index: 100;
-      animation: spBackdropIn 0.2s ease both;
     }
-
-    @keyframes spBackdropIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
     .sp-modal-card {
       width: 100%;
       max-width: 340px;
-      background: var(--bg);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 22px 18px 18px;
       text-align: center;
-      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.24);
-      animation: spModalIn 0.26s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+      box-shadow: 0 20px 44px rgba(10, 40, 30, 0.22);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
+      animation: spPopIn 0.24s ease both;
     }
-
-    @keyframes spModalIn {
-      from { opacity: 0; transform: scale(0.88) translateY(10px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
     .sp-result-icon-wrap {
-      width: 60px;
-      height: 60px;
+      width: 64px;
+      height: 64px;
       margin: 0 auto;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-
-    .sp-result-icon-wrap.is-win {
-      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.1) 72%, transparent 100%);
-    }
-
-    .sp-result-icon-wrap.is-lose {
-      background: radial-gradient(circle, rgba(220, 38, 38, 0.18) 0%, rgba(220, 38, 38, 0.04) 72%, transparent 100%);
-    }
-
-    .sp-modal-title { margin: 0; font-size: 21px; font-weight: 900; color: var(--text); }
-    .sp-modal-sub { margin: 0; font-size: 13px; font-weight: 700; color: var(--text-secondary); }
-
-    .sp-modal-row {
-      padding: 4px 2px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
-
-    .sp-modal-row strong { color: var(--text); font-weight: 900; }
-
-    .sp-modal-actions {
+    .sp-result-icon-wrap.is-win { background: radial-gradient(circle, rgba(250, 204, 21, 0.34) 0%, rgba(82, 166, 122, 0.14) 72%, transparent 100%); }
+    .sp-result-icon-wrap.is-lose { background: radial-gradient(circle, rgba(220, 38, 38, 0.2) 0%, rgba(220, 38, 38, 0.04) 72%, transparent 100%); }
+    .sp-modal-title { margin: 0; font-size: 26px; font-weight: 900; letter-spacing: -0.02em; }
+    .sp-modal-title.is-win { color: var(--accent-dark); }
+    .sp-modal-title.is-lose { color: var(--danger); }
+    .sp-rank-list { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+    .sp-rank-row {
       display: grid;
-      grid-template-columns: 1fr 1.25fr;
-      gap: 10px;
-      margin-top: 4px;
+      grid-template-columns: 36px 1fr auto;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      gap: 8px;
     }
+    .sp-rank-row.is-me { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); }
+    .sp-rank-num { text-align: left; font-weight: 900; }
+    .sp-rank-name { text-align: left; }
+    .sp-rank-stat { display: inline-flex; align-items: center; gap: 8px; font-weight: 900; }
+    .sp-rank-wins { font-size: 11.5px; color: var(--text-muted); font-weight: 800; }
+    .sp-rank-row.is-me .sp-rank-wins { color: var(--accent-dark); }
+    .sp-modal-actions { display: grid; grid-template-columns: 1fr 1.15fr; gap: 8px; margin-top: 2px; }
   </style>
 </head>
 <body>
   <main id="seedPokerRoot" class="sp-page"></main>
   <div id="seedPokerToast" class="sp-action-toast" aria-live="polite"></div>
-  <div id="seedPokerFlash" class="sp-flash"></div>
 
   <script>
   (() => {
     "use strict";
 
     const HUB_GAME_ID = "seed-poker";
-    const HOME_URL = "./index.html";
-    const AI_DIFFICULTY = "tactical";
+    const MAX_ROUNDS = 7;
+    const ORDER_LABELS = ["선", "2nd", "3rd", "4th"];
+
+    const ICON_PLAY = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>`;
+    const ICON_CARD_SWAP = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="11" height="15" rx="2"/><path d="M18 8l3 3-3 3"/><path d="M14 11h7"/></svg>`;
+    const ICON_SHARED_SWAP = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>`;
+    const ICON_NEXT = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>`;
+    const ICON_MINI_CARD = `<svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="2" width="12" height="16" rx="2"/></svg>`;
+    const ICON_WIN_INLINE = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3d8b62" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`;
+    const ICON_LOSE_INLINE = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6"/><path d="M9 9l6 6"/></svg>`;
 
     function sendToHub(type, extra = {}) {
       try {
@@ -615,29 +912,57 @@
       return a;
     }
 
-    function mountSeedPokerGame(rootEl, hooks = {}) {
+    function renderCardFaceHTML(num, isMini = false) {
+      if (isMini) return `<div class="sp-card-face"><span class="sp-card-center-num">${num}</span></div>`;
+      return `
+        <div class="sp-card-face">
+          <span class="sp-corner tl">${num}</span>
+          <span class="sp-card-center-num">${num}</span>
+          <span class="sp-corner br">${num}</span>
+        </div>
+      `;
+    }
+
+    function renderCardBackHTML() {
+      return `<div class="sp-card-back-inner"></div>`;
+    }
+
+    function renderActionBadgeHTML(p) {
+      if (!p.actionType) return "";
+      const animCls = p.actionBadgePlayed ? "" : " sp-badge-anim";
+      p.actionBadgePlayed = true;
+      if (p.actionType === "draw" && p.discarded !== null) {
+        return `<span class="sp-discard-badge${animCls}">${ICON_MINI_CARD}<span>${p.discarded} 버림</span></span>`;
+      }
+      if (p.actionType === "swap_shared") {
+        return `<span class="sp-swap-badge${animCls}">공유카드 교체</span>`;
+      }
+      return "";
+    }
+
+    function mountSeedPokerGame(rootEl) {
       const toastEl = document.getElementById("seedPokerToast");
-      const flashEl = document.getElementById("seedPokerFlash");
 
       let round = 1;
-      let centerPool = 8;
+      let roundHistory = [];
       let pot = 0;
       let deck = [];
-      let discardPile = [];
       let sharedCard = 0;
+      let sharedHolderId = null;
       let leadIdx = 0;
       let turnOrder = [];
       let actionCursor = 0;
       let players = [];
       let pendingDrawCard = null;
-      let phase = "action"; // action | bet | reveal | final_wait
+      let phase = "action";
       let roundWinnerId = null;
+      let roundWasSoloWin = false;
       let ended = false;
-      let sessionStartTime = 0;
-      let pushedPlayState = false;
-      let ignoringPopState = false;
+      let matchModalOpened = false;
       let timers = new Set();
       let toastTimer = null;
+      let sharedCardFlipFlag = false;
+      let revealFlipFlag = false;
 
       const schedule = (fn, ms) => {
         const id = window.setTimeout(() => {
@@ -657,50 +982,22 @@
         }
       };
 
-      const showPopup = (text) => {
+      const showPopup = (text, duration = 1050) => {
         if (!toastEl) return;
         toastEl.textContent = text;
         toastEl.classList.add("is-show");
         if (toastTimer) window.clearTimeout(toastTimer);
         toastTimer = window.setTimeout(() => {
           toastEl.classList.remove("is-show");
-        }, 900);
+        }, duration);
       };
 
-      const triggerFlash = () => {
-        if (!flashEl) return;
-        flashEl.classList.remove("is-ok");
-        void flashEl.offsetWidth;
-        flashEl.classList.add("is-ok");
-      };
-
-      const pushPlayHistory = () => {
-        if (!pushedPlayState) {
-          try {
-            window.history.pushState({ seedPokerPlay: true }, "", window.location.href);
-            pushedPlayState = true;
-          } catch {}
-        }
-      };
-
-      const goToHome = () => {
-        clearTimers();
-        sendToHub("HUB_GAME_ENDED", { hasOptions: false, backToOptions: false });
-        sendToHub("HUB_GO_HOME", { target: HOME_URL });
-        sendToHub("HUB_HOME", { target: HOME_URL });
-        if (typeof hooks.onHome === "function") {
-          hooks.onHome();
-          return;
-        }
-        schedule(() => {
-          try {
-            if (window.top && window.top !== window) {
-              window.top.location.href = HOME_URL;
-              return;
-            }
-          } catch {}
-          window.location.href = HOME_URL;
-        }, 60);
+      const bumpPot = () => {
+        const el = rootEl.querySelector("#spPotFrame");
+        if (!el) return;
+        el.classList.remove("is-bump");
+        void el.offsetWidth;
+        el.classList.add("is-bump");
       };
 
       rootEl.innerHTML = `
@@ -709,69 +1006,88 @@
             <h1 class="sp-hero-title">시드포커</h1>
             <p class="sp-hero-sub">SEED POKER</p>
           </div>
-
           <div class="sp-guide-card">
-            <div class="sp-section-head">
-              <svg class="sp-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"/>
-                <line x1="12" y1="10" x2="12" y2="16"/>
-                <circle cx="12" cy="7.2" r="1.1" fill="currentColor" stroke="none"/>
-              </svg>
-              <p class="sp-label">게임 방법</p>
-            </div>
+            <p class="sp-label">게임 방법</p>
             <ul class="sp-guide-list">
-              <li><strong>준비:</strong> 1~15 카드 배분, 인당 코인 4개·중앙 8개(잔여 제외), 공유카드 1장 공개.</li>
-              <li><strong>행동:</strong> 덱에서 1장 뽑아 <strong>카드 바꾸기(버린 카드 공개)</strong> 또는 <strong>공유카드 교체</strong>.</li>
-              <li><strong>전쟁(베팅):</strong> 코인 1개 베팅(중앙 2개 남으면 2개, 1개만 있으면 1개) 또는 포기.</li>
-              <li><strong>승리:</strong> 공개 후 <strong>최저 숫자</strong> 플레이어에게 공유카드 합산, 최고 합계 승리(동점 시 선베팅 우선).</li>
+              <li><strong>라운드:</strong> 총 7라운드. 1~6라운드는 기본 코인 1개, 7라운드는 2개가 팟에 깔립니다.</li>
+              <li><strong>행동:</strong> 덱에서 1장을 뽑아 <strong>내 카드 교체</strong>(버린 카드 공개) 또는 <strong>공유카드 교체</strong>(덱 카드 1장을 공유카드 위에 덮기).</li>
+              <li><strong>베팅:</strong> 1~6라운드는 1개, 7라운드는 2개(보유 1개면 1개로 참여 가능) 베팅 또는 포기.</li>
+              <li><strong>승리:</strong> 단독 베팅 시 카드 미공개 자동 승리. 동점 시 선베팅 우선. 다음 라운드 선은 전 라운드 승자.</li>
             </ul>
           </div>
-
           <button type="button" class="sp-btn is-primary" id="spStartBtn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M8 5.5v13l11-6.5-11-6.5z"/>
-            </svg>
-            <span>게임 시작</span>
+            ${ICON_PLAY}<span>시작</span>
           </button>
         </section>
 
         <section class="sp-play sp-hidden" id="spPlayView">
-          <div class="sp-seat-top" id="spSeatTop"></div>
+          <div class="sp-top-hud">
+            <div class="sp-round-segments" id="spRoundSegments"></div>
+            <span id="spRoundText">라운드 1/7</span>
+          </div>
 
-          <div class="sp-mid-row">
-            <div class="sp-seat-side" id="spSeatLeft"></div>
+          <div class="sp-opponents-row">
+            <div class="sp-opp-col" id="spOppCol1"></div>
+            <div class="sp-opp-col" id="spOppCol2"></div>
+            <div class="sp-opp-col" id="spOppCol3"></div>
+          </div>
 
-            <div class="sp-center-stage">
-              <div class="sp-trump-card" id="spSharedCard">
-                <div class="sp-trump-num" id="spSharedVal">?</div>
-                <div class="sp-trump-sub" id="spDiscardVal">버림 -</div>
+          <div class="sp-pot-row">
+            <div class="sp-pot-frame" id="spPotFrame">
+              <span class="sp-coin-icon">C</span>
+              <span id="spPotText">팟 1</span>
+            </div>
+          </div>
+
+          <div class="sp-center-stage-wrap">
+            <div class="sp-center-area" id="spCenterArea">
+              <div class="sp-center-col">
+                <span class="sp-center-title">공유 카드</span>
+                <div class="sp-card sp-card-lg" id="spSharedCard"></div>
               </div>
-              <div class="sp-trump-card is-back" id="spDeckCard">
-                <div class="sp-trump-sub" id="spDeckVal">0장</div>
+              <div class="sp-center-col">
+                <span class="sp-center-title" id="spDeckTitle">덱 (10)</span>
+                <div class="sp-card sp-card-lg is-back">${renderCardBackHTML()}</div>
               </div>
             </div>
 
-            <div class="sp-seat-side" id="spSeatRight"></div>
+            <div class="sp-inline-result sp-hidden" id="spInlineResult">
+              <div class="sp-inline-title-row">
+                <span id="spInlineIcon"></span>
+                <h3 class="sp-inline-title" id="spInlineTitle">승리</h3>
+              </div>
+              <div class="sp-inline-scores-grid" id="spInlineScores"></div>
+              <button type="button" class="sp-btn is-primary" id="spInlineNextBtn">
+                ${ICON_NEXT}<span>다음 라운드</span>
+              </button>
+            </div>
           </div>
 
           <div class="sp-bottom-area">
-            <div class="sp-my-hand-row" id="spMyHandRow"></div>
-            <div class="sp-seat-meta" id="spMeMeta"></div>
-            <div class="sp-score-line" id="spMeScoreLine"></div>
+            <div class="sp-me-head">
+              <span>나</span>
+              <span class="sp-order-text" id="spMeOrder"></span>
+            </div>
+            <div class="sp-my-hand-wrap" id="spMyHandWrap">
+              <div class="sp-my-hand-row" id="spMyHandRow"></div>
+            </div>
+            <div class="sp-me-meta-below" id="spMeMeta"></div>
 
-            <p class="sp-prompt-text" id="spPromptText">행동을 선택하세요</p>
+            <p class="sp-prompt-text" id="spPromptText">내 카드 교체 또는 공유카드 교체를 선택하세요</p>
 
             <div class="sp-choice-row" id="spActionRow">
-              <button type="button" class="sp-btn is-primary" id="spDrawBtn" disabled>카드 바꾸기</button>
-              <button type="button" class="sp-btn" id="spSwapSharedBtn" disabled>공유카드 교체</button>
+              <button type="button" class="sp-btn is-primary" id="spDrawBtn" disabled>
+                ${ICON_CARD_SWAP}<span>내 카드 교체</span>
+              </button>
+              <button type="button" class="sp-btn" id="spSwapSharedBtn" disabled>
+                ${ICON_SHARED_SWAP}<span>공유카드 교체</span>
+              </button>
             </div>
 
             <div class="sp-choice-row sp-hidden" id="spBetRow">
               <button type="button" class="sp-btn is-primary" id="spBetBtn" disabled>베팅 참여</button>
-              <button type="button" class="sp-btn" id="spFoldBtn" disabled>포기</button>
+              <button type="button" class="sp-btn is-danger" id="spFoldBtn" disabled>포기</button>
             </div>
-
-            <button type="button" class="sp-btn is-primary sp-hidden" id="spNextRoundBtn">다음 라운드</button>
           </div>
         </section>
 
@@ -781,74 +1097,184 @@
       const setupView = rootEl.querySelector("#spSetupView");
       const playView = rootEl.querySelector("#spPlayView");
       const startBtn = rootEl.querySelector("#spStartBtn");
-      const seatLeftEl = rootEl.querySelector("#spSeatLeft");
-      const seatTopEl = rootEl.querySelector("#spSeatTop");
-      const seatRightEl = rootEl.querySelector("#spSeatRight");
+      const roundSegmentsEl = rootEl.querySelector("#spRoundSegments");
+      const roundTextEl = rootEl.querySelector("#spRoundText");
+      const oppCols = [
+        null,
+        rootEl.querySelector("#spOppCol1"),
+        rootEl.querySelector("#spOppCol2"),
+        rootEl.querySelector("#spOppCol3")
+      ];
+      const potTextEl = rootEl.querySelector("#spPotText");
+      const centerAreaEl = rootEl.querySelector("#spCenterArea");
+      const inlineResultEl = rootEl.querySelector("#spInlineResult");
+      const inlineIconEl = rootEl.querySelector("#spInlineIcon");
+      const inlineTitleEl = rootEl.querySelector("#spInlineTitle");
+      const inlineScoresEl = rootEl.querySelector("#spInlineScores");
+      const inlineNextBtn = rootEl.querySelector("#spInlineNextBtn");
       const sharedCardEl = rootEl.querySelector("#spSharedCard");
-      const sharedValEl = rootEl.querySelector("#spSharedVal");
-      const discardValEl = rootEl.querySelector("#spDiscardVal");
-      const deckValEl = rootEl.querySelector("#spDeckVal");
-      const meMetaEl = rootEl.querySelector("#spMeMeta");
-      const meScoreLineEl = rootEl.querySelector("#spMeScoreLine");
-      const promptTextEl = rootEl.querySelector("#spPromptText");
+      const deckTitleEl = rootEl.querySelector("#spDeckTitle");
+      const meOrderEl = rootEl.querySelector("#spMeOrder");
+      const myHandWrapEl = rootEl.querySelector("#spMyHandWrap");
       const myHandRowEl = rootEl.querySelector("#spMyHandRow");
+      const meMetaEl = rootEl.querySelector("#spMeMeta");
+      const promptTextEl = rootEl.querySelector("#spPromptText");
       const actionRow = rootEl.querySelector("#spActionRow");
       const betRow = rootEl.querySelector("#spBetRow");
       const drawBtn = rootEl.querySelector("#spDrawBtn");
       const swapSharedBtn = rootEl.querySelector("#spSwapSharedBtn");
       const betBtn = rootEl.querySelector("#spBetBtn");
       const foldBtn = rootEl.querySelector("#spFoldBtn");
-      const nextRoundBtn = rootEl.querySelector("#spNextRoundBtn");
       const modalSlot = rootEl.querySelector("#spModalSlot");
 
-      const closeModal = () => { modalSlot.innerHTML = ""; };
-
-      const setPrompt = (text, tone = "") => {
-        promptTextEl.textContent = text;
-        promptTextEl.classList.remove("is-ok", "is-danger");
-        if (tone === "ok") promptTextEl.classList.add("is-ok");
-        if (tone === "danger") promptTextEl.classList.add("is-danger");
+      const closeModal = () => {
+        modalSlot.innerHTML = "";
+        matchModalOpened = false;
       };
-
+      const getName = (id) => (id === 0 ? "나" : `상대 ${id}`);
       const activePlayers = () => players.filter((p) => !p.eliminated);
+      const getBetCost = (coins) => (round === MAX_ROUNDS ? Math.min(2, coins) : Math.min(1, coins));
 
-      const getBetCost = () => {
-        const myCoins = players[0]?.coins ?? 0;
-        if (centerPool <= 2) return Math.max(1, Math.min(2, myCoins));
-        return Math.min(1, myCoins);
+      const getOrderLabel = (playerId) => {
+        const pos = turnOrder.indexOf(playerId);
+        if (pos === -1) return "";
+        return `· ${ORDER_LABELS[pos] || `${pos + 1}th`}`;
       };
 
-      const openResultModal = (wonMatch, durationSec) => {
-        closeModal();
-        const wrapClass = wonMatch ? "is-win" : "is-lose";
+      const setPrompt = (text) => { promptTextEl.textContent = text; };
+
+      const formatScoreShort = (p) => {
+        if (p.eliminated) return "탈락";
+        if (p.revealed) return `${p.finalScore}점`;
+        if (roundWasSoloWin && roundWinnerId === p.id) return "단독";
+        return "포기";
+      };
+
+      const getKnownDiscards = () => {
+        const set = new Set([sharedCard]);
+        players.forEach((p) => {
+          if (p.discarded !== null && p.discarded !== undefined) set.add(p.discarded);
+        });
+        return set;
+      };
+
+      const estimateSeedBonusEV = (cardVal, curShared, aliveCount) => {
+        const known = getKnownDiscards();
+        const unknownPool = [];
+        for (let n = 1; n <= 15; n += 1) {
+          if (!known.has(n) && n !== cardVal) unknownPool.push(n);
+        }
+        const lowerCount = unknownPool.filter((n) => n < cardVal).length;
+        const total = Math.max(1, unknownPool.length);
+        const pLower = lowerCount / total;
+        const opponents = Math.max(1, aliveCount - 1);
+        const pLowest = Math.pow(1 - pLower, opponents);
+        return pLowest * curShared * 0.85;
+      };
+
+      const evaluateBotEV = (p, cardVal, curShared) => {
+        const alive = activePlayers().length;
+        const seedBonus = estimateSeedBonusEV(cardVal, curShared, alive);
+        const known = getKnownDiscards();
+        let higher = 0;
+        let total = 0;
+        for (let n = 1; n <= 15; n += 1) {
+          if (known.has(n) || n === cardVal) continue;
+          total += 1;
+          if (n > cardVal) higher += 1;
+        }
+        const baseStrength = cardVal + (total > 0 ? (1 - higher / total) * 3.2 : 0);
+        return baseStrength + seedBonus;
+      };
+
+      const decideAiAction = (p) => {
+        if (deck.length <= 1) return "draw";
+        const curEV = evaluateBotEV(p, p.card, sharedCard);
+        const swapBenefit =
+          (p.card >= 12 && sharedCard >= 10 ? 2.2 : 0) +
+          (sharedCard <= 4 && p.card <= 8 ? 1.6 : 0) -
+          (p.card <= 4 && sharedCard >= 11 ? 3.0 : 0);
+        if (swapBenefit >= 1.9 && curEV >= 9.2) return "swap_shared";
+        return "draw";
+      };
+
+      const pickAiDrawKeepAndDrop = (p, drawn) => {
+        const evKeepCurrent = evaluateBotEV(p, p.card, sharedCard);
+        const evKeepDrawn = evaluateBotEV(p, drawn, sharedCard);
+        const lateRoundBias = round >= 5 ? 0.4 : 0;
+        if (evKeepDrawn + lateRoundBias >= evKeepCurrent) {
+          return { keep: drawn, drop: p.card };
+        }
+        return { keep: p.card, drop: drawn };
+      };
+
+      const decideAiBet = (p) => {
+        if (p.coins <= 0) return false;
+        const cost = getBetCost(p.coins);
+        const ev = evaluateBotEV(p, p.card, sharedCard);
+        const remainingRounds = MAX_ROUNDS - round + 1;
+        const seatPos = turnOrder.indexOf(p.id);
+        const activeCount = activePlayers().length;
+        const activeBidders = players.filter((x) => !x.eliminated && x.bet > 0).length;
+        const potOdds = pot / Math.max(1, cost);
+
+        if (round === MAX_ROUNDS) {
+          if (p.coins <= cost) return ev >= 7.8;
+          return ev >= 9.6;
+        }
+        if (p.coins <= 2 && remainingRounds >= 3 && ev < 10.2) return false;
+        if (activeBidders === 0 && seatPos >= activeCount - 1 && ev >= 7.4 && p.coins >= 3) {
+          return Math.random() < 0.48;
+        }
+        const threshold = potOdds >= 2.2 ? 7.6 : potOdds >= 1.5 ? 8.5 : 9.4;
+        if (ev >= threshold + 1.4) return true;
+        if (ev >= threshold) return Math.random() < 0.72;
+        return false;
+      };
+
+      const openMatchResultModal = () => {
+        if (matchModalOpened) return;
+        matchModalOpened = true;
+        const sorted = players.slice().sort((a, b) => b.coins - a.coins || b.wins - a.wins || a.id - b.id);
+        const wonMatch = players[0].coins === sorted[0].coins;
+
         const iconSvg = wonMatch
           ? `<svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/><path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/><rect x="28" y="40" width="8" height="9" fill="#F59E0B"/><rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/></svg>`
           : `<svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.5"/><path d="M23 23l18 18M41 23L23 41" stroke="#DC2626" stroke-width="3.5" stroke-linecap="round"/></svg>`;
 
+        const rankRowsHtml = sorted.map((p, idx) => `
+          <div class="sp-rank-row ${p.id === 0 ? "is-me" : ""}">
+            <span class="sp-rank-num">${idx + 1}위</span>
+            <span class="sp-rank-name">${getName(p.id)}</span>
+            <span class="sp-rank-stat">
+              <span class="sp-rank-wins">${p.wins}승</span>
+              <span class="sp-coin-text"><span class="sp-coin-icon">C</span>${p.coins}</span>
+            </span>
+          </div>
+        `).join("");
+
         modalSlot.innerHTML = `
-          <div class="sp-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="spModalTitle">
+          <div class="sp-modal-backdrop" role="dialog" aria-modal="true">
             <div class="sp-modal-card">
-              <div class="sp-result-icon-wrap ${wrapClass}">${iconSvg}</div>
-              <h2 id="spModalTitle" class="sp-modal-title">${wonMatch ? "대국 승리!" : "대국 패배"}</h2>
-              <p class="sp-modal-sub">${wonMatch ? "최다 코인 달성" : "상대 최다 코인"}</p>
-              <div class="sp-modal-row"><span>내 코인</span><strong>${players[0].coins}개</strong></div>
-              <div class="sp-modal-row"><span>진행 라운드</span><strong>${round}R</strong></div>
-              <div class="sp-modal-row"><span>소요 시간</span><strong>${durationSec}초</strong></div>
+              <div class="sp-result-icon-wrap ${wonMatch ? "is-win" : "is-lose"}">${iconSvg}</div>
+              <h2 class="sp-modal-title ${wonMatch ? "is-win" : "is-lose"}">${wonMatch ? "승리" : "패배"}</h2>
+              <div class="sp-rank-list">${rankRowsHtml}</div>
               <div class="sp-modal-actions">
-                <button type="button" class="sp-btn" id="spModalHome">홈으로</button>
-                <button type="button" class="sp-btn is-primary" id="spModalRetry">다시하기</button>
+                <button type="button" class="sp-btn is-ghost" id="spModalPrev">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                  <span>이전으로</span>
+                </button>
+                <button type="button" class="sp-btn is-primary" id="spModalRetry">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                  <span>다시하기</span>
+                </button>
               </div>
             </div>
           </div>
         `;
-        modalSlot.querySelector("#spModalHome").addEventListener("click", () => {
-          closeModal();
-          goToHome();
-        });
-        modalSlot.querySelector("#spModalRetry").addEventListener("click", () => {
-          closeModal();
-          startGame({ isRestartFromHub: true });
-        });
+
+        modalSlot.querySelector("#spModalPrev").addEventListener("click", () => { showSetup(); });
+        modalSlot.querySelector("#spModalRetry").addEventListener("click", () => { startGame({ isRestartFromHub: true }); });
       };
 
       const buildOrderFrom = (startIdx) => {
@@ -862,20 +1288,27 @@
 
       const setupRound = () => {
         deck = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
-        discardPile = [];
-        pot = 0;
+        pot = round === MAX_ROUNDS ? 2 : 1;
+        sharedHolderId = null;
         pendingDrawCard = null;
         roundWinnerId = null;
+        roundWasSoloWin = false;
+        sharedCardFlipFlag = true;
+        revealFlipFlag = false;
+
         players.forEach((p) => {
           p.card = p.eliminated ? 0 : deck.pop();
+          p.discarded = null;
+          p.actionType = null;
+          p.actionBadgePlayed = false;
           p.bet = 0;
           p.betOrder = null;
           p.folded = p.eliminated;
+          p.foldStampPlayed = false;
           p.revealed = false;
           p.finalScore = 0;
-          p.hasShared = false;
-          p.acted = p.eliminated;
         });
+
         sharedCard = deck.pop();
         if (players[leadIdx].eliminated) {
           const firstAlive = players.find((p) => !p.eliminated);
@@ -884,22 +1317,24 @@
         turnOrder = buildOrderFrom(leadIdx);
         actionCursor = 0;
         phase = "action";
-        setPrompt("카드 바꾸기 또는 공유카드 교체를 선택하세요");
-        showPopup(`R${round} · 선 ${leadIdx === 0 ? "나" : "상대"}`);
+        setPrompt(`라운드 ${round} 시작 · 선: ${getName(leadIdx)}`);
+        showPopup(`라운드 ${round} 시작 (선: ${getName(leadIdx)})`, 1150);
         render();
-        advanceActionTurn();
+        bumpPot();
+        schedule(() => advanceActionTurn(), 1100);
       };
 
       const applyActionChoice = (p, mode, chosenCard = null, discardedCard = null) => {
+        p.actionBadgePlayed = false;
         if (mode === "draw") {
           p.card = chosenCard;
-          discardPile.push(discardedCard);
-        } else {
-          const prevShared = sharedCard;
-          sharedCard = p.card;
-          p.card = prevShared;
+          p.discarded = discardedCard;
+          p.actionType = "draw";
+        } else if (deck.length > 0) {
+          sharedCard = deck.pop();
+          sharedCardFlipFlag = true;
+          p.actionType = "swap_shared";
         }
-        p.acted = true;
       };
 
       const advanceActionTurn = () => {
@@ -907,242 +1342,261 @@
         if (actionCursor >= turnOrder.length) {
           phase = "bet";
           actionCursor = 0;
-          setPrompt(centerPool <= 2 ? "최종 베팅 단계" : "베팅 단계");
-          showPopup("베팅 단계");
+          setPrompt("베팅 단계로 이동합니다");
+          showPopup("베팅 단계", 1050);
           render();
-          advanceBetTurn();
+          schedule(() => advanceBetTurn(), 1000);
           return;
         }
         const pIdx = turnOrder[actionCursor];
         const p = players[pIdx];
         if (pIdx === 0) {
-          setPrompt("카드 바꾸기 또는 공유카드 교체를 선택하세요");
+          setPrompt("내 카드 교체 또는 공유카드 교체를 선택하세요");
           render();
           return;
         }
+        setPrompt(`${getName(pIdx)} 고민 중...`);
+        render();
         schedule(() => {
           if (ended || phase !== "action") return;
-          let label = "공유카드 교체";
-          if (deck.length > 0 && (p.card <= 6 || (AI_DIFFICULTY === "tactical" && sharedCard >= 11 && p.card <= 8))) {
+          const decision = decideAiAction(p);
+          if (decision === "draw" && deck.length > 0) {
             const drawn = deck.pop();
-            const keep = Math.max(p.card, drawn);
-            const drop = Math.min(p.card, drawn);
+            const { keep, drop } = pickAiDrawKeepAndDrop(p, drawn);
             applyActionChoice(p, "draw", keep, drop);
-            label = `카드 교체 (${drop} 버림)`;
+            showPopup(`${getName(pIdx)}: ${drop} 버림`, 1100);
           } else {
             applyActionChoice(p, "swap_shared");
-            label = "공유카드 교체";
+            showPopup(`${getName(pIdx)}: 공유카드 교체`, 1100);
           }
-          showPopup(label);
           actionCursor += 1;
           render();
-          schedule(() => advanceActionTurn(), 520);
-        }, 720);
+          schedule(() => advanceActionTurn(), 1050);
+        }, 950);
       };
 
       const advanceBetTurn = () => {
         if (ended || phase !== "bet") return;
         if (actionCursor >= turnOrder.length) {
-          resolveWar();
+          setPrompt("결과를 공개합니다...");
+          render();
+          schedule(() => resolveWar(), 950);
           return;
         }
         const pIdx = turnOrder[actionCursor];
         const p = players[pIdx];
         if (pIdx === 0) {
-          const cost = getBetCost();
-          setPrompt(`베팅 참여(${cost}) 또는 포기를 선택하세요`);
+          const cost = getBetCost(p.coins);
+          setPrompt(`베팅(${cost}) 또는 포기를 선택하세요`);
           render();
           return;
         }
+        setPrompt(`${getName(pIdx)} 베팅 고민 중...`);
+        render();
         schedule(() => {
           if (ended || phase !== "bet") return;
-          const cost = centerPool <= 2 ? Math.min(2, p.coins) : Math.min(1, p.coins);
-          const wantsBet = p.coins > 0 && (p.card >= 7 || p.card <= 3 || sharedCard >= 10);
-          if (wantsBet && cost > 0) {
+          const cost = getBetCost(p.coins);
+          if (decideAiBet(p) && cost > 0) {
             p.coins -= cost;
             p.bet = cost;
             p.betOrder = actionCursor;
             p.folded = false;
             pot += cost;
-            showPopup(`베팅 ${cost}`);
+            showPopup(`${getName(pIdx)}: 베팅 참여`, 1000);
+            bumpPot();
           } else {
             p.folded = true;
-            showPopup("포기");
+            showPopup(`${getName(pIdx)}: 포기`, 1000);
           }
           actionCursor += 1;
           render();
-          schedule(() => advanceBetTurn(), 480);
-        }, 680);
-      };
-
-      const finishMatch = () => {
-        ended = true;
-        const alive = activePlayers();
-        const maxCoins = Math.max(...players.map((p) => p.coins));
-        const champs = players.filter((p) => p.coins === maxCoins);
-        const wonMatch = champs.some((c) => c.id === 0);
-        const durationSec = Math.max(0, Math.round((performance.now() - sessionStartTime) / 1000));
-        const summary = wonMatch ? `시드포커 승리 (${players[0].coins}개)` : `시드포커 패배 (${players[0].coins}개)`;
-        const detail = `${round}라운드 · 생존 ${alive.length}인`;
-
-        pushPlayHistory();
-        sendToHub("HUB_GAME_ENDED");
-        sendToHub("GAME_RESULT", { payload: { summary, detail, durationSec } });
-        if (typeof hooks.onFinish === "function") hooks.onFinish({ summary, detail, durationSec });
-
-        schedule(() => {
-          if (ended) openResultModal(wonMatch, durationSec);
-        }, 650);
+          schedule(() => advanceBetTurn(), 950);
+        }, 850);
       };
 
       const resolveWar = () => {
+        if (phase === "reveal") return;
         phase = "reveal";
+        revealFlipFlag = true;
         const bidders = players.filter((p) => !p.eliminated && !p.folded && p.bet > 0);
+
         if (bidders.length === 0) {
           roundWinnerId = null;
-          setPrompt("전원 포기 · 승자 없음");
-          showPopup("전원 포기");
-          render();
-          checkEndOrNext();
-          return;
-        }
-        if (bidders.length === 1) {
+          roundWasSoloWin = false;
+          pot = 0;
+          roundHistory[round - 1] = "lose";
+        } else if (bidders.length === 1) {
           const solo = bidders[0];
           solo.coins += pot;
-          const bonus = centerPool > 0 ? 1 : 0;
-          if (bonus) {
-            centerPool -= 1;
-            solo.coins += 1;
-          }
+          solo.wins += 1;
           pot = 0;
           leadIdx = solo.id;
           roundWinnerId = solo.id;
-          const isMe = solo.id === 0;
-          setPrompt(isMe ? "단독 베팅 승리" : "상대 단독 베팅 승리", isMe ? "ok" : "danger");
-          showPopup(isMe ? "단독 승리" : "상대 단독 승리");
-          if (isMe) triggerFlash();
-          render();
-          checkEndOrNext();
-          return;
+          roundWasSoloWin = true;
+          roundHistory[round - 1] = solo.id === 0 ? "win" : "lose";
+        } else {
+          roundWasSoloWin = false;
+          bidders.forEach((p) => { p.revealed = true; });
+          const minCard = Math.min(...bidders.map((p) => p.card));
+          sharedHolderId = bidders.filter((p) => p.card === minCard).sort((a, b) => a.betOrder - b.betOrder)[0].id;
+          bidders.forEach((p) => { p.finalScore = p.card + (p.id === sharedHolderId ? sharedCard : 0); });
+
+          const maxScore = Math.max(...bidders.map((p) => p.finalScore));
+          const winner = bidders.filter((p) => p.finalScore === maxScore).sort((a, b) => a.betOrder - b.betOrder)[0];
+          winner.coins += pot;
+          winner.wins += 1;
+          pot = 0;
+          leadIdx = winner.id;
+          roundWinnerId = winner.id;
+          roundHistory[round - 1] = winner.id === 0 ? "win" : "lose";
+
+          players.forEach((p) => { if (!p.eliminated && p.coins <= 0) p.eliminated = true; });
         }
 
-        bidders.forEach((p) => { p.revealed = true; });
-        const minCard = Math.min(...bidders.map((p) => p.card));
-        const lowestBidders = bidders.filter((p) => p.card === minCard).sort((a, b) => a.betOrder - b.betOrder);
-        const sharedHolder = lowestBidders[0];
-        sharedHolder.hasShared = true;
+        const isMeWin = roundWinnerId === 0;
+        const isFinal = round >= MAX_ROUNDS || activePlayers().length <= 1 || players[0].eliminated;
 
-        bidders.forEach((p) => {
-          p.finalScore = p.card + (p.hasShared ? sharedCard : 0);
-        });
+        inlineIconEl.innerHTML = isMeWin ? ICON_WIN_INLINE : ICON_LOSE_INLINE;
+        inlineTitleEl.textContent = isMeWin ? "승리" : "패배";
+        inlineTitleEl.className = `sp-inline-title ${isMeWin ? "is-win" : "is-lose"}`;
 
-        const maxScore = Math.max(...bidders.map((p) => p.finalScore));
-        const topScorers = bidders.filter((p) => p.finalScore === maxScore).sort((a, b) => a.betOrder - b.betOrder);
-        const winner = topScorers[0];
+        inlineScoresEl.innerHTML = [0, 1, 2, 3].map((id) => {
+          const p = players[id];
+          const isWinnerCell = roundWinnerId === id;
+          const isLoserCell = !p.eliminated && p.revealed && roundWinnerId !== id;
+          const cls = [
+            "sp-inline-score-cell",
+            isWinnerCell ? "is-winner" : "",
+            isLoserCell ? "is-loser" : "",
+            (!isWinnerCell && !isLoserCell) ? "is-folded" : ""
+          ].filter(Boolean).join(" ");
+          return `<div class="${cls}"><span>${getName(id)}</span><strong>${formatScoreShort(p)}</strong></div>`;
+        }).join("");
 
-        winner.coins += pot;
-        const bonus = centerPool > 0 ? 1 : 0;
-        if (bonus) {
-          centerPool -= 1;
-          winner.coins += 1;
-        }
-        pot = 0;
-        leadIdx = winner.id;
-        roundWinnerId = winner.id;
-
-        players.forEach((p) => {
-          if (!p.eliminated && p.coins <= 0) p.eliminated = true;
-        });
-
-        const isMe = winner.id === 0;
-        setPrompt(isMe ? "라운드 승리" : "라운드 패배", isMe ? "ok" : "danger");
-        showPopup(isMe ? "승리" : "패배");
-        if (isMe) triggerFlash();
+        inlineNextBtn.classList.toggle("sp-hidden", isFinal);
+        setPrompt(isFinal ? "게임 종료 · 최종 결과를 집계 중입니다..." : "다음 라운드를 눌러 계속하세요");
         render();
-        checkEndOrNext();
-      };
 
-      const checkEndOrNext = () => {
-        const alive = activePlayers();
-        if (centerPool <= 0 || alive.length <= 1 || players[0].eliminated) {
-          finishMatch();
-          return;
+        if (isFinal) {
+          ended = true;
+          sendToHub("HUB_GAME_ENDED");
+          schedule(() => openMatchResultModal(), 1300);
         }
-        phase = "final_wait";
-        render();
       };
 
-      const getResultFormula = (p) => {
-        if (!p.revealed) return "";
-        const bonus = p.hasShared ? sharedCard : 0;
-        return `=${p.card}+${bonus}`;
-      };
-
-      const renderAiSeat = (container, p, activeIdx) => {
+      const renderAiSeat = (colEl, p, activeIdx) => {
         const isTurn = !p.eliminated && (phase === "action" || phase === "bet") && activeIdx === p.id;
-        const isLead = !p.eliminated && p.id === leadIdx;
-        const isOpen = (phase === "reveal" || phase === "final_wait") && p.revealed;
-        const isWinner = (phase === "reveal" || phase === "final_wait") && roundWinnerId === p.id;
+        const isBet = p.bet > 0 && !p.folded;
+        const isFolded = !p.eliminated && p.folded && (phase === "bet" || phase === "reveal");
+        const isWinner = phase === "reveal" && roundWinnerId === p.id;
+        const isLoser = phase === "reveal" && p.revealed && roundWinnerId !== p.id;
+        const isOpen = phase === "reveal" && p.revealed;
+        const hasShared = phase === "reveal" && sharedHolderId === p.id;
 
-        const cardCls = [
-          "sp-trump-card",
-          isOpen ? "is-reveal" : "is-back",
+        const shouldAnimateStamp = isFolded && !p.foldStampPlayed;
+        if (isFolded) p.foldStampPlayed = true;
+
+        const boxCls = [
+          "sp-opp-box",
           isTurn ? "is-turn" : "",
-          isLead ? "is-lead" : "",
+          isBet && phase !== "reveal" ? "is-bet" : "",
           isWinner ? "is-winner" : "",
+          isLoser ? "is-loser" : "",
+          isFolded ? "is-folded" : "",
           p.eliminated ? "is-out" : ""
         ].filter(Boolean).join(" ");
 
-        const cardInner = isOpen
-          ? `<div class="sp-trump-num">${p.card}</div>`
+        const mainCard = isOpen
+          ? `<div class="sp-card sp-card-sm ${revealFlipFlag ? "is-flip" : ""}">${renderCardFaceHTML(p.card)}</div>`
+          : `<div class="sp-card sp-card-sm is-back">${renderCardBackHTML()}</div>`;
+
+        const sharedMini = hasShared
+          ? `<div class="sp-card sp-card-shared-mini">${renderCardFaceHTML(sharedCard, true)}</div>`
           : "";
 
-        const betDot = p.bet > 0 ? `<span class="sp-bet-dot" title="베팅"></span>` : "";
-        const resultText = getResultFormula(p);
+        const resultBelow = isOpen
+          ? (hasShared ? `합계 ${p.finalScore} (${p.card}+${sharedCard})` : `합계 ${p.finalScore}`)
+          : "";
 
-        container.innerHTML = `
-          <div class="sp-seat-wrap">
-            <div class="${cardCls}">${cardInner}</div>
-            <div class="sp-seat-meta">
-              <span class="sp-coin-circle">${p.coins}</span>
-              ${betDot}
+        colEl.innerHTML = `
+          <div class="${boxCls}">
+            <div class="sp-opp-head">
+              <span>상대 ${p.id}</span>
+              <span class="sp-order-text">${getOrderLabel(p.id)}</span>
             </div>
-            <div class="sp-score-line">${resultText}</div>
+            <div class="sp-opp-cards">
+              <div class="sp-opp-cards-media">
+                ${mainCard}${sharedMini}
+              </div>
+              ${isFolded ? `<div class="sp-fold-stamp ${shouldAnimateStamp ? "is-animate" : ""}">포기</div>` : ""}
+            </div>
+            <div class="sp-opp-footer">
+              <span class="sp-coin-text"><span class="sp-coin-icon">C</span>${p.coins}</span>
+            </div>
           </div>
+          <div class="sp-action-badge-slot">${renderActionBadgeHTML(p)}</div>
+          <div class="sp-opp-result-below">${resultBelow}</div>
         `;
       };
 
+      const renderSegments = () => {
+        let html = "";
+        for (let i = 0; i < MAX_ROUNDS; i += 1) {
+          const state = roundHistory[i];
+          const cls = state === "win" ? "is-win" : state === "lose" ? "is-lose" : (i === round - 1 ? "is-current" : "");
+          html += `<span class="sp-seg ${cls}"></span>`;
+        }
+        roundSegmentsEl.innerHTML = html;
+      };
+
       const render = () => {
-        sharedValEl.textContent = String(sharedCard);
-        discardValEl.textContent = `버림 ${discardPile.length ? discardPile[discardPile.length - 1] : "-"}`;
-        deckValEl.textContent = `${deck.length}장`;
-        sharedCardEl.classList.toggle("is-lead", pot > 0 || centerPool <= 2);
+        renderSegments();
+        roundTextEl.textContent = `라운드 ${round}/${MAX_ROUNDS}`;
+        potTextEl.textContent = `팟 ${pot}`;
+
+        const showResult = phase === "reveal";
+        centerAreaEl.classList.toggle("sp-hidden", showResult);
+        inlineResultEl.classList.toggle("sp-hidden", !showResult);
+
+        if (!showResult) {
+          sharedCardEl.className = `sp-card sp-card-lg${sharedCardFlipFlag ? " is-flip" : ""}`;
+          sharedCardEl.innerHTML = renderCardFaceHTML(sharedCard);
+          sharedCardFlipFlag = false;
+          deckTitleEl.textContent = `덱 (${deck.length})`;
+        }
 
         const activeIdx = turnOrder[actionCursor];
-        renderAiSeat(seatLeftEl, players[1], activeIdx);
-        renderAiSeat(seatTopEl, players[2], activeIdx);
-        renderAiSeat(seatRightEl, players[3], activeIdx);
+        for (let i = 1; i <= 3; i += 1) renderAiSeat(oppCols[i], players[i], activeIdx);
+        revealFlipFlag = false;
 
         const me = players[0];
         const isMyTurn = !me.eliminated && activeIdx === 0;
-        const isWinner = (phase === "reveal" || phase === "final_wait") && roundWinnerId === 0;
+        const isFolded = !me.eliminated && me.folded && (phase === "bet" || phase === "reveal");
+        const isMeLoser = phase === "reveal" && me.revealed && roundWinnerId !== 0;
+        const hasShared = phase === "reveal" && sharedHolderId === 0;
+
+        const shouldAnimateMeStamp = isFolded && !me.foldStampPlayed;
+        if (isFolded) me.foldStampPlayed = true;
+
+        meOrderEl.textContent = me.eliminated ? "" : getOrderLabel(0);
 
         myHandRowEl.innerHTML = "";
         if (me.eliminated) {
-          myHandRowEl.innerHTML = `<div class="sp-my-card-btn is-out" style="cursor:default;"><div class="sp-trump-num">X</div></div>`;
+          myHandRowEl.innerHTML = `<div class="sp-card sp-card-me is-folded-me">${renderCardFaceHTML("X")}</div>`;
         } else if (phase === "action" && pendingDrawCard !== null) {
           [me.card, pendingDrawCard].forEach((c, i) => {
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.className = "sp-my-card-btn is-selected";
-            btn.innerHTML = `<div class="sp-trump-num">${c}</div>`;
+            btn.className = "sp-my-card-btn";
+            btn.innerHTML = `<div class="sp-card sp-card-me is-selected is-pop">${renderCardFaceHTML(c)}</div>`;
             btn.addEventListener("click", () => {
               const other = i === 0 ? pendingDrawCard : me.card;
               applyActionChoice(me, "draw", c, other);
+              showPopup(`${other} 버림`, 1050);
               pendingDrawCard = null;
               actionCursor += 1;
               render();
-              schedule(() => advanceActionTurn(), 400);
+              schedule(() => advanceActionTurn(), 900);
             });
             myHandRowEl.appendChild(btn);
           });
@@ -1150,27 +1604,47 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.disabled = true;
-          btn.className = `sp-my-card-btn ${isMyTurn ? "is-selected" : ""} ${isWinner ? "is-winner" : ""}`;
-          btn.innerHTML = `<div class="sp-trump-num">${me.card}</div>`;
+          btn.className = "sp-my-card-btn";
+          const cls = `sp-card sp-card-me ${isMyTurn ? "is-selected" : ""} ${isMeLoser ? "is-loser-me" : ""} ${isFolded ? "is-folded-me" : ""}`;
+          btn.innerHTML = `<div class="${cls}">${renderCardFaceHTML(me.card)}</div>`;
           myHandRowEl.appendChild(btn);
+
+          if (hasShared) {
+            const mini = document.createElement("div");
+            mini.className = `sp-card sp-card-shared-mini${isMeLoser ? " is-loser-me" : ""}`;
+            mini.innerHTML = renderCardFaceHTML(sharedCard, true);
+            myHandRowEl.appendChild(mini);
+          }
         }
 
-        const meBetDot = me.bet > 0 ? `<span class="sp-bet-dot" title="베팅"></span>` : "";
-        meMetaEl.innerHTML = `<span class="sp-coin-circle">${me.coins}</span>${meBetDot}`;
-        meScoreLineEl.textContent = getResultFormula(me);
+        const oldStamp = myHandWrapEl.querySelector(".sp-fold-stamp");
+        if (oldStamp) oldStamp.remove();
+        if (isFolded) {
+          const stamp = document.createElement("div");
+          stamp.className = `sp-fold-stamp${shouldAnimateMeStamp ? " is-animate" : ""}`;
+          stamp.textContent = "포기";
+          myHandWrapEl.appendChild(stamp);
+        }
 
-        actionRow.classList.toggle("sp-hidden", phase !== "action");
+        meMetaEl.innerHTML = `
+          <span class="sp-me-coin-pill"><span class="sp-coin-icon">C</span>${me.coins} 보유</span>
+          ${renderActionBadgeHTML(me)}
+        `;
+
+        actionRow.classList.toggle("sp-hidden", phase === "bet");
         betRow.classList.toggle("sp-hidden", phase !== "bet");
-        nextRoundBtn.classList.toggle("sp-hidden", phase !== "final_wait");
 
         if (phase === "action") {
           drawBtn.disabled = !isMyTurn || pendingDrawCard !== null || deck.length === 0;
-          swapSharedBtn.disabled = !isMyTurn || pendingDrawCard !== null;
+          swapSharedBtn.disabled = !isMyTurn || pendingDrawCard !== null || deck.length === 0;
         } else if (phase === "bet") {
-          const cost = getBetCost();
+          const cost = getBetCost(me.coins);
           betBtn.textContent = `베팅 (${cost})`;
           betBtn.disabled = !isMyTurn || me.coins <= 0;
           foldBtn.disabled = !isMyTurn;
+        } else {
+          drawBtn.disabled = true;
+          swapSharedBtn.disabled = true;
         }
       };
 
@@ -1178,104 +1652,78 @@
         closeModal();
         clearTimers();
         round = 1;
-        centerPool = 8;
+        roundHistory = [];
         pot = 0;
         leadIdx = 0;
-        roundWinnerId = null;
         ended = false;
-        sessionStartTime = performance.now();
-        players = [
-          { id: 0, coins: 4, card: 0, bet: 0, betOrder: null, folded: false, revealed: false, finalScore: 0, hasShared: false, acted: false, eliminated: false },
-          { id: 1, coins: 4, card: 0, bet: 0, betOrder: null, folded: false, revealed: false, finalScore: 0, hasShared: false, acted: false, eliminated: false },
-          { id: 2, coins: 4, card: 0, bet: 0, betOrder: null, folded: false, revealed: false, finalScore: 0, hasShared: false, acted: false, eliminated: false },
-          { id: 3, coins: 4, card: 0, bet: 0, betOrder: null, folded: false, revealed: false, finalScore: 0, hasShared: false, acted: false, eliminated: false }
-        ];
+        players = [0, 1, 2, 3].map((id) => ({
+          id, coins: 4, wins: 0, card: 0, discarded: null, actionType: null, actionBadgePlayed: false,
+          bet: 0, betOrder: null, folded: false, foldStampPlayed: false, revealed: false, finalScore: 0, eliminated: false
+        }));
 
         setupView.classList.add("sp-hidden");
         playView.classList.remove("sp-hidden");
         setupRound();
-        pushPlayHistory();
-
-        if (!isRestartFromHub) {
-          sendToHub("HUB_GAME_STARTED", { hasOptions: false, backToOptions: false });
-        }
+        if (!isRestartFromHub) sendToHub("HUB_GAME_STARTED", { hasOptions: false, backToOptions: false });
       };
 
-      const showSetup = ({ fromPopState = false } = {}) => {
+      const showSetup = () => {
         closeModal();
         clearTimers();
         ended = false;
         setupView.classList.remove("sp-hidden");
         playView.classList.add("sp-hidden");
-        if (!fromPopState && pushedPlayState) {
-          pushedPlayState = false;
-          ignoringPopState = true;
-          try { window.history.back(); } catch { ignoringPopState = false; }
-          schedule(() => { ignoringPopState = false; }, 120);
-        } else {
-          pushedPlayState = false;
-        }
         sendToHub("HUB_GAME_ENDED", { hasOptions: false, backToOptions: false });
       };
 
       startBtn.addEventListener("click", () => startGame());
+      inlineNextBtn.addEventListener("click", () => {
+        if (!ended) {
+          round += 1;
+          setupRound();
+        }
+      });
 
       drawBtn.addEventListener("click", () => {
         if (phase !== "action" || turnOrder[actionCursor] !== 0 || deck.length === 0) return;
         pendingDrawCard = deck.pop();
-        setPrompt(`뽑은 카드 ${pendingDrawCard} vs 내 카드 ${players[0].card} — 남길 카드를 탭하세요`);
+        setPrompt(`뽑은 ${pendingDrawCard} vs 내 카드 ${players[0].card} — 남길 카드를 탭하세요`);
         render();
       });
 
       swapSharedBtn.addEventListener("click", () => {
-        if (phase !== "action" || turnOrder[actionCursor] !== 0) return;
+        if (phase !== "action" || turnOrder[actionCursor] !== 0 || deck.length === 0) return;
         applyActionChoice(players[0], "swap_shared");
-        showPopup("공유카드 교체");
+        showPopup(`공유카드 교체 (${sharedCard})`, 1050);
         actionCursor += 1;
         render();
-        schedule(() => advanceActionTurn(), 450);
+        schedule(() => advanceActionTurn(), 900);
       });
 
       betBtn.addEventListener("click", () => {
         if (phase !== "bet" || turnOrder[actionCursor] !== 0) return;
         const me = players[0];
-        const cost = getBetCost();
+        const cost = getBetCost(me.coins);
         me.coins -= cost;
         me.bet = cost;
         me.betOrder = actionCursor;
         me.folded = false;
         pot += cost;
-        showPopup(`베팅 ${cost}`);
+        showPopup("베팅 참여", 950);
+        bumpPot();
         actionCursor += 1;
         render();
-        schedule(() => advanceBetTurn(), 450);
+        schedule(() => advanceBetTurn(), 850);
       });
 
       foldBtn.addEventListener("click", () => {
         if (phase !== "bet" || turnOrder[actionCursor] !== 0) return;
         players[0].folded = true;
-        showPopup("포기");
+        showPopup("포기", 950);
         actionCursor += 1;
         render();
-        schedule(() => advanceBetTurn(), 450);
+        schedule(() => advanceBetTurn(), 800);
       });
-
-      nextRoundBtn.addEventListener("click", () => {
-        if (ended) return;
-        round += 1;
-        setupRound();
-      });
-
-      const onPopState = () => {
-        if (ignoringPopState) {
-          ignoringPopState = false;
-          return;
-        }
-        if (pushedPlayState) {
-          pushedPlayState = false;
-          showSetup({ fromPopState: true });
-        }
-      };
 
       const onHubMessage = (event) => {
         const msg = event.data;
@@ -1286,20 +1734,14 @@
           msg.type === "HUB_BACK" ||
           msg.type === "HUB_PREV" ||
           msg.type === "HUB_BACK_TO_SETUP"
-        ) showSetup({ fromPopState: false });
-        else if (msg.type === "HUB_THEME") {
-          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
-        }
+        ) showSetup();
       };
 
-      window.addEventListener("popstate", onPopState);
       window.addEventListener("message", onHubMessage);
-
       return {
         cleanup: () => {
           closeModal();
           clearTimers();
-          window.removeEventListener("popstate", onPopState);
           window.removeEventListener("message", onHubMessage);
         }
       };
@@ -1312,7 +1754,3 @@
   </script>
 </body>
 </html>
-'''
-with open("seed-poker-v4.html", "w", encoding="utf-8") as f:
-    f.write(html)
-print("Saved seed-poker-v4.html, bytes:", len(html.encode("utf-8")))
