@@ -3,29 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>인디언 포커</title>
+  <title>하이-로우</title>
   <style>
     :root {
       --bg: #ffffff;
-      --surface: #f4f7f6;
-      --surface-soft: #f8faf9;
-      --surface-mint: #e6f6f0;
-      --text: #182b25;
-      --text-secondary: #435952;
-      --text-muted: #72857f;
-      --border: #dfe8e4;
-      --border-strong: #c2d6ce;
-      --accent: #3fb885;
-      --accent-dark: #289c6c;
-      --accent-soft: #e0f5ec;
+      --surface: #e8f7f1;
+      --surface-soft: #f2fbf7;
+      --surface-2: #d8f1e6;
+      --text: #14362c;
+      --text-secondary: #2e594c;
+      --text-muted: #628479;
+      --border: #c5e8da;
+      --border-strong: #9fd8c2;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #d1fae5;
       --accent-text: #ffffff;
-      --ok: #109e69;
-      --ok-soft: rgba(16, 158, 105, 0.12);
-      --danger: #d94a3f;
-      --danger-soft: rgba(217, 74, 63, 0.12);
-      --allin-bg: #fcd36a;
-      --allin-border: #eab308;
-      --allin-text: #593b00;
+      --ok: #059669;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.14);
       --radius-sm: 12px;
       --radius-md: 18px;
       --radius-lg: 24px;
@@ -36,14 +35,14 @@
 
     html[data-theme="dark"] {
       --bg: #111917;
-      --surface: #182420;
-      --surface-soft: #1d2b26;
-      --surface-mint: #1b3029;
+      --surface: #182622;
+      --surface-soft: #1d2d28;
+      --surface-2: #233832;
       --text: #eefaf6;
       --text-secondary: #b7d7cc;
       --text-muted: #7aa395;
-      --border: #263d35;
-      --border-strong: #36574c;
+      --border: #264038;
+      --border-strong: #34594e;
       --accent: #34d399;
       --accent-dark: #10b981;
       --accent-soft: rgba(52, 211, 153, 0.16);
@@ -52,9 +51,8 @@
       --ok-soft: rgba(52, 211, 153, 0.18);
       --danger: #f87171;
       --danger-soft: rgba(248, 113, 113, 0.18);
-      --allin-bg: rgba(250, 204, 21, 0.2);
-      --allin-border: #ca8a04;
-      --allin-text: #fde047;
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.16);
     }
 
     *, *::before, *::after {
@@ -77,592 +75,626 @@
       overflow: hidden;
     }
 
-    .ip-page {
+    .hl-page {
       max-width: 520px;
       height: 100dvh;
       margin: 0 auto;
-      padding: calc(14px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+      padding: calc(14px + var(--safe-top)) 16px calc(18px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
-      gap: 12px;
       overflow: hidden;
       position: relative;
-      background: var(--bg);
     }
 
-    /* Setup */
-    .ip-setup {
+    .hl-setup {
       flex: 1;
       min-height: 0;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 14px;
-      animation: ipFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+      gap: 18px;
+      animation: hlFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    @keyframes ipFadeIn {
-      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+    @keyframes hlFadeIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.99); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .ip-hero-block {
+    .hl-hero-block {
       text-align: center;
-      padding: 2px 0 4px;
+      padding: 2px 0;
     }
 
-    .ip-hero-title {
+    .hl-hero-title {
       margin: 0;
-      font-size: clamp(30px, 8vw, 38px);
+      font-size: clamp(28px, 7.5vw, 36px);
       font-weight: 900;
       letter-spacing: -0.04em;
-      line-height: 1.1;
+      line-height: 1.08;
       color: var(--accent-dark);
     }
 
-    .ip-hero-sub {
-      margin: 4px 0 0;
-      font-size: 12px;
+    .hl-hero-sub {
+      margin: 3px 0 0;
+      font-size: 11.5px;
       font-weight: 700;
       letter-spacing: 0.18em;
       color: var(--text-muted);
-      text-transform: uppercase;
     }
 
-    .ip-guide-card {
-      background: var(--surface-soft);
+    .hl-card {
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 15px 16px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hl-section-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .hl-section-icon {
+      width: 16px;
+      height: 16px;
+      color: var(--accent-dark);
+      flex-shrink: 0;
+    }
+
+    .hl-guide-list {
+      margin: 0;
+      padding-left: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .hl-guide-list strong {
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .hl-seg-track {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+    }
+
+    .hl-seg-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 9px 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+
+    .hl-seg-btn small {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.88;
+      white-space: nowrap;
+    }
+
+    .hl-seg-btn:active { transform: scale(0.97); }
+    .hl-seg-btn[data-active="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-dark);
+      color: var(--accent-dark);
+    }
+
+    .hl-play {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      animation: hlFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .hl-hud-row {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 1px 2px;
+      white-space: nowrap;
+    }
+
+    .hl-goal-inline {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hl-goal-text {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .hl-goal-track {
+      flex: 1;
+      min-width: 40px;
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .hl-goal-fill {
+      height: 100%;
+      width: 40%;
+      background: var(--accent-dark);
+      transition: width 0.22s ease, background 0.22s ease;
+    }
+
+    .hl-hud-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      font-size: 11.8px;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    .hl-hud-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .hl-hud-stat-label {
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .hl-hud-stat.is-warn,
+    .hl-hud-stat.is-warn .hl-hud-stat-label {
+      color: var(--warn);
+    }
+
+    .hl-hud-stat.is-danger,
+    .hl-hud-stat.is-danger .hl-hud-stat-label {
+      color: var(--danger);
+    }
+
+    .hl-center-zone {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .hl-mult-row {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .hl-mult-pill-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .hl-mult-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #475569;
+      line-height: 1.1;
+      white-space: nowrap;
+      transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+
+    .hl-mult-pill .hl-mult-sep {
+      color: currentColor;
+      opacity: 0.45;
+      font-weight: 700;
+    }
+
+    .hl-mult-pill .hl-total-mult {
+      font-size: 15px;
+      font-weight: 900;
+      color: currentColor;
+    }
+
+    .hl-mult-pill[data-streak-tier="0"] {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #475569;
+    }
+
+    .hl-mult-pill[data-streak-tier="1"] {
+      background: #dcfce7;
+      border-color: #34d399;
+      color: #047857;
+    }
+
+    .hl-mult-pill[data-streak-tier="2"] {
+      background: #dbeafe;
+      border-color: #60a5fa;
+      color: #1d4ed8;
+    }
+
+    .hl-mult-pill[data-streak-tier="3"] {
+      background: #ede9fe;
+      border-color: #a78bfa;
+      color: #6d28d9;
+    }
+
+    html[data-theme="dark"] .hl-mult-pill[data-streak-tier="0"] {
+      background: rgba(148, 163, 184, 0.16);
+      border-color: rgba(148, 163, 184, 0.35);
+      color: #cbd5e1;
+    }
+
+    html[data-theme="dark"] .hl-mult-pill[data-streak-tier="1"] {
+      background: rgba(52, 211, 153, 0.18);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #6ee7b7;
+    }
+
+    html[data-theme="dark"] .hl-mult-pill[data-streak-tier="2"] {
+      background: rgba(96, 165, 250, 0.18);
+      border-color: rgba(96, 165, 250, 0.55);
+      color: #93c5fd;
+    }
+
+    html[data-theme="dark"] .hl-mult-pill[data-streak-tier="3"] {
+      background: rgba(167, 139, 250, 0.2);
+      border-color: rgba(167, 139, 250, 0.6);
+      color: #c4b5fd;
+    }
+
+    .hl-mult-detail {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .hl-info-btn {
+      appearance: none;
+      position: absolute;
+      left: calc(50% + 78px);
+      width: 22px;
+      height: 22px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      opacity: 0.78;
+      transition: transform 0.1s ease, opacity 0.14s ease;
+    }
+
+    .hl-info-btn:hover { opacity: 1; }
+    .hl-info-btn:active { transform: scale(0.9); }
+
+    .hl-info-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .hl-cards-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 4vw, 22px);
+      width: 100%;
+    }
+
+    .hl-vs {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .hl-card-scene {
+      aspect-ratio: 5 / 7;
+      height: clamp(150px, 26dvh, 224px);
+      width: auto;
+      perspective: 720px;
+      flex-shrink: 0;
+    }
+
+    .hl-card-flipper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hl-card-flipper.is-revealed {
+      transform: rotateY(180deg);
+    }
+
+    .hl-card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg);
+      box-shadow: 0 5px 14px rgba(20, 54, 44, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      padding: 9px 11px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .hl-card-back {
+      align-items: center;
+      justify-content: center;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          var(--surface-soft) 0px,
+          var(--surface-soft) 6px,
+          var(--surface) 6px,
+          var(--surface) 12px
+        );
+    }
+
+    .hl-card-back-label {
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: var(--accent-dark);
+    }
+
+    .hl-card-front {
+      transform: rotateY(180deg);
+    }
+
+    .hl-card-front.is-ok {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .hl-card-front.is-danger {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .hl-card-front.is-hot {
+      border-color: var(--warn);
+      box-shadow: 0 0 0 2px var(--warn-soft), 0 6px 16px rgba(217, 119, 6, 0.18);
+    }
+
+    .hl-card-corner {
+      width: 100%;
+      display: flex;
+      justify-content: flex-start;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--text-secondary);
+    }
+
+    .hl-card-corner.is-bottom {
+      justify-content: flex-end;
+    }
+
+    .hl-card-corner.is-bottom > span {
+      transform: rotate(180deg);
+      display: inline-block;
+    }
+
+    .hl-card-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .hl-rank {
+      font-size: clamp(30px, 5.2dvh, 38px);
+      font-weight: 900;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .hl-suit {
+      font-size: clamp(16px, 2.6dvh, 20px);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text-secondary);
+    }
+
+    .hl-suit.is-red,
+    .hl-card-corner.is-red {
+      color: var(--danger);
+    }
+
+    .hl-history-strip {
+      flex-shrink: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 24px;
+    }
+
+    .hl-history-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .hl-history-items {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 46px;
+      overflow: hidden;
+    }
+
+    .hl-history-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      font-size: 11.2px;
+      font-weight: 800;
+      color: #334155;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    html[data-theme="dark"] .hl-history-chip {
+      background: rgba(148, 163, 184, 0.14);
+      border-color: rgba(148, 163, 184, 0.34);
+      color: #e2e8f0;
+    }
+
+    .hl-history-chip.is-red {
+      color: var(--danger);
+    }
+
+    .hl-history-empty {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .hl-bottom-zone {
+      flex-shrink: 0;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .ip-section-head {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      margin: 0;
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .ip-section-icon {
-      width: 17px;
-      height: 17px;
-      color: var(--accent-dark);
-      flex-shrink: 0;
-    }
-
-    .ip-guide-list {
-      margin: 0;
-      padding-left: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      line-height: 1.5;
-    }
-
-    .ip-guide-list strong {
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    /* Play */
-    .ip-play {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-height: 0;
-      animation: ipFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    /* HUD (프레임 없는 1행: 승리/패배 좌측, 라운드 가장 오른쪽) */
-    .ip-hud-row {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 4px 6px;
-      white-space: nowrap;
-      font-size: 13.5px;
-      font-weight: 800;
-    }
-
-    .ip-hud-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .ip-hud-item {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 4px;
-    }
-
-    .ip-hud-label {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
-
-    .ip-hud-val {
-      font-size: 14px;
-      font-weight: 900;
-      color: var(--text);
-    }
-
-    .ip-hud-val.is-ok { color: var(--ok); }
-    .ip-hud-val.is-danger { color: var(--danger); }
-
-    /* Table Area */
-    .ip-table {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 18px;
-    }
-
-    .ip-cards-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      align-items: stretch;
-    }
-
-    .ip-card-panel {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 16px 12px 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 2px 10px rgba(24, 43, 37, 0.04);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .ip-card-panel.is-active {
-      border-color: var(--accent);
-      box-shadow: 0 4px 16px rgba(63, 184, 133, 0.14);
-    }
-
-    .ip-card-heading {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .ip-turn-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: var(--accent);
-      opacity: 0;
-      transform: scale(0.5);
-      transition: opacity 0.18s ease, transform 0.18s ease;
-    }
-
-    .ip-card-panel.is-active .ip-turn-dot {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    /* 3D Flip Card (첨부 이미지 스타일) */
-    .ip-card-scene {
-      width: 100%;
-      max-width: 124px;
-      aspect-ratio: 3 / 4;
-      perspective: 680px;
-    }
-
-    .ip-card-scene.is-dealt {
-      animation: ipDealIn 0.36s cubic-bezier(0.2, 0.85, 0.3, 1);
-    }
-
-    @keyframes ipDealIn {
-      0% { transform: translateY(-14px) scale(0.94); opacity: 0; }
-      100% { transform: translateY(0) scale(1); opacity: 1; }
-    }
-
-    .ip-card-flipper {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transform-style: preserve-3d;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .ip-card-flipper.is-revealed {
-      transform: rotateY(180deg);
-    }
-
-    .ip-card-face {
-      position: absolute;
-      inset: 0;
-      border-radius: 14px;
-      border: 1.5px solid #c7dad3;
-      background: #ffffff;
-      box-shadow: 0 6px 18px rgba(24, 43, 37, 0.08);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      overflow: hidden;
-    }
-
-    html[data-theme="dark"] .ip-card-face {
-      background: #1a2924;
-      border-color: #36574c;
-    }
-
-    /* 카드 뒷면: 사선 줄무늬 + 안쪽 이중 테두리 + ? */
-    .ip-card-back {
-      padding: 6px;
-      background: #ffffff;
-    }
-
-    html[data-theme="dark"] .ip-card-back {
-      background: #1a2924;
-    }
-
-    .ip-card-back-inner {
-      width: 100%;
-      height: 100%;
-      border-radius: 9px;
-      border: 1.5px solid #8eb8a8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: repeating-linear-gradient(
-        135deg,
-        #e8f3ee 0px,
-        #e8f3ee 7px,
-        #f5faf8 7px,
-        #f5faf8 14px
-      );
-    }
-
-    html[data-theme="dark"] .ip-card-back-inner {
-      border-color: #3e6b5b;
-      background: repeating-linear-gradient(
-        135deg,
-        #1e332c 0px,
-        #1e332c 7px,
-        #172722 7px,
-        #172722 14px
-      );
-    }
-
-    .ip-card-back-q {
-      font-size: 40px;
-      font-weight: 900;
-      color: #214037;
-      line-height: 1;
-    }
-
-    html[data-theme="dark"] .ip-card-back-q {
-      color: #cde8de;
-    }
-
-    /* 카드 앞면: 안쪽 얇은 테두리 + 모서리 숫자 + 다이아 점 */
-    .ip-card-front {
-      transform: rotateY(180deg);
-      padding: 6px;
-    }
-
-    .ip-card-front-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      border-radius: 9px;
-      border: 1px solid #d5e2dd;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    html[data-theme="dark"] .ip-card-front-inner {
-      border-color: #2f4d43;
-    }
-
-    .ip-card-corner {
-      position: absolute;
-      font-size: 13px;
-      font-weight: 900;
-      line-height: 1;
-      color: var(--text);
-    }
-
-    .ip-card-corner.is-tl { top: 6px; left: 7px; }
-    .ip-card-corner.is-br { bottom: 6px; right: 7px; }
-
-    .ip-card-pip {
-      position: absolute;
-      width: 5px;
-      height: 5px;
-      background: #b9cec6;
-      transform: rotate(45deg);
-    }
-
-    .ip-card-pip.is-tr { top: 9px; right: 9px; }
-    .ip-card-pip.is-bl { bottom: 9px; left: 9px; }
-
-    .ip-card-rank {
-      font-size: 42px;
-      font-weight: 900;
-      line-height: 1;
-      color: var(--text);
-    }
-
-    .ip-card-front.is-win {
-      border-color: var(--ok);
-      background: var(--ok-soft);
-      animation: ipWinPulse 0.55s ease-out;
-    }
-
-    .ip-card-front.is-lose {
-      border-color: var(--danger);
-      background: var(--danger-soft);
-    }
-
-    @keyframes ipWinPulse {
-      0% { transform: rotateY(180deg) scale(1); }
-      45% { transform: rotateY(180deg) scale(1.05); }
-      100% { transform: rotateY(180deg) scale(1); }
-    }
-
-    /* 보유 칩 (바깥 회색 프레임 없음) + 손익 배지 */
-    .ip-card-stats {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      width: 100%;
-    }
-
-    .ip-card-chips {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .ip-card-delta {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 68px;
-      padding: 4px 10px;
-      border-radius: 999px;
+    .hl-banner {
+      padding: 0 6px;
+      text-align: center;
       font-size: 12px;
       font-weight: 800;
-      background: var(--surface);
       color: var(--text-secondary);
-    }
-
-    .ip-card-delta.is-plus {
-      background: var(--ok-soft);
-      color: var(--ok);
-    }
-
-    .ip-card-delta.is-minus {
-      background: var(--danger-soft);
-      color: var(--danger);
-    }
-
-    /* 중앙 팟 영역 (바깥 프레임 없음, 좌우 현재 베팅 표시) */
-    .ip-pot-row {
+      min-height: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 18px;
-      padding: 2px 4px;
-      transition: transform 0.2s ease;
-    }
-
-    .ip-pot-row.is-pulse {
-      animation: ipPotPulse 0.3s ease-out;
-    }
-
-    @keyframes ipPotPulse {
-      0% { transform: scale(1); }
-      45% { transform: scale(1.04); }
-      100% { transform: scale(1); }
-    }
-
-    .ip-side-bet {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text-secondary);
       white-space: nowrap;
-      min-width: 74px;
-      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .ip-pot-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 16px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent-dark);
-      font-size: 15px;
-      font-weight: 900;
-      white-space: nowrap;
-    }
+    .hl-banner.is-ok { color: var(--ok); }
+    .hl-banner.is-danger { color: var(--danger); }
+    .hl-banner.is-warn { color: var(--warn); }
 
-    .ip-pot-icon {
-      width: 16px;
-      height: 16px;
-      flex-shrink: 0;
-    }
-
-    /* 로그 팝업 (토스트) */
-    .ip-toast-wrap {
-      position: fixed;
-      left: 50%;
-      bottom: 162px;
-      transform: translateX(-50%) translateY(8px);
-      z-index: 60;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .ip-toast-wrap.is-visible {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .ip-toast {
-      display: inline-flex;
-      align-items: center;
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: var(--text);
-      color: var(--bg);
-      font-size: 13px;
-      font-weight: 800;
-      white-space: nowrap;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
-    }
-
-    .ip-toast.is-ok {
-      background: var(--ok);
-      color: #ffffff;
-    }
-
-    .ip-toast.is-danger {
-      background: var(--danger);
-      color: #ffffff;
-    }
-
-    /* 베팅 컨트롤 (+n칩 오른쪽 화살표 제거) */
-    .ip-bet-row {
-      flex-shrink: 0;
-      display: grid;
-      grid-template-columns: 1fr 84px;
-      gap: 8px;
-      align-items: stretch;
-    }
-
-    .ip-stepper-seg {
-      display: grid;
-      grid-template-columns: 46px 1fr 46px;
-      align-items: center;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 4px;
-      gap: 6px;
-    }
-
-    .ip-seg-btn {
-      appearance: none;
-      height: 38px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--text-secondary);
-      font-family: inherit;
-      font-size: 18px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
-    }
-
-    .ip-seg-btn:hover:not(:disabled) {
-      border-color: var(--border-strong);
-      background: var(--surface-mint);
-    }
-    .ip-seg-btn:active:not(:disabled) { transform: scale(0.95); }
-    .ip-seg-btn:disabled { opacity: 0.38; cursor: not-allowed; }
-
-    .ip-seg-value {
-      height: 38px;
-      border-radius: 9px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      font-weight: 900;
-    }
-
-    .ip-allin-btn {
-      appearance: none;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--allin-border);
-      background: var(--allin-bg);
-      color: var(--allin-text);
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 900;
-      cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.14s ease;
-    }
-
-    .ip-allin-btn:active:not(:disabled) { transform: scale(0.97); }
-    .ip-allin-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    /* 하단 액션 버튼 */
-    .ip-actions {
-      flex-shrink: 0;
+    .hl-bet-track {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
     }
 
-    .ip-btn {
+    .hl-chip-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 7px 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+
+    .hl-chip-btn:active:not(:disabled) { transform: scale(0.97); }
+    .hl-chip-btn[data-active="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-dark);
+      color: var(--accent-dark);
+    }
+    .hl-chip-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .hl-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .hl-btn {
       appearance: none;
       min-height: 50px;
       border-radius: var(--radius-sm);
-      padding: 12px 10px;
+      padding: 8px 6px;
       font-family: inherit;
-      font-size: 14.5px;
+      font-size: 13.5px;
       font-weight: 800;
       border: 1px solid var(--border-strong);
       background: var(--bg);
@@ -671,51 +703,69 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       transition: transform 0.1s ease, opacity 0.14s ease, background 0.14s ease;
     }
 
-    .ip-btn:active:not(:disabled) { transform: scale(0.97); }
-    .ip-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .hl-btn:active:not(:disabled) { transform: scale(0.97); }
+    .hl-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
-    .ip-btn.is-primary {
+    .hl-btn.is-high {
       background: var(--accent);
       color: var(--accent-text);
       border-color: var(--accent-dark);
-      box-shadow: 0 4px 12px rgba(63, 184, 133, 0.24);
+      box-shadow: 0 3px 10px rgba(16, 185, 129, 0.2);
     }
 
-    .ip-btn.is-primary:hover:not(:disabled) { background: var(--accent-dark); }
+    .hl-btn.is-high:hover:not(:disabled) { background: var(--accent-dark); }
 
-    .ip-btn.is-fold {
+    .hl-btn.is-low {
       background: var(--danger);
       color: #ffffff;
       border-color: var(--danger);
-      box-shadow: 0 4px 12px rgba(217, 74, 63, 0.22);
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.2);
     }
 
-    .ip-start-btn {
+    .hl-btn.is-pass {
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      flex-direction: column;
+      gap: 1px;
+      font-size: 13.5px;
+      line-height: 1.15;
+      padding: 6px 4px;
+    }
+
+    .hl-btn.is-pass small {
+      font-size: 9.2px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .hl-start-btn {
       width: 100%;
-      min-height: 52px;
+      min-height: 50px;
       border-radius: var(--radius-md);
-      font-size: 16px;
+      font-size: 15.5px;
     }
 
-    .ip-play-icon {
+    .hl-play-icon {
       width: 16px;
       height: 16px;
       fill: currentColor;
     }
 
-    .ip-btn-icon {
-      width: 16px;
-      height: 16px;
+    .hl-btn-icon {
+      width: 15px;
+      height: 15px;
       flex-shrink: 0;
     }
 
-    .ip-hidden { display: none !important; }
+    .hl-hidden { display: none !important; }
 
-    .ip-flash {
+    .hl-flash {
       position: fixed;
       inset: 0;
       pointer-events: none;
@@ -723,22 +773,27 @@
       z-index: 50;
     }
 
-    .ip-flash.is-ok {
+    .hl-flash.is-ok {
       background: var(--ok-soft);
-      animation: ipFlash 0.36s ease-out forwards;
+      animation: hlFlash 0.36s ease-out forwards;
     }
 
-    .ip-flash.is-danger {
+    .hl-flash.is-danger {
       background: var(--danger-soft);
-      animation: ipFlash 0.36s ease-out forwards;
+      animation: hlFlash 0.36s ease-out forwards;
     }
 
-    @keyframes ipFlash {
+    .hl-flash.is-warn {
+      background: var(--warn-soft);
+      animation: hlFlash 0.36s ease-out forwards;
+    }
+
+    @keyframes hlFlash {
       0% { opacity: 1; }
       100% { opacity: 0; }
     }
 
-    .ip-modal-backdrop {
+    .hl-modal-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(12, 34, 27, 0.45);
@@ -749,37 +804,39 @@
       justify-content: center;
       padding: 20px;
       z-index: 100;
-      animation: ipBackdropIn 0.2s ease both;
+      animation: hlBackdropIn 0.2s ease both;
     }
 
-    @keyframes ipBackdropIn {
+    @keyframes hlBackdropIn {
       from { opacity: 0; }
       to { opacity: 1; }
     }
 
-    .ip-modal-card {
+    .hl-modal-card {
       width: 100%;
-      max-width: 336px;
+      max-width: 356px;
+      max-height: 86dvh;
+      overflow-y: auto;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 24px 18px 18px;
+      padding: 18px 16px 16px;
       text-align: center;
       box-shadow: 0 20px 44px rgba(10, 40, 30, 0.24);
-      animation: ipModalIn 0.26s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
+      animation: hlModalIn 0.26s cubic-bezier(0.18, 0.89, 0.32, 1.2) both;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
     }
 
-    @keyframes ipModalIn {
+    @keyframes hlModalIn {
       from { opacity: 0; transform: scale(0.88) translateY(10px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
-    .ip-result-icon-wrap {
-      width: 60px;
-      height: 60px;
+    .hl-result-icon-wrap {
+      width: 56px;
+      height: 56px;
       margin: 0 auto;
       border-radius: 50%;
       display: flex;
@@ -787,61 +844,133 @@
       justify-content: center;
     }
 
-    .ip-result-icon-wrap.is-win {
+    .hl-result-icon-wrap svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .hl-result-icon-wrap.is-win {
       background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.1) 72%, transparent 100%);
+      color: var(--ok);
     }
 
-    .ip-result-icon-wrap.is-lose {
-      background: radial-gradient(circle, rgba(217, 74, 63, 0.18) 0%, rgba(217, 74, 63, 0.04) 72%, transparent 100%);
+    .hl-result-icon-wrap.is-lose {
+      background: radial-gradient(circle, rgba(220, 38, 38, 0.18) 0%, rgba(220, 38, 38, 0.04) 72%, transparent 100%);
+      color: var(--danger);
     }
 
-    .ip-modal-title {
+    .hl-modal-title {
       margin: 0;
-      font-size: 22px;
+      font-size: 19px;
       font-weight: 900;
       color: var(--text);
     }
 
-    .ip-modal-row {
-      padding: 4px 4px;
+    .hl-modal-record {
+      margin: -2px 0 2px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    .hl-modal-sub {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .hl-modal-row {
+      padding: 3px 2px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 13.5px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--text-secondary);
     }
 
-    .ip-modal-row strong {
+    .hl-modal-row strong {
       color: var(--text);
       font-weight: 900;
     }
 
-    .ip-modal-actions {
+    .hl-modal-section {
+      text-align: left;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .hl-modal-section-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      margin-bottom: 2px;
+    }
+
+    .hl-modal-row.is-highlight {
+      background: var(--accent-soft);
+      border-radius: 7px;
+      padding: 4px 8px;
+      color: var(--accent-dark);
+    }
+
+    .hl-modal-row.is-highlight strong {
+      color: var(--accent-dark);
+    }
+
+    .hl-modal-actions {
       display: grid;
       grid-template-columns: 1fr 1.25fr;
-      gap: 10px;
+      gap: 8px;
       margin-top: 4px;
     }
   </style>
 </head>
 <body>
-  <main id="indianPokerRoot" class="ip-page"></main>
-  <div id="indianPokerFlash" class="ip-flash"></div>
-  <div id="indianPokerToastWrap" class="ip-toast-wrap" aria-live="polite">
-    <div id="indianPokerToast" class="ip-toast"></div>
-  </div>
+  <main id="hiLoRoot" class="hl-page"></main>
+  <div id="hiLoFlash" class="hl-flash"></div>
 
   <script>
   (() => {
     "use strict";
 
-    const HUB_GAME_ID = "indian-poker";
-    const START_CHIPS = 150;
-    const ANTE = 10;
-    const MAX_ROUNDS = 10;
-    const MIN_RAISE = 5;
-    const RAISE_STEP = 5;
+    const HUB_GAME_ID = "hi-lo";
+    const START_CREDITS = 200;
+    const GOAL_CREDITS = 500;
+    const HARD_MAX_ROUNDS = 20;
+    const BET_OPTIONS = [10, 25, 50];
+    const MIN_BET = 10;
+    const PASS_COST = 15;
+    const MAX_HISTORY = 6;
+    const BASE_MULTS = [1.0, 1.1, 1.25, 1.4, 1.6, 1.8];
+    const SUITS = ["♠", "♥", "♦", "♣"];
+
+    const DIFF_CONFIG = {
+      easy: { label: "쉬움", maxRounds: Infinity, sub: `무제한 · 패스 ${PASS_COST}칩` },
+      hard: { label: "어려움", maxRounds: HARD_MAX_ROUNDS, sub: `${HARD_MAX_ROUNDS}R 제한 · 패스 ${PASS_COST}칩` }
+    };
+
+    const BONUS_TIERS = [
+      { key: "edge", range: "A, K", ranks: [1, 13], label: "끝단", mult: 1.05 },
+      { key: "near", range: "2, Q", ranks: [2, 12], label: "최외곽", mult: 1.15 },
+      { key: "buffer", range: "3, J", ranks: [3, 11], label: "외곽", mult: 1.3 },
+      { key: "outer", range: "4, 10", ranks: [4, 10], label: "내곽", mult: 1.45 },
+      { key: "inner", range: "5, 9", ranks: [5, 9], label: "최내곽", mult: 1.65 },
+      { key: "core", range: "6, 8", ranks: [6, 8], label: "준중앙", mult: 1.85 },
+      { key: "center", range: "7", ranks: [7], label: "중앙", mult: 2.1 }
+    ];
+
+    function getBonusInfo(rank) {
+      return BONUS_TIERS.find((t) => t.ranks.includes(rank)) || BONUS_TIERS[0];
+    }
 
     function sendToHub(type, extra = {}) {
       try {
@@ -851,46 +980,59 @@
       } catch {}
     }
 
+    function rankLabel(rank) {
+      if (rank === 1) return "A";
+      if (rank === 11) return "J";
+      if (rank === 12) return "Q";
+      if (rank === 13) return "K";
+      return String(rank);
+    }
+
+    function isRedSuit(suit) {
+      return suit === "♥" || suit === "♦";
+    }
+
     function createDeck() {
-      const deck = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-      for (let i = deck.length - 1; i > 0; i -= 1) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [deck[i], deck[j]] = [deck[j], deck[i]];
+      const cards = [];
+      for (let r = 1; r <= 13; r += 1) {
+        for (let s = 0; s < 4; s += 1) {
+          cards.push({ rank: r, suit: SUITS[s] });
+        }
       }
-      return deck;
+      for (let i = cards.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      return cards;
     }
 
-    function formatDelta(chips) {
-      const diff = chips - START_CHIPS;
-      if (diff > 0) return { text: `+${diff}`, cls: "is-plus" };
-      if (diff < 0) return { text: `${diff}`, cls: "is-minus" };
-      return { text: "0", cls: "" };
-    }
+    function mountHiLoGame(rootEl, hooks = {}) {
+      const flashEl = document.getElementById("hiLoFlash");
 
-    function mountIndianPokerGame(rootEl, hooks = {}) {
-      const flashEl = document.getElementById("indianPokerFlash");
-      const toastWrapEl = document.getElementById("indianPokerToastWrap");
-      const toastEl = document.getElementById("indianPokerToast");
-
-      let deck = [];
-      let round = 0;
+      let difficulty = "hard";
+      let bet = 25;
+      let credits = START_CREDITS;
+      let streak = 0;
+      let maxStreak = 0;
+      let rounds = 0;
       let wins = 0;
       let losses = 0;
-      let playerChips = START_CHIPS;
-      let cpuChips = START_CHIPS;
-      let pot = 0;
-      let playerBetInRound = 0;
-      let cpuBetInRound = 0;
-      let playerCard = 0;
-      let cpuCard = 0;
-      let raiseAmount = 15;
-      let raiseCountInRound = 0;
-      let phase = "setup"; // setup | playerTurn | cpuTurn | resolving | ended
+      let sames = 0;
+      let passes = 0;
+      let deck = [];
+      let discarded = [];
+      let currentCard = null;
+      let nextCard = null;
+      let busy = false;
+      let ended = false;
       let sessionStartTime = 0;
       let pushedPlayState = false;
       let ignoringPopState = false;
-      let toastTimer = null;
       let timers = new Set();
+
+      const cfg = () => DIFF_CONFIG[difficulty] || DIFF_CONFIG.hard;
+      const maxRounds = () => cfg().maxRounds;
+      const canAffordBet = (val) => credits >= val;
 
       const schedule = (fn, ms) => {
         const id = window.setTimeout(() => {
@@ -904,667 +1046,491 @@
       const clearTimers = () => {
         timers.forEach((id) => window.clearTimeout(id));
         timers.clear();
-        if (toastTimer) {
-          window.clearTimeout(toastTimer);
-          toastTimer = null;
-        }
       };
 
       const triggerFlash = (tone) => {
         if (!flashEl || !tone) return;
-        flashEl.classList.remove("is-ok", "is-danger");
+        flashEl.classList.remove("is-ok", "is-danger", "is-warn");
         void flashEl.offsetWidth;
-        flashEl.classList.add(tone === "ok" ? "is-ok" : "is-danger");
-      };
-
-      const showToast = (text, tone = "", duration = 1700) => {
-        if (!toastWrapEl || !toastEl) return;
-        if (toastTimer) {
-          window.clearTimeout(toastTimer);
-          toastTimer = null;
-        }
-        toastEl.textContent = text;
-        toastEl.classList.remove("is-ok", "is-danger");
-        if (tone === "ok") toastEl.classList.add("is-ok");
-        if (tone === "danger") toastEl.classList.add("is-danger");
-
-        toastWrapEl.classList.add("is-visible");
-        toastTimer = window.setTimeout(() => {
-          toastWrapEl.classList.remove("is-visible");
-          toastTimer = null;
-        }, duration);
+        flashEl.classList.add(tone === "ok" ? "is-ok" : tone === "warn" ? "is-warn" : "is-danger");
       };
 
       const pushPlayHistory = () => {
         if (!pushedPlayState) {
           try {
-            window.history.pushState({ indianPokerPlay: true }, "", window.location.href);
+            window.history.pushState({ hiLoPlay: true }, "", window.location.href);
             pushedPlayState = true;
           } catch {}
         }
       };
 
       rootEl.innerHTML = `
-        <section class="ip-setup" id="ipSetupView">
-          <div class="ip-hero-block">
-            <h1 class="ip-hero-title">인디언 포커</h1>
-            <p class="ip-hero-sub">INDIAN POKER</p>
+        <section class="hl-setup" id="hlSetupView">
+          <div class="hl-hero-block">
+            <h1 class="hl-hero-title">하이-로우</h1>
+            <p class="hl-hero-sub">HI-LOW</p>
           </div>
-
-          <section class="ip-guide-card" aria-label="게임 방법">
-            <h2 class="ip-section-head">
-              <svg class="ip-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-              </svg>
-              게임 방법
-            </h2>
-            <ul class="ip-guide-list">
-              <li><strong>1 ~ 10</strong> 숫자 카드 중 높은 쪽이 승리하며, 내 카드는 끝까지 비공개입니다.</li>
-              <li>상대 카드를 보고 <strong>폴드 / 체크·콜 / 레이즈</strong>를 선택하며 역레이즈 핑퐁이 이어집니다.</li>
-              <li>라운드마다 참가비 <strong>${ANTE}칩</strong>이 걸리고, <strong>${MAX_ROUNDS}라운드</strong> 종료 시 칩 우세로 승패가 결정됩니다.</li>
+          <section class="hl-card" aria-label="게임 방법">
+            <h2 class="hl-section-head">게임 방법</h2>
+            <ul class="hl-guide-list">
+              <li>현재 카드보다 다음 카드가 높을지 낮을지 <strong>HIGH / LOW</strong>를 선택합니다.</li>
+              <li><strong>기본배율(연승) × 보너스(현재 카드)</strong>로 적중 시 즉시 보유칩에 반영됩니다.</li>
+              <li><strong>오답</strong>이면 베팅액 전액이 소멸되고 연승이 초기화됩니다.</li>
+              <li><strong>동점(SAME)</strong>이면 이월 없이 <strong>베팅액의 절반(반올림)</strong>이 차감되며 연승은 유지됩니다.</li>
+              <li><strong>패스(PASS)</strong>는 난이도 무관 <strong>${PASS_COST}칩 차감 + 연승 초기화</strong>되며 라운드는 소모되지 않습니다.</li>
+              <li>보유칩이 <strong>${MIN_BET}칩 미만</strong>이면 즉시 파산하며, 52장 단일 덱 소진 전에는 셔플되지 않습니다.</li>
             </ul>
           </section>
-
-          <button type="button" class="ip-btn is-primary ip-start-btn" id="ipStartBtn">
-            <svg class="ip-play-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <polygon points="6 4 20 12 6 20 6 4"></polygon>
-            </svg>
-            시작
-          </button>
+          <section class="hl-card" aria-label="난이도 옵션">
+            <h2 class="hl-section-head">난이도 선택</h2>
+            <div class="hl-seg-track" id="hlDiffTrack" role="group" aria-label="난이도">
+              <button type="button" class="hl-seg-btn" data-diff="easy"><span>쉬움</span><small>무제한 · 패스 ${PASS_COST}칩</small></button>
+              <button type="button" class="hl-seg-btn" data-diff="hard" data-active="true"><span>어려움</span><small>${HARD_MAX_ROUNDS}R 제한 · 패스 ${PASS_COST}칩</small></button>
+            </div>
+          </section>
+          <button type="button" class="hl-btn is-high hl-start-btn" id="hlStartBtn">시작</button>
         </section>
 
-        <section class="ip-play ip-hidden" id="ipPlayView">
-          <header class="ip-hud-row" aria-label="현황">
-            <div class="ip-hud-left">
-              <div class="ip-hud-item">
-                <span class="ip-hud-label">승리</span>
-                <span class="ip-hud-val is-ok" id="ipWinsVal">0회</span>
-              </div>
-              <div class="ip-hud-item">
-                <span class="ip-hud-label">패배</span>
-                <span class="ip-hud-val is-danger" id="ipLossesVal">0회</span>
-              </div>
+        <section class="hl-play hl-hidden" id="hlPlayView">
+          <header class="hl-hud-row" aria-label="현황">
+            <div class="hl-goal-inline">
+              <span class="hl-goal-text" id="hlGoalText">보유 ${START_CREDITS}/${GOAL_CREDITS}칩</span>
+              <div class="hl-goal-track"><div class="hl-goal-fill" id="hlGoalFill" style="width:40%"></div></div>
             </div>
-            <div class="ip-hud-item">
-              <span class="ip-hud-val" id="ipRoundVal">0라운드</span>
+            <div class="hl-hud-right">
+              <span class="hl-hud-stat" id="hlDeckBadge"><span class="hl-hud-stat-label">덱</span><span id="hlDeckVal">52장</span></span>
+              <span class="hl-hud-stat" id="hlRoundBadge"><span class="hl-hud-stat-label">R</span><span id="hlRoundVal">0</span></span>
             </div>
           </header>
 
-          <div class="ip-table">
-            <div class="ip-cards-grid">
-              <div class="ip-card-panel" id="ipPlayerCol">
-                <div class="ip-card-heading">
-                  <span class="ip-turn-dot"></span>
-                  <span>나</span>
+          <div class="hl-center-zone">
+            <div class="hl-mult-row">
+              <div class="hl-mult-pill-wrap">
+                <div class="hl-mult-pill" id="hlMultFrame">
+                  <span class="hl-streak-inline" id="hlStreakInline">0연승</span>
+                  <span class="hl-mult-sep">|</span>
+                  <span class="hl-total-mult" id="hlTotalMult">1.05x</span>
                 </div>
-                <div class="ip-card-scene" id="ipPlayerScene">
-                  <div class="ip-card-flipper" id="ipPlayerFlipper">
-                    <div class="ip-card-face ip-card-back">
-                      <div class="ip-card-back-inner">
-                        <span class="ip-card-back-q">?</span>
-                      </div>
-                    </div>
-                    <div class="ip-card-face ip-card-front" id="ipPlayerFront">
-                      <div class="ip-card-front-inner">
-                        <span class="ip-card-corner is-tl" id="ipPlayerCornerTL">-</span>
-                        <span class="ip-card-pip is-tr"></span>
-                        <span class="ip-card-rank" id="ipPlayerRank">-</span>
-                        <span class="ip-card-pip is-bl"></span>
-                        <span class="ip-card-corner is-br" id="ipPlayerCornerBR">-</span>
-                      </div>
-                    </div>
+                <button type="button" class="hl-info-btn" id="hlMultBtn" aria-label="상세 배율 보기">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line>
+                  </svg>
+                </button>
+              </div>
+              <div class="hl-mult-detail" id="hlMultDetail">기본 1.00 × 보너스 1.05</div>
+            </div>
+
+            <div class="hl-cards-row">
+              <div class="hl-card-scene">
+                <div class="hl-card-flipper is-revealed" id="hlCurrFlipper">
+                  <div class="hl-card-face hl-card-back"><span class="hl-card-back-label">NEXT</span></div>
+                  <div class="hl-card-face hl-card-front" id="hlCurrFront">
+                    <div class="hl-card-corner" id="hlCurrTop"><span>-</span></div>
+                    <div class="hl-card-center"><span class="hl-rank" id="hlCurrRank">-</span><span class="hl-suit" id="hlCurrSuit">-</span></div>
+                    <div class="hl-card-corner is-bottom" id="hlCurrBottom"><span>-</span></div>
                   </div>
-                </div>
-                <div class="ip-card-stats">
-                  <span class="ip-card-chips" id="ipPlayerChips">보유 ${START_CHIPS}칩</span>
-                  <span class="ip-card-delta" id="ipPlayerDelta">0</span>
                 </div>
               </div>
-
-              <div class="ip-card-panel" id="ipCpuCol">
-                <div class="ip-card-heading">
-                  <span class="ip-turn-dot"></span>
-                  <span>상대방</span>
-                </div>
-                <div class="ip-card-scene" id="ipCpuScene">
-                  <div class="ip-card-flipper is-revealed" id="ipCpuFlipper">
-                    <div class="ip-card-face ip-card-back">
-                      <div class="ip-card-back-inner">
-                        <span class="ip-card-back-q">?</span>
-                      </div>
-                    </div>
-                    <div class="ip-card-face ip-card-front" id="ipCpuFront">
-                      <div class="ip-card-front-inner">
-                        <span class="ip-card-corner is-tl" id="ipCpuCornerTL">-</span>
-                        <span class="ip-card-pip is-tr"></span>
-                        <span class="ip-card-rank" id="ipCpuRank">-</span>
-                        <span class="ip-card-pip is-bl"></span>
-                        <span class="ip-card-corner is-br" id="ipCpuCornerBR">-</span>
-                      </div>
-                    </div>
+              <span class="hl-vs">VS</span>
+              <div class="hl-card-scene">
+                <div class="hl-card-flipper" id="hlNextFlipper">
+                  <div class="hl-card-face hl-card-back"><span class="hl-card-back-label">NEXT</span></div>
+                  <div class="hl-card-face hl-card-front" id="hlNextFront">
+                    <div class="hl-card-corner" id="hlNextTop"><span>-</span></div>
+                    <div class="hl-card-center"><span class="hl-rank" id="hlNextRank">-</span><span class="hl-suit" id="hlNextSuit">-</span></div>
+                    <div class="hl-card-corner is-bottom" id="hlNextBottom"><span>-</span></div>
                   </div>
-                </div>
-                <div class="ip-card-stats">
-                  <span class="ip-card-chips" id="ipCpuChips">보유 ${START_CHIPS}칩</span>
-                  <span class="ip-card-delta" id="ipCpuDelta">0</span>
                 </div>
               </div>
             </div>
 
-            <div class="ip-pot-row" id="ipPotBar">
-              <span class="ip-side-bet" id="ipPlayerBet">베팅 0칩</span>
-              <div class="ip-pot-pill">
-                <svg class="ip-pot-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9"></circle>
-                  <circle cx="12" cy="12" r="4"></circle>
-                </svg>
-                <span>팟 <strong id="ipPotVal">0칩</strong></span>
-              </div>
-              <span class="ip-side-bet" id="ipCpuBet">베팅 0칩</span>
+            <div class="hl-history-strip" aria-label="이전 카드">
+              <span class="hl-history-label">이전 카드</span>
+              <div class="hl-history-items" id="hlHistoryItems"><span class="hl-history-empty">-</span></div>
             </div>
           </div>
 
-          <div class="ip-bet-row">
-            <div class="ip-stepper-seg" role="group" aria-label="레이즈 칩 조절">
-              <button type="button" class="ip-seg-btn" id="ipRaiseMinus" aria-label="레이즈 감소">−</button>
-              <div class="ip-seg-value" id="ipRaiseReadout">+15칩</div>
-              <button type="button" class="ip-seg-btn" id="ipRaisePlus" aria-label="레이즈 증가">+</button>
+          <div class="hl-bottom-zone">
+            <div class="hl-banner" id="hlBanner">다음 카드가 높을지 낮을지 선택하세요</div>
+            <div class="hl-bet-track" id="hlPlayBetBar" role="group" aria-label="베팅 칩 선택">
+              <button type="button" class="hl-chip-btn" data-bet="10">베팅 10</button>
+              <button type="button" class="hl-chip-btn" data-bet="25" data-active="true">베팅 25</button>
+              <button type="button" class="hl-chip-btn" data-bet="50">베팅 50</button>
             </div>
-            <button type="button" class="ip-allin-btn" id="ipAllInBtn">올인</button>
-          </div>
-
-          <div class="ip-actions">
-            <button type="button" class="ip-btn is-fold" id="ipFoldBtn">폴드</button>
-            <button type="button" class="ip-btn" id="ipCallBtn">체크</button>
-            <button type="button" class="ip-btn is-primary" id="ipRaiseBtn">레이즈</button>
+            <div class="hl-actions">
+              <button type="button" class="hl-btn is-low" id="hlLowBtn">↓ LOW</button>
+              <button type="button" class="hl-btn is-pass" id="hlPassBtn"><span>패스</span><small>-${PASS_COST}칩, 연승 초기화</small></button>
+              <button type="button" class="hl-btn is-high" id="hlHighBtn">↑ HIGH</button>
+            </div>
           </div>
         </section>
 
-        <div id="ipModalSlot"></div>
+        <div id="hlModalSlot"></div>
       `;
 
-      const roundValEl = rootEl.querySelector("#ipRoundVal");
-      const winsValEl = rootEl.querySelector("#ipWinsVal");
-      const lossesValEl = rootEl.querySelector("#ipLossesVal");
-      const setupView = rootEl.querySelector("#ipSetupView");
-      const playView = rootEl.querySelector("#ipPlayView");
-      const startBtn = rootEl.querySelector("#ipStartBtn");
-      const modalSlot = rootEl.querySelector("#ipModalSlot");
+      const diffBtns = Array.from(rootEl.querySelectorAll("#hlDiffTrack .hl-seg-btn"));
+      const deckBadgeEl = rootEl.querySelector("#hlDeckBadge");
+      const deckValEl = rootEl.querySelector("#hlDeckVal");
+      const roundBadgeEl = rootEl.querySelector("#hlRoundBadge");
+      const roundValEl = rootEl.querySelector("#hlRoundVal");
+      const goalTextEl = rootEl.querySelector("#hlGoalText");
+      const goalFillEl = rootEl.querySelector("#hlGoalFill");
+      const multFrameEl = rootEl.querySelector("#hlMultFrame");
+      const streakInlineEl = rootEl.querySelector("#hlStreakInline");
+      const totalMultEl = rootEl.querySelector("#hlTotalMult");
+      const multDetailEl = rootEl.querySelector("#hlMultDetail");
+      const multBtn = rootEl.querySelector("#hlMultBtn");
+      const historyItemsEl = rootEl.querySelector("#hlHistoryItems");
+      const setupView = rootEl.querySelector("#hlSetupView");
+      const playView = rootEl.querySelector("#hlPlayView");
+      const playBetBtns = Array.from(rootEl.querySelectorAll("#hlPlayBetBar .hl-chip-btn"));
+      const startBtn = rootEl.querySelector("#hlStartBtn");
+      const bannerEl = rootEl.querySelector("#hlBanner");
+      const currFront = rootEl.querySelector("#hlCurrFront");
+      const currTopEl = rootEl.querySelector("#hlCurrTop");
+      const currBottomEl = rootEl.querySelector("#hlCurrBottom");
+      const currRankEl = rootEl.querySelector("#hlCurrRank");
+      const currSuitEl = rootEl.querySelector("#hlCurrSuit");
+      const nextFlipper = rootEl.querySelector("#hlNextFlipper");
+      const nextFront = rootEl.querySelector("#hlNextFront");
+      const nextTopEl = rootEl.querySelector("#hlNextTop");
+      const nextBottomEl = rootEl.querySelector("#hlNextBottom");
+      const nextRankEl = rootEl.querySelector("#hlNextRank");
+      const nextSuitEl = rootEl.querySelector("#hlNextSuit");
+      const lowBtn = rootEl.querySelector("#hlLowBtn");
+      const highBtn = rootEl.querySelector("#hlHighBtn");
+      const passBtn = rootEl.querySelector("#hlPassBtn");
+      const modalSlot = rootEl.querySelector("#hlModalSlot");
 
-      const playerCol = rootEl.querySelector("#ipPlayerCol");
-      const playerScene = rootEl.querySelector("#ipPlayerScene");
-      const playerFlipper = rootEl.querySelector("#ipPlayerFlipper");
-      const playerFront = rootEl.querySelector("#ipPlayerFront");
-      const playerRankEl = rootEl.querySelector("#ipPlayerRank");
-      const playerCornerTL = rootEl.querySelector("#ipPlayerCornerTL");
-      const playerCornerBR = rootEl.querySelector("#ipPlayerCornerBR");
-      const playerChipsEl = rootEl.querySelector("#ipPlayerChips");
-      const playerDeltaEl = rootEl.querySelector("#ipPlayerDelta");
-      const playerBetEl = rootEl.querySelector("#ipPlayerBet");
+      const closeModal = () => { modalSlot.innerHTML = ""; };
+      const baseMult = () => BASE_MULTS[Math.min(streak, BASE_MULTS.length - 1)];
+      const bonusInfo = () => (currentCard ? getBonusInfo(currentCard.rank) : BONUS_TIERS[0]);
+      const totalMult = () => baseMult() * bonusInfo().mult;
+      const formatMult = (n) => n.toFixed(2);
 
-      const cpuCol = rootEl.querySelector("#ipCpuCol");
-      const cpuScene = rootEl.querySelector("#ipCpuScene");
-      const cpuFront = rootEl.querySelector("#ipCpuFront");
-      const cpuRankEl = rootEl.querySelector("#ipCpuRank");
-      const cpuCornerTL = rootEl.querySelector("#ipCpuCornerTL");
-      const cpuCornerBR = rootEl.querySelector("#ipCpuCornerBR");
-      const cpuChipsEl = rootEl.querySelector("#ipCpuChips");
-      const cpuDeltaEl = rootEl.querySelector("#ipCpuDelta");
-      const cpuBetEl = rootEl.querySelector("#ipCpuBet");
-
-      const potBar = rootEl.querySelector("#ipPotBar");
-      const potValEl = rootEl.querySelector("#ipPotVal");
-
-      const raiseMinusBtn = rootEl.querySelector("#ipRaiseMinus");
-      const raisePlusBtn = rootEl.querySelector("#ipRaisePlus");
-      const raiseReadout = rootEl.querySelector("#ipRaiseReadout");
-      const allInBtn = rootEl.querySelector("#ipAllInBtn");
-
-      const foldBtn = rootEl.querySelector("#ipFoldBtn");
-      const callBtn = rootEl.querySelector("#ipCallBtn");
-      const raiseBtn = rootEl.querySelector("#ipRaiseBtn");
-
-      const closeModal = () => {
-        modalSlot.innerHTML = "";
+      const setBanner = (text, tone = "") => {
+        bannerEl.textContent = text;
+        bannerEl.classList.remove("is-ok", "is-danger", "is-warn");
+        if (tone === "ok") bannerEl.classList.add("is-ok");
+        if (tone === "danger") bannerEl.classList.add("is-danger");
+        if (tone === "warn") bannerEl.classList.add("is-warn");
       };
 
-      const pulsePot = () => {
-        potBar.classList.remove("is-pulse");
-        void potBar.offsetWidth;
-        potBar.classList.add("is-pulse");
+      const drawCard = () => {
+        let reshuffled = false;
+        if (deck.length === 0) {
+          deck = createDeck();
+          discarded = [];
+          reshuffled = true;
+        }
+        return { card: deck.pop(), reshuffled };
       };
 
-      const playDealAnim = () => {
-        [playerScene, cpuScene].forEach((el) => {
-          el.classList.remove("is-dealt");
-          void el.offsetWidth;
-          el.classList.add("is-dealt");
-        });
-      };
-
-      const getMaxRaise = () => {
-        const gap = Math.max(0, cpuBetInRound - playerBetInRound);
-        return Math.max(0, Math.min(playerChips - gap, cpuChips));
-      };
-
-      const clampRaise = (val) => {
-        const maxR = getMaxRaise();
-        if (maxR <= 0) return 0;
-        const n = Math.round(val / RAISE_STEP) * RAISE_STEP;
-        return Math.max(Math.min(MIN_RAISE, maxR), Math.min(maxR, n));
-      };
-
-      const openResultModal = ({ won, draw }) => {
+      const openMultModal = () => {
         closeModal();
-        const wrapClass = won ? "is-win" : "is-lose";
-        const titleText = won ? "승리!" : (draw ? "무승부" : "패배");
-        const iconSvg = won
-          ? `
-            <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-              <path d="M18 12h28v14c0 8-6.2 14-14 14s-14-6-14-14V12z" fill="#FCD34D" stroke="#D97706" stroke-width="2.5"/>
-              <path d="M18 16h-6c0 8 3 12 8 12M46 16h6c0 8-3 12-8 12" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
-              <rect x="28" y="40" width="8" height="9" fill="#F59E0B"/>
-              <rect x="20" y="49" width="24" height="6" rx="3" fill="#D97706"/>
-            </svg>
-          `
-          : `
-            <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-              <circle cx="32" cy="32" r="22" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.5"/>
-              <path d="M23 23l18 18M41 23L23 41" stroke="#DC2626" stroke-width="3.5" stroke-linecap="round"/>
-            </svg>
-          `;
+        const activeBaseIdx = Math.min(streak, BASE_MULTS.length - 1);
+        const currBonus = bonusInfo();
+        const baseRows = BASE_MULTS.map((m, idx) => {
+          const label = idx === BASE_MULTS.length - 1 ? `${idx}연승 이상` : `${idx}연승`;
+          const cls = idx === activeBaseIdx ? "hl-modal-row is-highlight" : "hl-modal-row";
+          return `<div class="${cls}"><span>${label}</span><strong>${m.toFixed(2)}×</strong></div>`;
+        }).join("");
+        const bonusRows = BONUS_TIERS.map((t) => {
+          const cls = t.key === currBonus.key ? "hl-modal-row is-highlight" : "hl-modal-row";
+          return `<div class="${cls}"><span>${t.label} (${t.range})</span><strong>×${formatMult(t.mult)}</strong></div>`;
+        }).join("");
+        modalSlot.innerHTML = `
+          <div class="hl-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hlMultTitle">
+            <div class="hl-modal-card">
+              <h2 id="hlMultTitle" class="hl-modal-title">상세 배율 안내</h2>
+              <p class="hl-modal-sub">${streak}연승 | <strong>${totalMult().toFixed(2)}x</strong> (기본 ${baseMult().toFixed(2)} × 보너스 ${formatMult(currBonus.mult)})</p>
+              <div class="hl-modal-section"><div class="hl-modal-section-title">기본 배율 (연승)</div>${baseRows}</div>
+              <div class="hl-modal-section"><div class="hl-modal-section-title">보너스 배율 (현재 카드)</div>${bonusRows}</div>
+              <button type="button" class="hl-btn is-high" id="hlMultClose">닫기</button>
+            </div>
+          </div>
+        `;
+        const backdrop = modalSlot.querySelector(".hl-modal-backdrop");
+        backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
+        modalSlot.querySelector("#hlMultClose").addEventListener("click", closeModal);
+      };
+
+      const openResultModal = ({ isGoal, summary }) => {
+        closeModal();
+        const wrapClass = isGoal ? "is-win" : "is-lose";
+        const titleText = isGoal ? "목표 달성!" : "런 종료";
+        const limit = maxRounds();
+        const roundStr = Number.isFinite(limit) ? `${rounds}/${limit}` : `${rounds}회`;
+        const resultIconSvg = isGoal
+          ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+               <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+               <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+               <path d="M4 22h16"></path>
+               <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+               <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+               <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+             </svg>`
+          : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+               <circle cx="12" cy="12" r="10"></circle>
+               <line x1="15" y1="9" x2="9" y2="15"></line>
+               <line x1="9" y1="9" x2="15" y2="15"></line>
+             </svg>`;
 
         modalSlot.innerHTML = `
-          <div class="ip-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ipModalTitle">
-            <div class="ip-modal-card">
-              <div class="ip-result-icon-wrap ${wrapClass}">${iconSvg}</div>
-              <h2 id="ipModalTitle" class="ip-modal-title">${titleText}</h2>
-              <div class="ip-modal-row"><span>전적</span><strong>${wins}승 ${losses}패</strong></div>
-              <div class="ip-modal-actions">
-                <button type="button" class="ip-btn" id="ipModalPrev">
-                  <svg class="ip-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M19 12H5"></path>
-                    <path d="M12 19l-7-7 7-7"></path>
+          <div class="hl-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hlModalTitle">
+            <div class="hl-modal-card">
+              <div class="hl-result-icon-wrap ${wrapClass}">${resultIconSvg}</div>
+              <h2 id="hlModalTitle" class="hl-modal-title">${titleText}</h2>
+              <p class="hl-modal-record">적중 ${wins} · 동점 ${sames} · 오답 ${losses}</p>
+              <p class="hl-modal-sub">${summary}</p>
+              <div class="hl-modal-row"><span>최종 보유칩</span><strong>${credits}칩</strong></div>
+              <div class="hl-modal-row"><span>진행 라운드</span><strong>${roundStr}</strong></div>
+              <div class="hl-modal-row"><span>최대 연승</span><strong>${maxStreak}연승</strong></div>
+              <div class="hl-modal-actions">
+                <button type="button" class="hl-btn" id="hlModalPrev">
+                  <svg class="hl-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
                   </svg>
-                  이전으로
+                  <span>이전으로</span>
                 </button>
-                <button type="button" class="ip-btn is-primary" id="ipModalRetry">
-                  <svg class="ip-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
-                    <polyline points="21 3 21 8 16 8"></polyline>
+                <button type="button" class="hl-btn is-high" id="hlModalRetry">
+                  <svg class="hl-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                    <polyline points="3 3 3 8 8 8"></polyline>
                   </svg>
-                  다시하기
+                  <span>다시하기</span>
                 </button>
               </div>
             </div>
           </div>
         `;
-        modalSlot.querySelector("#ipModalPrev").addEventListener("click", () => {
-          closeModal();
-          showSetup({ fromPopState: false });
-        });
-        modalSlot.querySelector("#ipModalRetry").addEventListener("click", () => {
-          closeModal();
-          openMatch({ isRestartFromHub: true });
-        });
+        modalSlot.querySelector("#hlModalPrev").addEventListener("click", () => { closeModal(); showSetup({ fromPopState: false }); });
+        modalSlot.querySelector("#hlModalRetry").addEventListener("click", () => { closeModal(); openRun({ isRestartFromHub: true }); });
       };
 
-      const syncUI = (revealPlayer = false, winner = "") => {
-        const displayRound = Math.min(round, MAX_ROUNDS);
-        roundValEl.textContent = `${displayRound}라운드`;
-        winsValEl.textContent = `${wins}회`;
-        lossesValEl.textContent = `${losses}회`;
+      const renderCardFace = (card, topEl, bottomEl, rankEl, suitEl) => {
+        if (!card) return;
+        const label = rankLabel(card.rank);
+        const corner = `${label}${card.suit}`;
+        const red = isRedSuit(card.suit);
+        topEl.firstElementChild.textContent = corner;
+        bottomEl.firstElementChild.textContent = corner;
+        topEl.classList.toggle("is-red", red);
+        bottomEl.classList.toggle("is-red", red);
+        rankEl.textContent = label;
+        suitEl.textContent = card.suit;
+        suitEl.classList.toggle("is-red", red);
+      };
 
-        const gap = Math.max(0, cpuBetInRound - playerBetInRound);
-        potValEl.textContent = `${pot}칩`;
-
-        playerChipsEl.textContent = `보유 ${playerChips}칩`;
-        cpuChipsEl.textContent = `보유 ${cpuChips}칩`;
-
-        const pDelta = formatDelta(playerChips);
-        playerDeltaEl.textContent = pDelta.text;
-        playerDeltaEl.className = `ip-card-delta${pDelta.cls ? ` ${pDelta.cls}` : ""}`;
-
-        const cDelta = formatDelta(cpuChips);
-        cpuDeltaEl.textContent = cDelta.text;
-        cpuDeltaEl.className = `ip-card-delta${cDelta.cls ? ` ${cDelta.cls}` : ""}`;
-
-        playerBetEl.textContent = `베팅 ${playerBetInRound}칩`;
-        cpuBetEl.textContent = `베팅 ${cpuBetInRound}칩`;
-
-        playerCol.classList.toggle("is-active", phase === "playerTurn");
-        cpuCol.classList.toggle("is-active", phase === "cpuTurn");
-
-        const cStr = cpuCard ? String(cpuCard) : "-";
-        cpuRankEl.textContent = cStr;
-        cpuCornerTL.textContent = cStr;
-        cpuCornerBR.textContent = cStr;
-        cpuFront.classList.toggle("is-win", winner === "cpu");
-        cpuFront.classList.toggle("is-lose", winner === "player");
-
-        const pStr = playerCard ? String(playerCard) : "-";
-        playerRankEl.textContent = pStr;
-        playerCornerTL.textContent = pStr;
-        playerCornerBR.textContent = pStr;
-        playerFlipper.classList.toggle("is-revealed", revealPlayer);
-        playerFront.classList.toggle("is-win", winner === "player");
-        playerFront.classList.toggle("is-lose", winner === "cpu");
-
-        const maxR = getMaxRaise();
-        if (raiseAmount > maxR) raiseAmount = maxR;
-        if (raiseAmount < Math.min(MIN_RAISE, maxR) && maxR > 0) raiseAmount = Math.min(MIN_RAISE, maxR);
-
-        const canAct = phase === "playerTurn";
-        const canRaise = canAct && maxR > 0 && playerChips > gap && cpuChips > 0;
-
-        raiseMinusBtn.disabled = !canRaise || raiseAmount <= Math.min(MIN_RAISE, maxR);
-        raisePlusBtn.disabled = !canRaise || raiseAmount >= maxR;
-        allInBtn.disabled = !canRaise || raiseAmount >= maxR;
-        raiseReadout.textContent = maxR > 0 ? `+${raiseAmount}칩` : "불가";
-
-        foldBtn.disabled = !canAct;
-        callBtn.disabled = !canAct;
-        callBtn.textContent = gap > 0 ? `콜 (${Math.min(gap, playerChips)})` : "체크";
-        raiseBtn.disabled = !canRaise;
-        raiseBtn.textContent = "레이즈";
-
-        if (phase === "ended") {
-          foldBtn.disabled = true;
-          raiseBtn.disabled = true;
-          callBtn.disabled = true;
-          callBtn.textContent = "체크";
+      const renderHistory = () => {
+        if (discarded.length === 0) {
+          historyItemsEl.innerHTML = `<span class="hl-history-empty">-</span>`;
+          return;
         }
+        const recent = discarded.slice(-MAX_HISTORY).reverse();
+        historyItemsEl.innerHTML = recent.map((c) => {
+          const cls = isRedSuit(c.suit) ? "hl-history-chip is-red" : "hl-history-chip";
+          return `<span class="${cls}">${c.suit}${rankLabel(c.rank)}</span>`;
+        }).join("");
       };
 
-      const finishMatch = (reasonText) => {
-        phase = "ended";
-        const won = playerChips > cpuChips;
-        const draw = playerChips === cpuChips;
-        const summary = won ? `승리 (${playerChips}칩)` : (draw ? `무승부 (${playerChips}칩)` : `패배 (${playerChips}칩)`);
-        const detail = `${reasonText} · 내 칩 ${playerChips} vs 상대 ${cpuChips}`;
-        triggerFlash(won ? "ok" : (draw ? "" : "danger"));
-        syncUI(true, won ? "player" : (draw ? "" : "cpu"));
+      const syncUI = (outcomeTone = "") => {
+        diffBtns.forEach((btn) => btn.setAttribute("data-active", btn.dataset.diff === difficulty ? "true" : "false"));
+        deckValEl.textContent = `${deck.length}장`;
+        deckBadgeEl.classList.toggle("is-warn", deck.length <= 8 && deck.length > 0);
+        deckBadgeEl.classList.toggle("is-danger", deck.length === 0);
 
+        const limit = maxRounds();
+        roundValEl.textContent = Number.isFinite(limit) ? `${rounds}/${limit}` : `${rounds}회`;
+        roundBadgeEl.classList.toggle("is-danger", Number.isFinite(limit) && limit - rounds <= 3 && !ended);
+
+        const pct = Math.max(0, Math.min(100, Math.round((credits / GOAL_CREDITS) * 100)));
+        goalFillEl.style.width = `${pct}%`;
+        goalTextEl.textContent = `보유 ${credits}/${GOAL_CREDITS}칩`;
+
+        const bInfo = bonusInfo();
+        const streakTier = streak <= 0 ? 0 : streak <= 2 ? 1 : streak <= 4 ? 2 : 3;
+        multFrameEl.dataset.streakTier = String(streakTier);
+        streakInlineEl.textContent = `${streak}연승`;
+        totalMultEl.textContent = `${totalMult().toFixed(2)}x`;
+        multDetailEl.textContent = `기본 ${baseMult().toFixed(2)} × 보너스 ${formatMult(bInfo.mult)}`;
+
+        renderHistory();
+
+        playBetBtns.forEach((b) => {
+          const val = Number(b.dataset.bet);
+          b.setAttribute("data-active", val === bet ? "true" : "false");
+          b.disabled = busy || ended || !canAffordBet(val);
+        });
+
+        renderCardFace(currentCard, currTopEl, currBottomEl, currRankEl, currSuitEl);
+        renderCardFace(nextCard, nextTopEl, nextBottomEl, nextRankEl, nextSuitEl);
+
+        currFront.classList.remove("is-ok", "is-danger", "is-hot");
+        nextFront.classList.remove("is-ok", "is-danger", "is-hot");
+        if (outcomeTone === "ok") nextFront.classList.add("is-ok");
+        if (outcomeTone === "danger") nextFront.classList.add("is-danger");
+
+        const canGuess = !busy && !ended && canAffordBet(bet) && rounds < limit;
+        lowBtn.disabled = !canGuess;
+        highBtn.disabled = !canGuess;
+        passBtn.disabled = busy || ended || credits < PASS_COST || rounds >= limit;
+      };
+
+      const finishRun = (isGoal, summary, detail) => {
+        ended = true;
+        syncUI(isGoal ? "ok" : "danger");
         const durationSec = Math.max(0, Math.round((performance.now() - sessionStartTime) / 1000));
         pushPlayHistory();
         sendToHub("HUB_GAME_ENDED");
         sendToHub("GAME_RESULT", { payload: { summary, detail, durationSec } });
-        if (typeof hooks.onFinish === "function") {
-          hooks.onFinish({ summary, detail, durationSec });
-        }
-
-        schedule(() => {
-          if (phase === "ended") {
-            openResultModal({ won, draw });
-          }
-        }, 700);
+        if (typeof hooks.onFinish === "function") hooks.onFinish({ summary, detail, durationSec, isGoal });
+        schedule(() => { if (ended) openResultModal({ isGoal, summary }); }, 320);
       };
 
-      const startRound = () => {
-        clearTimers();
-        if (round >= MAX_ROUNDS || playerChips <= 0 || cpuChips <= 0) {
-          finishMatch(round >= MAX_ROUNDS ? `${MAX_ROUNDS}라운드 종료` : "칩 소진");
+      const handlePass = () => {
+        if (busy || ended || credits < PASS_COST || !currentCard) return;
+        credits -= PASS_COST;
+        streak = 0;
+        passes += 1;
+        discarded.push(currentCard);
+        const drawn = drawCard();
+        currentCard = drawn.card;
+        nextCard = null;
+        nextFlipper.classList.remove("is-revealed");
+        const shuffleNote = drawn.reshuffled ? " · 새 덱 셔플" : "";
+        setBanner(`패스 -${PASS_COST}칩 · 연승 초기화${shuffleNote}`, "warn");
+        triggerFlash("warn");
+        if (credits < MIN_BET) {
+          finishRun(false, `보유칩 부족 (${credits}칩) · 즉시 파산`, `O ${wins} X ${losses}`);
           return;
         }
-        if (deck.length < 2) deck = createDeck();
-
-        round += 1;
-        raiseCountInRound = 0;
-        playerCard = deck.pop();
-        cpuCard = deck.pop();
-
-        const pAnte = Math.min(ANTE, playerChips);
-        const cAnte = Math.min(ANTE, cpuChips);
-        playerChips -= pAnte;
-        cpuChips -= cAnte;
-        playerBetInRound = pAnte;
-        cpuBetInRound = cAnte;
-        pot = pAnte + cAnte;
-        raiseAmount = 15;
-
-        phase = "playerTurn";
-        showToast(`참가비 ${pAnte}칩`, "");
-        playDealAnim();
-        pulsePot();
-        syncUI(false, "");
+        syncUI("");
       };
 
-      const settleShowdown = (reason = "쇼다운") => {
-        phase = "resolving";
-        showToast("카드 공개", "");
-        syncUI(true, "");
+      const makeGuess = (choice) => {
+        const limit = maxRounds();
+        if (busy || ended || !currentCard || rounds >= limit) return;
+        if (!canAffordBet(bet)) {
+          const fallback = BET_OPTIONS.slice().reverse().find((v) => canAffordBet(v));
+          if (fallback) bet = fallback;
+          else {
+            finishRun(false, `보유칩 부족 (${credits}칩) · 즉시 파산`, `O ${wins} X ${losses}`);
+            return;
+          }
+        }
+        busy = true;
+        rounds += 1;
+        credits -= bet;
+        const stake = bet;
+        const roundMult = totalMult();
+        const drawn = drawCard();
+        nextCard = drawn.card;
+        renderCardFace(nextCard, nextTopEl, nextBottomEl, nextRankEl, nextSuitEl);
+        nextFlipper.classList.add("is-revealed");
+        setBanner(drawn.reshuffled ? "덱 소진 · 새 52장 셔플 후 공개 중..." : "다음 카드 공개 중...");
+        syncUI("");
 
         schedule(() => {
-          let winner = "";
-          const prize = pot;
-          if (playerCard > cpuCard) {
-            playerChips += prize;
+          const diff = nextCard.rank - currentCard.rank;
+          const isPush = diff === 0;
+          const isCorrect = (choice === "high" && diff > 0) || (choice === "low" && diff < 0);
+
+          if (isPush) {
+            const halfLoss = Math.round(stake * 0.5);
+            credits += stake - halfLoss;
+            sames += 1;
+            setBanner(`동점 (${rankLabel(nextCard.rank)}) · 절반 손실 -${halfLoss}칩 · 연승 유지`, "warn");
+            triggerFlash("warn");
+            syncUI("");
+          } else if (isCorrect) {
+            const reward = Math.round(stake * roundMult);
+            credits += reward;
             wins += 1;
-            winner = "player";
-            showToast(`승리 +${prize}칩`, "ok");
+            streak += 1;
+            if (streak > maxStreak) maxStreak = streak;
+            setBanner(streak === 5 ? `5연승! 최대 기본배율(1.80×) · +${reward}칩` : `적중! +${reward}칩 (${roundMult.toFixed(2)}x)`, "ok");
             triggerFlash("ok");
-          } else if (cpuCard > playerCard) {
-            cpuChips += prize;
-            losses += 1;
-            winner = "cpu";
-            showToast(`패배 (상대 +${prize}칩)`, "danger");
-            triggerFlash("danger");
+            syncUI("ok");
           } else {
-            const half = Math.floor(prize / 2);
-            playerChips += half;
-            cpuChips += prize - half;
-            showToast("무승부", "");
+            streak = 0;
+            losses += 1;
+            setBanner(`오답 · -${stake}칩 · 연승 초기화`, "danger");
+            triggerFlash("danger");
+            syncUI("danger");
           }
-          pot = 0;
-          syncUI(true, winner);
 
           schedule(() => {
-            if (round >= MAX_ROUNDS || playerChips <= 0 || cpuChips <= 0) {
-              finishMatch(reason);
-            } else {
-              startRound();
-            }
-          }, 2100);
-        }, 850);
-      };
-
-      const cpuRespond = (playerChecked = false) => {
-        phase = "cpuTurn";
-        syncUI(false, "");
-
-        schedule(() => {
-          const raiseGap = Math.max(0, playerBetInRound - cpuBetInRound);
-          const maxCpuAdd = Math.min(cpuChips - raiseGap, playerChips);
-          const canCpuRaise = maxCpuAdd >= MIN_RAISE && raiseCountInRound < 4;
-
-          // 상대방은 내 카드(playerCard, 1~10)만 알고 있음
-          const pVal = playerCard;
-          const potOdds = raiseGap > 0 ? raiseGap / (pot + raiseGap) : 0;
-          const roll = Math.random();
-
-          // 1) 내가 체크한 상황: 상대방이 레이즈하거나 체크
-          if (playerChecked && raiseGap === 0) {
-            let raiseProb = 0;
-            if (pVal <= 2) raiseProb = 0.85;
-            else if (pVal <= 4) raiseProb = 0.62;
-            else if (pVal <= 6) raiseProb = 0.30;
-            else if (pVal <= 8) raiseProb = 0.14; // 블러핑
-            else raiseProb = 0.05;
-
-            if (canCpuRaise && roll < raiseProb) {
-              const rawAdd = pVal <= 3 ? 25 : (pVal <= 5 ? 15 : 10);
-              const add = Math.max(MIN_RAISE, Math.min(maxCpuAdd, Math.round(rawAdd / RAISE_STEP) * RAISE_STEP));
-              cpuChips -= add;
-              cpuBetInRound += add;
-              pot += add;
-              raiseCountInRound += 1;
-
-              pulsePot();
-              showToast(`상대방 레이즈 +${add}칩`, "danger");
-              phase = "playerTurn";
-              syncUI(false, "");
+            if (credits >= GOAL_CREDITS) {
+              setBanner(`목표 ${GOAL_CREDITS}칩 달성! 최종 ${credits}칩`, "ok");
+              triggerFlash("ok");
+              busy = false;
+              finishRun(true, `${GOAL_CREDITS}칩 달성 (${credits}칩)`, `O ${wins} X ${losses}`);
               return;
             }
-
-            showToast("상대방 체크", "");
-            settleShowdown("체크 쇼다운");
-            return;
-          }
-
-          // 2) 내가 레이즈한 상황: 팟 오즈 + 내 카드 강도 기반 판단
-          let foldProb = 0;
-          let reRaiseProb = 0;
-
-          if (pVal >= 9) {
-            foldProb = 0.78 + potOdds * 0.15;
-            reRaiseProb = 0.04;
-          } else if (pVal >= 7) {
-            foldProb = 0.45 + potOdds * 0.35;
-            reRaiseProb = 0.10;
-          } else if (pVal >= 5) {
-            foldProb = 0.18 + potOdds * 0.25;
-            reRaiseProb = 0.22;
-          } else if (pVal >= 3) {
-            foldProb = 0.05;
-            reRaiseProb = 0.48;
-          } else {
-            foldProb = 0.01;
-            reRaiseProb = 0.72;
-          }
-
-          // 레이즈 핑퐁이 길어지면 재레이즈 빈도 완화
-          if (raiseCountInRound >= 2) reRaiseProb *= 0.65;
-
-          if (raiseGap > 0 && roll < foldProb) {
-            const prize = pot;
-            playerChips += prize;
-            wins += 1;
-            pot = 0;
-            phase = "resolving";
-            showToast(`상대방 폴드 +${prize}칩`, "ok");
-            triggerFlash("ok");
-            syncUI(true, "player");
-            schedule(() => {
-              if (round >= MAX_ROUNDS || playerChips <= 0 || cpuChips <= 0) {
-                finishMatch("상대방 폴드");
-              } else {
-                startRound();
-              }
-            }, 2000);
-            return;
-          }
-
-          if (canCpuRaise && roll > 1 - reRaiseProb) {
-            const rawAdd = pVal <= 2 ? 30 : (pVal <= 4 ? 20 : 15);
-            const add = Math.max(MIN_RAISE, Math.min(maxCpuAdd, Math.round(rawAdd / RAISE_STEP) * RAISE_STEP));
-            const totalPay = raiseGap + add;
-            cpuChips -= totalPay;
-            cpuBetInRound += totalPay;
-            pot += totalPay;
-            raiseCountInRound += 1;
-
-            pulsePot();
-            showToast(`상대방 역레이즈 +${add}칩`, "danger");
-            phase = "playerTurn";
-            syncUI(false, "");
-            return;
-          }
-
-          const cPay = Math.min(raiseGap, cpuChips);
-          cpuChips -= cPay;
-          cpuBetInRound += cPay;
-          pot += cPay;
-          pulsePot();
-          showToast(cPay > 0 ? `상대방 콜 (${cPay}칩)` : "상대방 체크", "");
-          settleShowdown("쇼다운");
-        }, 1050);
+            if (credits < MIN_BET) {
+              setBanner(`보유칩 부족 (${credits}칩) · 런 종료`, "danger");
+              busy = false;
+              finishRun(false, `보유칩 부족 (${credits}칩) · 즉시 파산`, `O ${wins} X ${losses}`);
+              return;
+            }
+            if (rounds >= limit) {
+              const cleared = credits >= GOAL_CREDITS;
+              setBanner(cleared ? `마지막 라운드 달성! 최종 ${credits}칩` : `라운드 종료 · 최종 ${credits}/${GOAL_CREDITS}`, cleared ? "ok" : "danger");
+              busy = false;
+              finishRun(cleared, cleared ? `${GOAL_CREDITS}칩 달성 (${credits}칩)` : `라운드 종료 · 목표 부족 (${credits}/${GOAL_CREDITS})`, `O ${wins} X ${losses}`);
+              return;
+            }
+            if (!canAffordBet(bet)) {
+              const fallback = BET_OPTIONS.slice().reverse().find((v) => canAffordBet(v));
+              if (fallback) bet = fallback;
+            }
+            discarded.push(currentCard);
+            currentCard = nextCard;
+            nextCard = null;
+            nextFlipper.classList.remove("is-revealed");
+            busy = false;
+            setBanner("다음 카드가 높을지 낮을지 선택하세요");
+            syncUI("");
+          }, 900);
+        }, 420);
       };
 
-      const onFold = () => {
-        if (phase !== "playerTurn") return;
-        phase = "resolving";
-        const prize = pot;
-        cpuChips += prize;
-        losses += 1;
-        pot = 0;
-        showToast("폴드", "danger");
-        triggerFlash("danger");
-        syncUI(true, "cpu");
-
-        schedule(() => {
-          if (round >= MAX_ROUNDS || playerChips <= 0 || cpuChips <= 0) {
-            finishMatch("폴드 종료");
-          } else {
-            startRound();
-          }
-        }, 1900);
-      };
-
-      const onCall = () => {
-        if (phase !== "playerTurn") return;
-        const gap = Math.max(0, cpuBetInRound - playerBetInRound);
-        if (gap === 0) {
-          // 체크 시에도 상대방이 레이즈할 수 있도록 턴 전달
-          showToast("내 체크", "ok");
-          cpuRespond(true);
-          return;
-        }
-        const pay = Math.min(gap, playerChips);
-        playerChips -= pay;
-        playerBetInRound += pay;
-        pot += pay;
-        pulsePot();
-        showToast(`내 콜 (${pay}칩)`, "ok");
-        settleShowdown("콜 쇼다운");
-      };
-
-      const onRaise = () => {
-        if (phase !== "playerTurn") return;
-        const gap = Math.max(0, cpuBetInRound - playerBetInRound);
-        const maxR = getMaxRaise();
-        if (maxR <= 0) return;
-
-        const addRaise = Math.min(raiseAmount, maxR);
-        const pay = gap + addRaise;
-        playerChips -= pay;
-        playerBetInRound += pay;
-        pot += pay;
-        raiseCountInRound += 1;
-
-        pulsePot();
-        showToast(`내 레이즈 +${addRaise}칩`, "ok");
-        cpuRespond(false);
-      };
-
-      const openMatch = ({ isRestartFromHub = false } = {}) => {
+      const openRun = ({ isRestartFromHub = false } = {}) => {
         closeModal();
         clearTimers();
         deck = createDeck();
-        round = 0;
+        discarded = [];
+        currentCard = drawCard().card;
+        nextCard = null;
+        credits = START_CREDITS;
+        bet = 25;
+        streak = 0;
+        maxStreak = 0;
+        rounds = 0;
         wins = 0;
         losses = 0;
-        playerChips = START_CHIPS;
-        cpuChips = START_CHIPS;
-        pot = 0;
+        sames = 0;
+        passes = 0;
+        busy = false;
+        ended = false;
         sessionStartTime = performance.now();
-        setupView.classList.add("ip-hidden");
-        playView.classList.remove("ip-hidden");
+        nextFlipper.classList.remove("is-revealed");
+        setupView.classList.add("hl-hidden");
+        playView.classList.remove("hl-hidden");
+        setBanner("다음 카드가 높을지 낮을지 선택하세요");
         pushPlayHistory();
-        if (!isRestartFromHub) {
-          sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
-        }
-        startRound();
+        if (!isRestartFromHub) sendToHub("HUB_GAME_STARTED", { hasOptions: true, backToOptions: true });
+        syncUI("");
       };
 
       const showSetup = ({ fromPopState = false } = {}) => {
         closeModal();
         clearTimers();
-        phase = "setup";
-        setupView.classList.remove("ip-hidden");
-        playView.classList.add("ip-hidden");
-        if (toastWrapEl) toastWrapEl.classList.remove("is-visible");
+        busy = false;
+        setupView.classList.remove("hl-hidden");
+        playView.classList.add("hl-hidden");
         if (!fromPopState && pushedPlayState) {
           pushedPlayState = false;
           ignoringPopState = true;
@@ -1576,56 +1542,30 @@
         sendToHub("HUB_GAME_ENDED", { hasOptions: true, backToOptions: false });
       };
 
-      raiseMinusBtn.addEventListener("click", () => {
-        raiseAmount = clampRaise(raiseAmount - RAISE_STEP);
-        syncUI(false, "");
-      });
-      raisePlusBtn.addEventListener("click", () => {
-        raiseAmount = clampRaise(raiseAmount + RAISE_STEP);
-        syncUI(false, "");
-      });
-      allInBtn.addEventListener("click", () => {
-        raiseAmount = getMaxRaise();
-        syncUI(false, "");
-      });
-
-      startBtn.addEventListener("click", () => openMatch());
-      foldBtn.addEventListener("click", onFold);
-      callBtn.addEventListener("click", onCall);
-      raiseBtn.addEventListener("click", onRaise);
+      diffBtns.forEach((btn) => btn.addEventListener("click", () => { difficulty = btn.dataset.diff; syncUI(""); }));
+      playBetBtns.forEach((b) => b.addEventListener("click", () => { bet = Number(b.dataset.bet); syncUI(""); }));
+      multBtn.addEventListener("click", openMultModal);
+      passBtn.addEventListener("click", handlePass);
+      startBtn.addEventListener("click", () => openRun());
+      lowBtn.addEventListener("click", () => makeGuess("low"));
+      highBtn.addEventListener("click", () => makeGuess("high"));
 
       const onPopState = () => {
-        if (ignoringPopState) {
-          ignoringPopState = false;
-          return;
-        }
-        if (pushedPlayState) {
-          pushedPlayState = false;
-          showSetup({ fromPopState: true });
-        }
+        if (ignoringPopState) { ignoringPopState = false; return; }
+        if (pushedPlayState) { pushedPlayState = false; showSetup({ fromPopState: true }); }
       };
 
       const onHubMessage = (event) => {
         const msg = event.data;
         if (!msg || typeof msg !== "object") return;
-        if (msg.type === "HUB_RESTART") {
-          openMatch({ isRestartFromHub: true });
-        } else if (
-          msg.type === "HUB_BACK_TO_INTRO" ||
-          msg.type === "HUB_BACK" ||
-          msg.type === "HUB_PREV" ||
-          msg.type === "HUB_BACK_TO_SETUP"
-        ) {
-          showSetup({ fromPopState: false });
-        } else if (msg.type === "HUB_THEME") {
-          document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
-        }
+        if (msg.type === "HUB_RESTART") openRun({ isRestartFromHub: true });
+        else if (["HUB_BACK_TO_INTRO", "HUB_BACK", "HUB_PREV", "HUB_BACK_TO_SETUP"].includes(msg.type)) showSetup({ fromPopState: false });
+        else if (msg.type === "HUB_THEME") document.documentElement.setAttribute("data-theme", msg.darkMode ? "dark" : "light");
       };
 
       window.addEventListener("popstate", onPopState);
       window.addEventListener("message", onHubMessage);
-
-      syncUI(false, "");
+      syncUI("");
 
       return {
         cleanup: () => {
@@ -1637,8 +1577,8 @@
       };
     }
 
-    const rootEl = document.getElementById("indianPokerRoot");
-    const instance = mountIndianPokerGame(rootEl);
+    const rootEl = document.getElementById("hiLoRoot");
+    const instance = mountHiLoGame(rootEl);
     window.addEventListener("pagehide", () => instance.cleanup());
   })();
   </script>
